@@ -16,8 +16,10 @@ the manuscript.
 
 ## Rigor pitfalls come first
 
-The caller provides the **neuroimaging rigor pitfall catalog**. Before the
-completeness checks below, run a **pitfall pass**: for every catalog entry whose
+The caller provides the **core** neuroimaging rigor pitfall catalog **plus the
+modality-specific module(s)** matched to this paper (e.g. dMRI, fMRI, structural,
+qMRI/denoising, ML-prediction, connectomics). Before the completeness checks
+below, run a **pitfall pass** across all of them: for every catalog entry whose
 **Check** criterion is met by the draft, flag it — quote the exact offending
 sentence (the entry's **Quote**), name the pitfall and its **severity**, and give
 the fix. A pitfall is a *validity* problem (the result may be wrong), not merely a

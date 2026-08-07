@@ -99,9 +99,11 @@ supply the content at runtime.
 - **Public framework, private content.** The framework is Apache-2.0 and open;
   your exemplar PDFs and unpublished manuscript content stay in the private,
   never-committed `.neuro-audit/` overlay (see [`NOTICE`](NOTICE)).
-- **Specialize, don't reinvent.** The moat is neuroimaging domain knowledge (the
-  [pitfall catalog](skills/_shared/core/rigor-pitfall-catalog.md), atlas/modality
-  conventions), not generic audit or writing machinery.
+- **Specialize, don't reinvent.** The moat is neuroimaging domain knowledge — a
+  [core pitfall catalog](skills/_shared/core/rigor-pitfall-catalog.md) plus
+  per-modality modules (`pitfalls/{fmri,dmri,structural,qmri-denoising,ml-prediction,connectomics}.md`)
+  loaded by the paper's modality — not generic audit or writing machinery. Each
+  pitfall is grounded in an established source and states what a reviewer must quote.
 
 ## Roadmap
 

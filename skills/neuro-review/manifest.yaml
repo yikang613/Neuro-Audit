@@ -14,8 +14,10 @@ always_load:
 
 references:
   on_demand:
-    - condition: auditing methodological rigor — apply the neuroimaging pitfall catalog
+    - condition: auditing methodological rigor — always apply the core neuroimaging pitfall catalog
       path: ../_shared/core/rigor-pitfall-catalog.md
+    - condition: the manuscript's modality/method matches a module (fmri/dmri/structural/qmri-denoising/ml-prediction/connectomics) — also load it
+      path: ../_shared/core/pitfalls/
     - condition: need the detailed per-reviewer rubrics or the critique output format
       path: references/reviewer-rubrics.md
     - condition: running the editor desk-reject screen before peer review
