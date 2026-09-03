@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Content firewall: fail if private journal/project content is committed.
+"""Content firewall: fail if private runtime content is committed.
 
 The public-framework / private-content boundary (see NOTICE) says the repo may
 contain only:
   - the framework code/docs;
   - synthetic example profiles named ``*.example.yaml``.
 
-No real journal or project profile ships in-tree. Anything that looks like a
-real (declared) venue/project profile, any exemplar PDF, or any committed
-``.neuro-audit/`` overlay is a leak. This runs in CI and locally.
+No real journal, project, or cluster profile ships in-tree. Anything that looks
+like a real runtime profile, any exemplar PDF, or any committed private overlay
+is a leak. This runs in CI and locally.
 
 Exit 0 = clean. Exit 1 = a boundary violation was found.
 """
@@ -26,6 +26,7 @@ REPO = Path(__file__).resolve().parent.parent
 # Markers that identify a file as a *real* (declared) venue/project profile
 # rather than a synthetic example or a schema.
 PROFILE_MARKERS = ("declared_by:", "venue_name:")
+CLUSTER_PROFILE_MARKERS = ('"llm_visibility": "opaque"', '"establish_manually": true')
 
 
 def _tracked_or_working_files() -> list[Path]:
@@ -53,7 +54,11 @@ def main() -> int:
             continue
 
         # 2) No committed runtime overlay or exemplars directory.
-        if rel.startswith(".neuro-audit/") or "/exemplars/" in rel:
+        if (
+            rel.startswith(".neuro-audit/")
+            or rel.startswith(".neuro-preprocess/")
+            or "/exemplars/" in rel
+        ):
             violations.append(f"{rel}: private runtime overlay committed")
             continue
 
@@ -72,13 +77,27 @@ def main() -> int:
                     f"private .neuro-audit/ overlay)"
                 )
 
+        # 4) Real cluster profiles are JSON and live outside the repository.
+        if path.suffix.lower() == ".json" and not (
+            path.name.endswith(".example.json") or path.name.endswith(".schema.json")
+        ):
+            try:
+                text = path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                text = ""
+            if all(marker in text for marker in CLUSTER_PROFILE_MARKERS):
+                violations.append(
+                    f"{rel}: private cluster profile committed (keep it in the "
+                    f"user's Neuro-Preprocess config home)"
+                )
+
     if violations:
         print("content firewall: FAIL")
         for v in violations:
             print(f"  - {v}")
         return 1
 
-    print("content firewall: OK (no private journal/project content committed)")
+    print("content firewall: OK (no private runtime content committed)")
     return 0
 
 

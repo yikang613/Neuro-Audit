@@ -1,7 +1,7 @@
 {
   "name": "neuro-audit",
-  "version": "0.2.0",
-  "description": "Evidence-grounded medical-imaging research audit and manuscript support. MRI-first rules and supplied result summaries remain tied to explicit source, hash, and locator evidence.",
+  "version": "0.3.0",
+  "description": "Evidence-grounded medical-imaging audit and private, gated MRI preprocessing planning.",
   "author": {
     "name": "Yikang Li",
     "email": "liyikang613@gmail.com"
@@ -14,6 +14,8 @@
     "reproducibility",
     "rigor-audit",
     "academic-writing",
+    "mri-preprocessing",
+    "slurm",
     "claude-code",
     "codex",
     "agents"

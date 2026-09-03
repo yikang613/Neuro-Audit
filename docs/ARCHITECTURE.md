@@ -1,8 +1,9 @@
 # Architecture
 
-Neuro-Audit v0.2.0 is a cross-host skill package with one canonical scientific
-core and an MRI-first evidence spine. Platform adapters, domain rules, external
-sources, project artifacts, and deterministic validation remain separate.
+Neuro-Audit v0.3.0 is a cross-host skill package with one canonical scientific
+core, an MRI-first evidence spine, and a separate phase-0 preprocessing control
+plane. Platform adapters, audit authority, private execution configuration, and
+future data-plane tools remain separate.
 
 ## Components
 
@@ -17,6 +18,16 @@ Codex package adapter ──┘                      └─> neuro-write
                                   └─ versioned evidence contracts
 
 Synthetic cases + committed responses ─> offline grader ─> CI
+
+User invokes neuro-preprocess ─> local/cluster choice
+                                  │
+                                  └─ cluster selected + profile absent
+                                     └─ user-controlled private initializer
+
+Private profile ─> deterministic profile broker ─> aliases + fingerprint only
+                                                └─> dry-run plan compiler
+
+No SSH, image read, container run, or Slurm submission exists in phase 0.
 ```
 
 ### Platform adapters
@@ -61,9 +72,30 @@ headings and source notes, then reports the remaining normalization gap.
 - `evidence_bundle`: versioned links between project artifacts, rules, and
   external sources;
 - `venue_profile` and `project_profile`: user-confirmed runtime context.
+- `cluster_profile`: opaque per-user SSH/Slurm/path/container allowlists;
+- `execution_plan`: alias-only, fingerprinted, non-executable dry-run intent.
 
 All schemas currently use `schema_version: 1.0.0`; breaking changes require a
 new version. Only synthetic examples are committed.
+
+### Preprocessing control-plane boundary
+
+`neuro-audit` remains an auditor and cannot access preprocessing profiles or
+tools. `neuro-preprocess` may request approved aliases and build a dry-run plan,
+but it cannot see the values behind those aliases. The deterministic broker is
+the only phase-0 component that reads a cluster profile, and its public status
+surface redacts SSH host aliases, remote paths, Slurm account/QoS, and container
+locations.
+
+Cluster-profile initialization is lazy: installation and non-preprocessing
+workflows never create one. When cluster preprocessing is explicitly selected,
+the user runs the interactive initializer in a terminal they control. There is
+no show/export interface, no arbitrary profile path, and no overwrite action.
+
+The fixed security policy is distinct from the user profile. Users configure
+their permitted roots, scheduler values, containers, and conservative resource
+ceilings; they cannot configure away read-only input, disjoint output, alias
+resolution, version matching, dry-run state, or human approval.
 
 ## Runtime user-data plane
 
@@ -77,6 +109,12 @@ Project, venue, and result data live outside the public package in
 Profiles and normalized artifacts must validate before a skill relies on them.
 No modality, venue rule, column meaning, statistic, or absent method is inferred
 from a filename or display label.
+
+Cluster profiles instead live in the user's platform config directory, or the
+user-controlled `NEURO_PREPROCESS_HOME`. They are never discovered by walking a
+research project tree. POSIX profile files require owner-only permissions.
+Windows ACL verification is not yet implemented, so Windows-generated cluster
+plans retain a permission blocker.
 
 ## Deterministic result ingestion
 
@@ -105,7 +143,8 @@ live-model benchmark and does not intercept every host response at runtime.
 
 ## Deferred components
 
-Full-text rule verification, CT/ultrasound domain packs, pipeline audit planning,
-source-grounded venue profiles, and live-model regression cases remain future
-work. Neuro-Audit does not execute imaging pipelines, crawl sites, run a
-statistics service, or write-block the host.
+Full-text rule verification, CT/ultrasound domain packs, source-grounded venue
+profiles, and live-model regression cases remain future work. The preprocessing
+data plane is also deferred: Neuro-Audit does not execute imaging pipelines,
+establish SSH, inspect remote data, submit Slurm, crawl sites, or run a
+statistics service.

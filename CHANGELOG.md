@@ -5,6 +5,28 @@ All notable changes to Neuro-Audit are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-09-03
+
+### Added
+
+- A separate `neuro-preprocess` skill with an explicit local/cluster routing
+  boundary and a phase-0 dry-run-only capability.
+- Private, per-user cluster-profile and opaque execution-plan contracts.
+- An on-demand interactive profile initializer with private writes, no
+  overwrite path, and a redacted status interface.
+- A deterministic plan compiler that enforces approved aliases, application
+  versions, resource ceilings, read-only input, no overwrite, and mandatory
+  blockers before submission.
+- Negative tests for path overlap, filesystem roots, arbitrary SSH fields,
+  profile disclosure, resource escalation, and plan tampering.
+
+### Changed
+
+- Cluster profiles are created only when the user invokes `neuro-preprocess`,
+  selects cluster execution, and lacks a suitable profile.
+- `neuro-audit` remains a read-only auditor and routes preprocessing planning to
+  the separate skill without receiving its private profile or authority.
+
 ## [0.2.0] - 2026-09-03
 
 ### Added

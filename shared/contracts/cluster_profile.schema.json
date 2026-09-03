@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yikang613/Neuro-Audit/shared/contracts/cluster_profile.schema.json",
+  "title": "Neuro-Preprocess private cluster profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "connection",
+    "paths",
+    "slurm",
+    "runtime",
+    "privacy"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$"
+    },
+    "connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["transport", "host_alias", "establish_manually"],
+      "properties": {
+        "transport": {"const": "ssh"},
+        "host_alias": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,64}$"
+        },
+        "establish_manually": {"const": true}
+      }
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input_roots", "output_roots"],
+      "properties": {
+        "input_roots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/path_alias"}
+        },
+        "output_roots": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/path_alias"}
+        }
+      }
+    },
+    "slurm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["account", "partition", "qos", "limits"],
+      "properties": {
+        "account": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$"},
+        "partition": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$"},
+        "qos": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,64}$"}
+          ]
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_array_size",
+            "max_cpus_per_task",
+            "max_memory_gb",
+            "max_walltime_minutes"
+          ],
+          "properties": {
+            "max_array_size": {"type": "integer", "minimum": 1, "maximum": 1000},
+            "max_cpus_per_task": {"type": "integer", "minimum": 1, "maximum": 64},
+            "max_memory_gb": {"type": "integer", "minimum": 1, "maximum": 512},
+            "max_walltime_minutes": {"type": "integer", "minimum": 1, "maximum": 20160}
+          }
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "images"],
+      "properties": {
+        "kind": {"enum": ["apptainer", "singularity"]},
+        "images": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["alias", "application", "version", "path", "sha256"],
+            "properties": {
+              "alias": {"$ref": "#/$defs/alias"},
+              "application": {"enum": ["fmriprep", "mriqc", "qsiprep"]},
+              "version": {"type": "string", "pattern": "^[A-Za-z0-9._+-]{1,64}$"},
+              "path": {"$ref": "#/$defs/absolute_path"},
+              "sha256": {
+                "oneOf": [
+                  {"type": "null"},
+                  {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "llm_visibility",
+        "reveal_paths_to_llm",
+        "contains_credentials",
+        "user_reviewed"
+      ],
+      "properties": {
+        "llm_visibility": {"const": "opaque"},
+        "reveal_paths_to_llm": {"const": false},
+        "contains_credentials": {"const": false},
+        "user_reviewed": {"const": true}
+      }
+    }
+  },
+  "$defs": {
+    "alias": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$"
+    },
+    "absolute_path": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 1024,
+      "not": {"pattern": "[\\r\\n\\u0000]"}
+    },
+    "path_alias": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alias", "path"],
+      "properties": {
+        "alias": {"$ref": "#/$defs/alias"},
+        "path": {"$ref": "#/$defs/absolute_path"}
+      }
+    }
+  }
+}

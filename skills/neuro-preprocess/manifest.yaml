@@ -1,0 +1,14 @@
+name: neuro-preprocess
+version: 0.3.0
+
+always_load:
+  - ../../shared/core/preprocess-invariants.md
+
+references:
+  on_demand:
+    - condition: cluster execution is selected and no suitable private profile exists
+      path: references/cluster-profile.md
+    - condition: producing or validating a cluster dry-run plan
+      path: ../../shared/contracts/execution_plan.schema.json
+    - condition: explaining the private profile contract without viewing a real profile
+      path: ../../shared/contracts/cluster_profile.schema.json

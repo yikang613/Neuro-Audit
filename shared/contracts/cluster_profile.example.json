@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "example-accre",
+  "connection": {
+    "transport": "ssh",
+    "host_alias": "ssh-profile-example",
+    "establish_manually": true
+  },
+  "paths": {
+    "input_roots": [
+      {"alias": "bids-input", "path": "/example/project/bids"}
+    ],
+    "output_roots": [
+      {"alias": "derivatives", "path": "/example/project/derivatives"}
+    ]
+  },
+  "slurm": {
+    "account": "example_lab",
+    "partition": "batch",
+    "qos": null,
+    "limits": {
+      "max_array_size": 20,
+      "max_cpus_per_task": 8,
+      "max_memory_gb": 64,
+      "max_walltime_minutes": 1440
+    }
+  },
+  "runtime": {
+    "kind": "apptainer",
+    "images": [
+      {
+        "alias": "fmriprep-stable",
+        "application": "fmriprep",
+        "version": "25.1.1",
+        "path": "/example/containers/fmriprep.sif",
+        "sha256": null
+      }
+    ]
+  },
+  "privacy": {
+    "llm_visibility": "opaque",
+    "reveal_paths_to_llm": false,
+    "contains_credentials": false,
+    "user_reviewed": true
+  }
+}

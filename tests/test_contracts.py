@@ -117,7 +117,10 @@ class ProvenanceTests(unittest.TestCase):
 class PackagingTests(unittest.TestCase):
     def test_only_implemented_skills_are_exposed(self) -> None:
         names = {path.name for path in (REPO / "skills").iterdir() if path.is_dir()}
-        self.assertEqual(names, {"neuro-audit", "neuro-review", "neuro-write"})
+        self.assertEqual(
+            names,
+            {"neuro-audit", "neuro-preprocess", "neuro-review", "neuro-write"},
+        )
 
     def test_manifest_resource_paths_exist(self) -> None:
         for skill_dir in sorted(path for path in (REPO / "skills").iterdir() if path.is_dir()):

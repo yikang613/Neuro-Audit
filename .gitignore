@@ -3,6 +3,7 @@
 # project profiles, or the captured-stat ledger. This is enforced twice — here
 # and by scripts/lint_no_journal_content.py in CI.
 .neuro-audit/
+.neuro-preprocess/
 **/exemplars/
 run-ledger.jsonl
 *.pdf

@@ -20,9 +20,10 @@ a private runtime data plane. Contributions must preserve that boundary.
 5. **Respect modality boundaries.** Current domain depth is MRI. Do not adapt an
    MRI rule to CT or ultrasound without field-specific sources, limitations, and
    acceptance cases.
-6. **Auditor, not runner.** Neuro-Audit does not execute preprocessing pipelines
-   or read DICOM/NIfTI. Keep computation behind an explicit, separately tested
-   boundary if it is added later.
+6. **Separate audit from preprocessing.** `neuro-audit` does not execute
+   pipelines or read DICOM/NIfTI. `neuro-preprocess` may plan through a private,
+   alias-only boundary; execution requires separately tested deterministic tools
+   and may never inherit the audit skill's evidence-reading authority.
 7. **Clean-room reuse.** Reuse concepts, not differently licensed files.
 
 ## Adding a source or rule

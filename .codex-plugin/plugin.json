@@ -1,7 +1,7 @@
 {
   "name": "neuro-audit",
-  "version": "0.2.0",
-  "description": "Evidence-grounded medical-imaging research audit and manuscript skills with an MRI-first verified-source registry.",
+  "version": "0.3.0",
+  "description": "Evidence-grounded medical-imaging audit plus private, gated MRI preprocessing planning.",
   "author": {
     "name": "Yikang Li",
     "email": "liyikang613@gmail.com",
@@ -15,13 +15,15 @@
     "medical-imaging",
     "manuscript-review",
     "research-rigor",
-    "academic-writing"
+    "academic-writing",
+    "mri-preprocessing",
+    "slurm"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Neuro-Audit",
-    "shortDescription": "Evidence-grounded medical-imaging research audit",
-    "longDescription": "Audit MRI research questions and manuscripts using versioned source, rule, result, and finding contracts. CT and ultrasound coverage is explicitly limited.",
+    "shortDescription": "Grounded imaging audit and gated preprocessing plans",
+    "longDescription": "Audit MRI research and create opaque, non-executable preprocessing dry-run plans using private user-controlled cluster profiles. CT and ultrasound coverage is explicitly limited.",
     "developerName": "Yikang Li",
     "category": "Productivity",
     "capabilities": [
@@ -32,7 +34,8 @@
     "defaultPrompt": [
       "Assess this medical-imaging research question with neuro-audit.",
       "Audit this neuroimaging Methods section with neuro-review.",
-      "Draft a grounded neuroimaging Results section with neuro-write."
+      "Draft a grounded neuroimaging Results section with neuro-write.",
+      "Create a safe MRI preprocessing dry-run plan with neuro-preprocess."
     ],
     "brandColor": "#385E8D"
   }
