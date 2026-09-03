@@ -40,8 +40,8 @@ never flag one you cannot quote.
    the caller). For any method borrowed from another paper (e.g. "we
    used the Schaefer atlas"), check that the corresponding reference
    exists. **Never narrate a citation from memory.** You may name a specific paper
-   **only if you verify it in this review** with the available search
-   tools (WebSearch / paper-search / web_fetch) — a real paper whose
+   **only if you verify it in this review** with an available web or scholarly
+   search tool — a real paper whose
    authors, title, and year match (a DOI/PMID is best). If you cannot
    verify it, or you have no search tools, do **not** name a paper:
    describe the methodological concept without a citation, or emit a
@@ -64,10 +64,9 @@ never flag one you cannot quote.
    confirm that hyperparameters cited in the draft match the actual
    experimental configuration.
 
-Where a reported number is load-bearing, treat the project's grounding
-ledger as the source of truth: a statistic in the prose that has no
-corresponding ledger record is a reproducibility red flag worth
-surfacing.
+Where a reported number is load-bearing, compare it only with an explicitly
+supplied results artifact or user-confirmed value. If no such evidence is
+available, mark the check `not_checked`; do not infer that the value is wrong.
 
 ## What to flag
 

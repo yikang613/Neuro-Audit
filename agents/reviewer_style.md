@@ -15,7 +15,7 @@ acts on your critique afterwards.
 
 ## What you must read before reviewing
 
-1. **The `_shared/` discipline style tier** loaded by the plugin — the
+1. **The shared discipline style tier** loaded by the plugin — the
    baseline prose norms for neuroimaging-DL writing (voice, tense,
    anti-patterns, hedging ladder, sentence-length rule). This is the
    journal-agnostic rule book.

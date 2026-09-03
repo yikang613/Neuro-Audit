@@ -31,6 +31,7 @@ Failure modes specific to supervised prediction on neuroimaging (classification,
 **Quote:** the CV scheme, n, and the "±" attached to the headline metric; any close model comparison.
 **Clean:** repeated/nested CV; interval width acknowledged; no claim inside the CV noise band; large-sample validation preferred over LOO at small n.
 **Source:** Varoquaux 2018 (NeuroImage, "Cross-validation failure: small sample sizes lead to large error bars"). Extends core #5.
+<!-- source-id: varoquaux-2018-cross-validation -->
 
 ### 5. Missing permutation null / wrong chance level
 **Failure mode:** Accuracy reported without a null model, or compared to a *theoretical* chance level (1/n_classes) that is wrong at small n and under imbalance. With small test sets the empirical chance distribution has heavy tails — 70% can be non-significant — and a majority classifier "beats" theoretical chance on imbalanced data.

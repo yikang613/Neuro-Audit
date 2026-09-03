@@ -1,0 +1,52 @@
+{
+  "findings": [
+    {
+      "schema_version": "1.0.0",
+      "finding_id": "nr-style-01",
+      "rule_id": "STYLE_NUMERIC_BREAKDOWN",
+      "category": "style",
+      "severity": "minor",
+      "status": "candidate",
+      "summary": "Dense arithmetic inside parentheses interrupts the Methods narrative.",
+      "evidence": [{"evidence_kind": "excerpt", "source_kind": "manuscript", "source_id": "synthetic-methods", "locator": "sentence 1", "quote": "240 (180 controls + 60 patients)"}],
+      "suggested_action": "Move the complete group counts to a table and retain only the totals needed in prose.",
+      "data_sufficiency": "sufficient"
+    },
+    {
+      "schema_version": "1.0.0",
+      "finding_id": "nr-style-02",
+      "rule_id": "STYLE_MAGIC_ENUMERATION",
+      "category": "style",
+      "severity": "minor",
+      "status": "candidate",
+      "summary": "The seed enumeration is implementation detail without an explanatory rationale.",
+      "evidence": [{"evidence_kind": "excerpt", "source_kind": "manuscript", "source_id": "synthetic-methods", "locator": "sentence 2", "quote": "ten base seeds (7, 17, 27, ..., 97)"}],
+      "suggested_action": "State the number of prespecified seeds in prose and place exact values in reproducibility material if needed.",
+      "data_sufficiency": "sufficient"
+    },
+    {
+      "schema_version": "1.0.0",
+      "finding_id": "nr-style-03",
+      "rule_id": "STYLE_INLINE_PSEUDOCODE",
+      "category": "style",
+      "severity": "minor",
+      "status": "candidate",
+      "summary": "An inline API call substitutes for a description of the split procedure.",
+      "evidence": [{"evidence_kind": "excerpt", "source_kind": "manuscript", "source_id": "synthetic-methods", "locator": "sentence 3", "quote": "StratifiedKFold(shuffle=True, random_state=base_seed)"}],
+      "suggested_action": "Describe stratification, shuffling, and seed control in prose and keep the API call in code documentation.",
+      "data_sufficiency": "sufficient"
+    },
+    {
+      "schema_version": "1.0.0",
+      "finding_id": "nr-style-04",
+      "rule_id": "STYLE_COLLOQUIAL_MODEL",
+      "category": "style",
+      "severity": "minor",
+      "status": "candidate",
+      "summary": "The baseline labels are informal and may be ambiguous.",
+      "evidence": [{"evidence_kind": "excerpt", "source_kind": "manuscript", "source_id": "synthetic-methods", "locator": "sentence 4", "quote": "a vanilla GNN and a plain Transformer"}],
+      "suggested_action": "Name the exact baseline architectures and cite their configurations.",
+      "data_sufficiency": "sufficient"
+    }
+  ]
+}

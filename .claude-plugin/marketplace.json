@@ -4,13 +4,13 @@
     "name": "Yikang Li",
     "url": "https://github.com/yikang613"
   },
-  "description": "neuro-audit — the reproducibility-audit and journal-grade writing layer for neuroimaging manuscripts.",
+  "description": "neuro-audit — evidence-grounded drafting and manuscript audit for neuroimaging research.",
   "plugins": [
     {
       "name": "neuro-audit",
       "source": "./",
-      "description": "Auditor + journal-grade writer for neuroimaging manuscripts: audits leakage / site-confound / circular-analysis / overclaim with every finding grounded in a quote, never invents statistics or citations, and enforces declared-never-guessed journal rules.",
-      "version": "0.0.1",
+      "description": "Auditor and writer for neuroimaging manuscripts with evidence-linked findings, explicit unknowns, and declared venue rules.",
+      "version": "0.1.0",
       "license": "Apache-2.0"
     }
   ]

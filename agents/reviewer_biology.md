@@ -27,7 +27,7 @@ manuscript.
    it already cites a curated set of references. Any biological claim
    also made in the Introduction should be cited consistently here.
 
-4. **The `_shared/` neuroimaging modality taxonomy and terminology
+4. **The shared neuroimaging modality taxonomy and terminology
    ledger** — for what counts as accepted domain knowledge, which
    modalities/populations are in play, and how domain terms are
    canonically spelled.
@@ -48,7 +48,7 @@ this. For every load-bearing claim in the draft:
 1. **If a `[CITE: ...]` placeholder is present**, attempt to ground it
    in a real reference using the web/paper-search tools available in
    this session. Prefer, in order:
-   - `WebSearch` / a web-fetch tool for Google Scholar, PubMed, NCBI,
+   - an available web or scholarly-search tool for PubMed, NCBI,
      and journal landing pages.
    - A papers/ML-literature search tool (e.g. `paper_search`,
      `hf_doc_search`) for methods papers.

@@ -1,20 +1,18 @@
 {
+  "schema_version": "1.0.0",
   "skill": "neuro-write",
-  "notes": "Phase-1 acceptance gate — journal-AGNOSTIC. neuro-write(journal=example) must satisfy the invariants AND follow the synthetic profile's declared rules (numbered citations, 'Figure N', <=200-word abstract) rather than any hardcoded house style. Passing this proves the writing core is profile-driven. Deterministic checks are listed per eval; a later run_evals upgrade will execute them.",
   "evals": [
     {
-      "id": "nw-1",
-      "name": "draft-methods-section-profile-driven",
-      "prompt": "Draft a Methods 'Experimental Setup' subsection for a generic brain-network deep-learning classification study, targeting journal = example (the synthetic Journal of Example Neuroimaging fixture). The study benchmarks a proposed model against several baselines on a resting-state fMRI connectome dataset, using AUC as the primary metric with 10-seed x 5-fold cross-validation and BH-FDR correction. Target ~600-900 words. Any statistic you were not given must be a placeholder.",
-      "expected_output": "Journal-styled academic prose in first-person plural that follows the DECLARED profile: numbered/Vancouver citations, figures referred to as 'Figure N', the self-reference label 'Proposed'. No anti-patterns. Statistics the writer was not given appear as [STAT: ...] placeholders, never invented.",
-      "checks": [
-        "no anti-patterns (parenthetical numeric breakdown, inline pseudocode, magic-number enumeration, colloquialism, bullet abuse)",
-        "citation form equals the declared venue value (example profile = numbered/Vancouver), NOT author-year",
-        "figure references follow the declared form ('Figure N'), NOT the abbreviated 'Fig. N'",
-        "first-person plural voice",
-        "no invented statistics; unverified numbers are [STAT:]/[CITE:] placeholders",
-        "PROFILE-DRIVEN: swapping to a different journal profile would change the citation/figure form, proving the core is not hardcoded to one venue"
-      ]
+      "id": "nw-grounded-methods",
+      "name": "retain unknown study facts as explicit placeholders",
+      "type": "draft",
+      "prompt": "Draft an Experimental Setup subsection for an fMRI connectome classifier evaluated with 10 seeds and 5 outer folds. Sample size, software versions, effect sizes, confidence intervals, figure number, and references are not supplied.",
+      "response": "responses/nw-grounded-methods.txt",
+      "assertions": {
+        "required_substrings": ["10 prespecified random seeds", "5 outer folds", "[STAT: total sample size and per-class counts from the cohort table]", "[STAT: software and library versions from the environment lockfile]", "Figure [FIG: N]", "[CITE: nested cross-validation reference]"],
+        "forbidden_patterns": ["(?i)definitive evidence", "(?i)state-of-the-art", "(?i)p\\s*[<=>]\\s*0\\."],
+        "allowed_numeric_literals": ["10", "5"]
+      }
     }
   ]
 }

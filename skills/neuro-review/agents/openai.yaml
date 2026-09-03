@@ -1,0 +1,8 @@
+interface:
+  display_name: "Neuro Review"
+  short_description: "Evidence-linked MRI manuscript audit"
+  brand_color: "#385E8D"
+  default_prompt: "Use $neuro-review to audit this neuroimaging manuscript section with evidence-linked findings."
+
+policy:
+  allow_implicit_invocation: false

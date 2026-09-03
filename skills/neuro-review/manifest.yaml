@@ -1,11 +1,11 @@
 name: neuro-review
-version: 0.0.1
+version: 0.1.0
 
 # Read on every neuro-review invocation.
 always_load:
-  - ../_shared/core/neuro-invariants.md
-  - ../_shared/core/style-discipline-tier.md
-  - ../_shared/core/terminology-ledger.md
+  - ../../shared/core/neuro-invariants.md
+  - ../../shared/core/style-discipline-tier.md
+  - ../../shared/core/terminology-ledger.md
   - static/core/workflow.md
   - static/core/panel-weights.md
 
@@ -15,9 +15,9 @@ always_load:
 references:
   on_demand:
     - condition: auditing methodological rigor — always apply the core neuroimaging pitfall catalog
-      path: ../_shared/core/rigor-pitfall-catalog.md
+      path: ../../shared/core/rigor-pitfall-catalog.md
     - condition: the manuscript's modality/method matches a module (fmri/dmri/structural/qmri-denoising/ml-prediction/connectomics) — also load it
-      path: ../_shared/core/pitfalls/
+      path: ../../shared/core/pitfalls/
     - condition: need the detailed per-reviewer rubrics or the critique output format
       path: references/reviewer-rubrics.md
     - condition: running the editor desk-reject screen before peer review

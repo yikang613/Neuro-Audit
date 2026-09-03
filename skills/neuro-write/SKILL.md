@@ -1,91 +1,63 @@
 ---
 name: neuro-write
 description: >-
-  Drafts and revises neuroimaging manuscript sections (Methods, Results,
-  Discussion, Abstract, Introduction, Conclusion) in a target journal's style,
-  grounded in exemplar papers, using a writer + reviewer-panel loop. Part of the
-  neuro-audit plugin. INVOKE EXPLICITLY via the /neuro-write command or when the
-  user names "neuro-audit" / "neuro-write". This skill does NOT auto-trigger on
-  generic "write my section" requests, so that a user's existing manuscript
-  skill remains the default during neuro-audit development.
+  Drafts or revises MRI and neuroimaging manuscript sections using explicit
+  project evidence, placeholders for ungrounded statistics and citations, and
+  user-confirmed venue rules. Use when the user explicitly names neuro-audit or
+  asks to use neuro-write. Supports Methods, Results, Discussion, Abstract,
+  Introduction, and Conclusion sections.
 ---
 
-# neuro-write — journal-styled neuroimaging manuscript drafting
+# Neuro Write
 
-A short **router**. It loads a lean, journal-agnostic core plus exactly the
-journal fragment and references a given request needs, overlays the user's
-runtime venue/project profiles, then runs a writer → reviewers → revise loop.
+Draft neuroimaging prose without inventing study facts, statistics, citations,
+or journal requirements.
 
-Read `manifest.yaml` first. Follow these steps in order.
+Read `manifest.yaml` first, then follow this workflow.
 
-## Step 1 — Load the core
-`Read` every path in the manifest's `always_load` (the `_shared` neuroimaging
-layer + `static/core/{stance,workflow,style-rules}`). These hold the invariants,
-the modality taxonomy, the discipline style tier, and the writing machinery.
+## 1. Load only the relevant rules
 
-## Step 2 — Detect the request
-From the user's request determine:
-- **journal** (the `journal` axis) — the venue named, else `generic`.
-- **section(s)** being written (may be several: abstract / intro / methods /
-  results / discussion / conclusion).
-- **paper_type** — algorithmic / clinical / methods.
+Load every path in `manifest.yaml` under `always_load`. Detect the requested
+section, paper type, modality, and target venue. Load the generic journal
+fragment unless the request explicitly uses the synthetic `example` fixture.
+Load on-demand references only when their listed condition applies.
 
-**Echo the detected values back in one line** so the user can cheaply correct
-them before drafting (e.g. "Writing: Methods + Results for <the venue you
-named>, paper_type = algorithmic — correct?").
+## 2. Resolve and validate runtime evidence
 
-## Step 3 — Load only the mapped journal fragment
-`Read` the fragment for the detected `journal` value (`generic`, or the
-synthetic `example` fixture). No real journal ships as a fragment — a real
-venue uses `generic` prose plus its runtime profile overlay (Step 3.5). Do
-**not** read every fragment.
+Resolve `.neuro-audit/` from `NEURO_AUDIT_HOME` or the nearest ancestor of the
+working directory. If no overlay exists, continue with generic discipline rules
+and mark venue-specific constraints `not_checked`.
 
-## Step 3.5 — Overlay the runtime profiles (the venue's real rules)
-The shipped journal fragment is prose guidance; the venue's *declared rules* are
-user data outside this plugin. Resolve the overlay:
-1. Honor `$NEURO_AUDIT_HOME`; else walk up from the working directory for a
-   `.neuro-audit/` directory; else **halt and ask** the user where it is (or to
-   create one via `/neuro-venue`). Never guess a path.
-2. `Read` `.neuro-audit/journal/<slug>/{venue,format,style}.yaml` (venue rules,
-   layout, and the calibrated style profile) and
-   `.neuro-audit/project/<name>/project.yaml` (terminology, notation, figure
-   plan, placeholder conventions).
-3. Treat these as the **highest-priority data**. On any conflict, the declared
-   venue profile overrides the shipped fragment; an unstated rule is
-   **NOT-CHECKED**, never a guessed default.
+Validate project and venue profiles with `scripts/validate_profile.py`. Apply
+rules in this order:
 
-If no venue profile exists yet, proceed with the `generic` fragment and tell
-the user which rules are running as NOT-CHECKED (they can create a profile via
-`/neuro-venue`).
+1. Shared scientific integrity rules.
+2. Validated, user-confirmed venue rules.
+3. User-confirmed project terminology and notation.
+4. Optional style preferences that do not conflict with the above.
 
-## Step 4 — Apply in priority order
-Resolve style by: **discipline tier (HARD) > declared journal profile (STRONG) >
-author's personal/style-calibration profile (SOFT, only where no conflict)**.
-Keep all numbers grounded (see `neuro-invariants.md`): use `[STAT: …]`,
-`[CITE: …]`, `[FIG: N]`, `[TABLE: N]` placeholders; never invent a statistic.
+The venue name alone is never a source of venue rules.
 
-## Step 5 — Load references on demand
-Pull a `references.on_demand` file only when its `condition` holds (e.g.
-`methods-structure.md` when writing a Methods architecture section;
-`grounded-citation-search.md` when grounding citations).
+## 3. Draft with explicit provenance
 
-## Step 6 — Write, review, revise
-1. Spawn the **`writer`** subagent (Task tool). Pass, in the invocation prompt:
-   the section number/title, the outline (what each subsection covers), the data
-   to report (as placeholders unless grounded), cross-references, and the loaded
-   journal/discipline rules. The writer is a persona — do not assume it can see
-   this skill's working directory; give it what it needs in the prompt.
-2. Save the draft to a known path, then invoke the review panel (see the
-   `neuro-review` skill) on it: the relevant reviewers in parallel + optional
-   editor desk-screen.
-3. Spawn the writer again with the draft + all critiques to produce a revised
-   draft. Stop when reviewers pass, changes are only cosmetic, or after three
-   iterations.
-4. Hand the user the final draft plus a short summary of what each reviewer
-   flagged and what changed.
+- Use only facts present in the manuscript, supplied results artifacts, or the
+  validated project profile.
+- Preserve an unverified number as `[STAT: describe needed value and source]`.
+- Preserve an unverified reference as `[CITE: describe needed evidence]`.
+- Use `[FIG: N]` and `[TABLE: N]` until their identifiers are confirmed.
+- Do not silently complete missing sample sizes, effect sizes, confidence
+  intervals, software versions, acquisition parameters, or preprocessing steps.
+- Separate suggestions from manuscript prose so a suggestion cannot be mistaken
+  for a fact.
 
-## Reminders
-- **Grounded numbers only** and **declared-never-inferred** journal rules
-  (`neuro-invariants.md`).
-- Save intermediate drafts under a clear scheme so the history is auditable.
-- Don't hide critique from the user.
+## 4. Review and revise
+
+After drafting, invoke the Neuro Review workflow in a fresh context when the
+host supports it. Parallel independent review passes are preferred when
+available; sequential fresh passes are acceptable. Revise only supported
+issues. Stop after the reviewers pass, remaining edits are cosmetic, or three
+iterations have completed.
+
+Return the final draft together with a compact provenance note listing unresolved
+`[STAT:]`, `[CITE:]`, `[FIG:]`, and `[TABLE:]` placeholders and venue checks left
+`not_checked`. Do not conceal reviewer criticisms or unresolved evidence gaps.

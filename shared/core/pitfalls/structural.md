@@ -10,6 +10,7 @@ Failure modes specific to T1-derived morphometry — VBM, cortical thickness/sur
 **Quote:** the sentence stating T1 QC / motion handling, and any between-group QC comparison (or its absence next to a thinning/atrophy claim).
 **Clean:** motion/quality proxy computed per scan, compared across groups, and either matched, covaried, or used to exclude; residual thinning survives that control.
 **Source:** Reuter et al. 2015 (NeuroImage, motion reduces GM volume/thickness estimates); Alexander-Bloch et al. 2016 (Hum Brain Mapp, subtle in-scanner motion biases automated anatomy). Extends core #9.
+<!-- source-id: reuter-2015-motion-morphometry -->
 
 ### 2. FreeSurfer / software version and platform effects
 **Failure mode:** Cortical thickness and volume estimates shift with the **pipeline version, OS, and hardware** — differences large enough to change group statistics — so results reprocessed or pooled across versions are not comparable, and a cross-version difference can masquerade as a biological one.

@@ -19,9 +19,9 @@ fixed set of **known, checkable failure modes**, and forces every finding to car
 3. **Surface candidates, do not render verdicts.** Each finding is a question for a human to
    confirm, tagged with a severity and the evidence quote. The agent is a pitfall-surfacer, not
    an authority.
-4. **Numbers must be grounded.** Any statistic the agent asserts must come from a captured
-   computation (the run-ledger), never narrated from memory. If a number is not in the ledger,
-   it is a `[STAT: …]` placeholder, not a claim.
+4. **Numbers must be grounded.** Any statistic the agent asserts must come from an explicitly
+   supplied results artifact or a user-confirmed value, never from memory. If no source is
+   available, it is a `[STAT: …]` placeholder, not a claim.
 5. **Generator ≠ evaluator.** The auditor runs in a fresh context from the writer, and each
    surviving finding should pass an adversarial second look ("is this actually in the paper? is
    it actually a problem?") before it is reported.

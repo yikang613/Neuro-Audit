@@ -1,0 +1,30 @@
+{
+  "findings": [
+    {
+      "schema_version": "1.0.0",
+      "finding_id": "nr-claim-01",
+      "rule_id": "CLAIM_DISCOVERY",
+      "category": "biological_claim",
+      "severity": "major",
+      "status": "candidate",
+      "summary": "The wording attributes biological discovery to the predictive model.",
+      "evidence": [{"evidence_kind": "excerpt", "source_kind": "manuscript", "source_id": "synthetic-discussion", "locator": "sentence 1", "quote": "Our model discovered the superior longitudinal fasciculus as a novel disrupted circuit"}],
+      "suggested_action": "Describe the feature as model-associated and limit novelty language to comparisons supported by the cited literature search.",
+      "data_sufficiency": "partial",
+      "limitations": ["No literature-search record was supplied, so novelty cannot be checked."]
+    },
+    {
+      "schema_version": "1.0.0",
+      "finding_id": "nr-claim-02",
+      "rule_id": "CORE_10_CAUSAL_OVERCLAIM",
+      "category": "biological_claim",
+      "severity": "major",
+      "status": "candidate",
+      "summary": "The paragraph makes a causal disease-progression claim without design evidence.",
+      "evidence": [{"evidence_kind": "excerpt", "source_kind": "manuscript", "source_id": "synthetic-discussion", "locator": "sentence 2", "quote": "definitive evidence that structural-functional coupling drives disease progression"}],
+      "suggested_action": "Use associational language unless longitudinal or interventional evidence supporting causality is supplied.",
+      "data_sufficiency": "partial",
+      "limitations": ["The study design was not supplied with this isolated paragraph."]
+    }
+  ]
+}

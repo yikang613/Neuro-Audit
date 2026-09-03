@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "venue_name": "Journal of Example Neuroimaging",
+  "slug": "journal-of-example-neuroimaging",
+  "declared_by": "source",
+  "sources": [
+    {
+      "source_id": "example-guidelines",
+      "title": "Synthetic author guidelines used only for tests",
+      "url": "https://example.com/author-guidelines",
+      "accessed_at": "2026-09-02"
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "VENUE_CITATIONS_01",
+      "category": "citations",
+      "status": "confirmed",
+      "value": "numbered",
+      "provenance": {
+        "method": "source_quote",
+        "source_id": "example-guidelines",
+        "locator": "References",
+        "quote": "References must use numbered citations."
+      }
+    },
+    {
+      "rule_id": "VENUE_ABSTRACT_LIMIT_01",
+      "category": "length",
+      "status": "not_checked"
+    }
+  ]
+}

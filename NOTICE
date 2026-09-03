@@ -7,8 +7,8 @@ This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 Scope of this license (public framework / private content)
 ------------------------------------------------------------------------
 The Apache-2.0 license covers the neuro-audit FRAMEWORK ONLY: the skills,
-agents, scripts, schemas, the local MCP server, hooks, and documentation
-in this repository, plus the synthetic example profiles (*.example.yaml)
+agents, scripts, schemas, and documentation
+in this repository, plus the synthetic example profiles (*.example.json)
 and the synthetic 'example' journal fixture. No real journal's profile
 ships in-tree; real venues are supplied by the user at runtime.
 

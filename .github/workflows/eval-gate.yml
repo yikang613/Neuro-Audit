@@ -7,11 +7,15 @@ name: eval-gate
 on:
   pull_request:
     paths:
+      - ".codex-plugin/**"
+      - ".claude-plugin/**"
+      - "commands/**"
       - "agents/**"
-      - "skills/**/static/**"
-      - "skills/**/evals/**"
+      - "skills/**"
       - "scripts/**"
+      - "tests/**"
       - "mcp/**"
+      - "requirements.txt"
   push:
     branches: [main]
 
@@ -34,5 +38,11 @@ jobs:
       - name: Validate shipped profiles against their schemas
         run: python scripts/validate_profile.py --selftest
 
-      - name: Run evals (fail on unacknowledged regression)
+      - name: Validate MRI pitfall provenance coverage
+        run: python scripts/validate_pitfall_sources.py
+
+      - name: Run offline behavioral-contract evals
         run: python scripts/run_evals.py --ci
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v

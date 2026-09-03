@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "reviewed_at": "2026-09-02",
+  "scope": "Structural coverage for every modality rule and one identifier-verified anchor source per modality. Unlinked legacy bibliography notes remain pending identifier-level verification.",
+  "modules": [
+    {"path": "pitfalls/fmri.md", "rule_prefix": "FMRI", "expected_rules": 12},
+    {"path": "pitfalls/dmri.md", "rule_prefix": "DMRI", "expected_rules": 12},
+    {"path": "pitfalls/structural.md", "rule_prefix": "STRUCT", "expected_rules": 12},
+    {"path": "pitfalls/qmri-denoising.md", "rule_prefix": "QMRI", "expected_rules": 12},
+    {"path": "pitfalls/ml-prediction.md", "rule_prefix": "ML", "expected_rules": 12},
+    {"path": "pitfalls/connectomics.md", "rule_prefix": "CONNECT", "expected_rules": 12}
+  ],
+  "verified_sources": [
+    {
+      "source_id": "eklund-2016-cluster-failure",
+      "rule_id": "FMRI_01",
+      "title": "Cluster failure: Why fMRI inferences for spatial extent have inflated false-positive rates",
+      "year": 2016,
+      "doi": "10.1073/pnas.1602413113",
+      "pmid": "27357684",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27357684/",
+      "verification_status": "identifier_verified"
+    },
+    {
+      "source_id": "maier-hein-2017-tractography",
+      "rule_id": "DMRI_01",
+      "title": "The challenge of mapping the human connectome based on diffusion tractography",
+      "year": 2017,
+      "doi": "10.1038/s41467-017-01285-x",
+      "pmid": "29116093",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29116093/",
+      "verification_status": "identifier_verified"
+    },
+    {
+      "source_id": "reuter-2015-motion-morphometry",
+      "rule_id": "STRUCT_01",
+      "title": "Head motion during MRI acquisition reduces gray matter volume and thickness estimates",
+      "year": 2015,
+      "doi": "10.1016/j.neuroimage.2014.12.006",
+      "pmid": "25498430",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25498430/",
+      "verification_status": "identifier_verified"
+    },
+    {
+      "source_id": "veraart-2016-random-matrix-denoising",
+      "rule_id": "QMRI_01",
+      "title": "Denoising of diffusion MRI using random matrix theory",
+      "year": 2016,
+      "doi": "10.1016/j.neuroimage.2016.08.016",
+      "pmid": "27523449",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27523449/",
+      "verification_status": "identifier_verified"
+    },
+    {
+      "source_id": "varoquaux-2018-cross-validation",
+      "rule_id": "ML_04",
+      "title": "Cross-validation failure: Small sample sizes lead to large error bars",
+      "year": 2018,
+      "doi": "10.1016/j.neuroimage.2017.06.061",
+      "pmid": "28655633",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28655633/",
+      "verification_status": "identifier_verified"
+    },
+    {
+      "source_id": "rubinov-sporns-2010-network-measures",
+      "rule_id": "CONNECT_04",
+      "title": "Complex network measures of brain connectivity: uses and interpretations",
+      "year": 2010,
+      "doi": "10.1016/j.neuroimage.2009.10.003",
+      "pmid": "19819337",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19819337/",
+      "verification_status": "identifier_verified"
+    }
+  ]
+}

@@ -31,6 +31,7 @@ Failure modes specific to graph-theoretic and network analysis of functional and
 **Quote:** the metric-definition/methods sentence and any software citation (or absence).
 **Clean:** metric variant named with citation, weight-normalization stated, toolbox+version reported; definition consistent across all compared conditions.
 **Source:** Rubinov & Sporns 2010 ("Complex network measures of brain connectivity: uses and interpretations", NeuroImage).
+<!-- source-id: rubinov-sporns-2010-network-measures -->
 
 ### 5. Mass-edge testing without network-appropriate multiple-comparison control
 **Failure mode:** Every edge (thousands) is tested for a group difference or correlation at "p<0.05" with no correction, or with generic voxelwise FDR that ignores the network structure and has low power for distributed effects. Surviving edges are then narrated as a "subnetwork."

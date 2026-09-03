@@ -1,18 +1,12 @@
 #!/usr/bin/env python3
-"""Validate a neuro-audit profile YAML against its JSON schema.
+"""Validate Neuro-Audit JSON/YAML data against the shipped JSON Schemas.
 
 Usage:
-  validate_profile.py --selftest              # validate every shipped *.example.yaml
-  validate_profile.py <file.yaml> --kind venue|format|style|project
+  validate_profile.py --selftest
+  validate_profile.py <profile.json|yaml> [--kind venue_profile|project_profile|finding]
 
-Graceful degradation: if PyYAML or jsonschema is not installed, the script does
-a minimal structural check and reports NOT-VALIDATED (exit 0) rather than
-crashing — a user without the optional deps still gets an honest result. In CI
-the deps are installed, so validation is real.
-
-Schemas live at ``skills/_shared/contracts/<kind>.schema.json``. At Phase 0 no
-schemas or examples exist yet, so --selftest reports "nothing to validate" and
-passes.
+JSON examples are dependency-light; YAML input additionally requires PyYAML.
+Validation never reports success when a required parser or validator is absent.
 """
 from __future__ import annotations
 
@@ -20,94 +14,100 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 REPO = Path(__file__).resolve().parent.parent
-CONTRACTS = REPO / "skills" / "_shared" / "contracts"
-
-try:
-    import yaml  # type: ignore
-    _HAVE_YAML = True
-except ImportError:
-    _HAVE_YAML = False
-
-try:
-    import jsonschema  # type: ignore
-    _HAVE_JSONSCHEMA = True
-except ImportError:
-    _HAVE_JSONSCHEMA = False
+CONTRACTS = REPO / "shared" / "contracts"
 
 
 def _kind_from_filename(path: Path) -> str | None:
-    # e.g. journal_venue.example.yaml -> "journal_venue"
-    stem = path.name
-    for suffix in (".example.yaml", ".yaml", ".yml"):
-        if stem.endswith(suffix):
-            return stem[: -len(suffix)]
+    name = path.name
+    for suffix in (".example.json", ".example.yaml", ".example.yml", ".json", ".yaml", ".yml"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
     return None
 
 
-def _schema_path(kind: str) -> Path:
-    return CONTRACTS / f"{kind}.schema.json"
-
-
-def validate_one(path: Path, kind: str) -> tuple[str, str]:
-    """Return (status, detail). status in {OK, FAIL, NOT-VALIDATED}."""
-    if not _HAVE_YAML:
-        return "NOT-VALIDATED", "PyYAML not installed"
+def _load_data(path: Path) -> Any:
+    text = path.read_text(encoding="utf-8")
+    if path.suffix.lower() == ".json":
+        return json.loads(text)
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except Exception as exc:  # noqa: BLE001
-        return "FAIL", f"YAML parse error: {exc}"
-    if not isinstance(data, dict):
-        return "FAIL", "profile is not a mapping"
+        import yaml  # type: ignore
+    except ImportError as exc:
+        raise RuntimeError("PyYAML is required to validate YAML profiles") from exc
+    return yaml.safe_load(text)
 
-    schema_path = _schema_path(kind)
+
+def validate_one(path: Path, kind: str) -> tuple[bool, str]:
+    try:
+        from jsonschema import Draft202012Validator, FormatChecker
+    except ImportError:
+        return False, "jsonschema is required; install requirements.txt"
+
+    schema_path = CONTRACTS / f"{kind}.schema.json"
     if not schema_path.exists():
-        return "NOT-VALIDATED", f"no schema at {schema_path.relative_to(REPO)}"
-    if not _HAVE_JSONSCHEMA:
-        return "NOT-VALIDATED", "jsonschema not installed"
-    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        return False, f"schema not found: {schema_path.relative_to(REPO)}"
+
     try:
-        jsonschema.validate(instance=data, schema=schema)
-    except jsonschema.ValidationError as exc:  # type: ignore[attr-defined]
-        return "FAIL", f"schema violation: {exc.message}"
-    return "OK", "valid"
+        data = _load_data(path)
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(schema)
+        errors = sorted(
+            Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(data),
+            key=lambda error: list(error.absolute_path),
+        )
+    except (OSError, json.JSONDecodeError, RuntimeError) as exc:
+        return False, str(exc)
+    if errors:
+        first = errors[0]
+        location = ".".join(str(part) for part in first.absolute_path) or "<root>"
+        return False, f"{location}: {first.message}"
+    return True, "valid"
 
 
 def selftest() -> int:
-    if not CONTRACTS.exists():
-        print("validate_profile --selftest: nothing to validate (no contracts yet)")
-        return 0
-    examples = sorted(CONTRACTS.glob("*.example.yaml"))
+    examples = sorted(CONTRACTS.glob("*.example.*"))
     if not examples:
-        print("validate_profile --selftest: nothing to validate (no *.example.yaml yet)")
-        return 0
+        print("validate_profile --selftest: FAIL (no examples found)")
+        return 1
+
     failed = False
-    for ex in examples:
-        kind = _kind_from_filename(ex)
-        status, detail = validate_one(ex, kind or "")
-        print(f"  {status:14} {ex.relative_to(REPO)}  ({detail})")
-        if status == "FAIL":
-            failed = True
+    seen_kinds: set[str] = set()
+    for example in examples:
+        kind = _kind_from_filename(example) or ""
+        seen_kinds.add(kind)
+        ok, detail = validate_one(example, kind)
+        print(f"  {'OK' if ok else 'FAIL':4} {example.relative_to(REPO)} ({detail})")
+        failed = failed or not ok
+
+    schema_kinds = {path.name.removesuffix(".schema.json") for path in CONTRACTS.glob("*.schema.json")}
+    missing_examples = sorted(schema_kinds - seen_kinds)
+    for kind in missing_examples:
+        print(f"  FAIL {kind}.schema.json (no matching example)")
+        failed = True
+
     print("validate_profile --selftest:", "FAIL" if failed else "OK")
     return 1 if failed else 0
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("file", nargs="?", help="profile YAML to validate")
-    ap.add_argument("--kind", help="venue|format|style|project (or full schema stem)")
-    ap.add_argument("--selftest", action="store_true", help="validate all shipped examples")
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("file", nargs="?", help="JSON or YAML document to validate")
+    parser.add_argument("--kind", help="schema stem, e.g. venue_profile")
+    parser.add_argument("--selftest", action="store_true", help="validate every shipped example")
+    args = parser.parse_args()
 
-    if args.selftest or not args.file:
+    if args.selftest:
         return selftest()
+    if not args.file:
+        parser.error("provide a file or --selftest")
 
     path = Path(args.file)
     kind = args.kind or _kind_from_filename(path) or ""
-    status, detail = validate_one(path, kind)
-    print(f"{status}: {path} ({detail})")
-    return 1 if status == "FAIL" else 0
+    ok, detail = validate_one(path, kind)
+    print(f"{'OK' if ok else 'FAIL'}: {path} ({detail})")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

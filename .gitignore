@@ -13,6 +13,7 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+.test-deps/
 .pytest_cache/
 
 # === OS / editor =============================================================

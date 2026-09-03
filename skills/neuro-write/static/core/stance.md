@@ -19,8 +19,8 @@ should be split.
 
 Name the support and classify it. Every claim rests on exactly one of:
 
-- **Empirical result** — a number from the project's results (the run-ledger /
-  captured tool-calls). Note the effect size, the uncertainty (CI / std / n),
+- **Empirical result** — a number from an explicitly supplied results artifact
+  or user-confirmed value. Note the effect size, the uncertainty (CI / std / n),
   whether it is single-cohort or replicated, and whether it survived
   multiple-comparison correction. This determines the verb.
 - **Method description** — a design choice being reported. No hedging needed;

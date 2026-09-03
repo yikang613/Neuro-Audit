@@ -1,0 +1,8 @@
+interface:
+  display_name: "Neuro Write"
+  short_description: "Grounded neuroimaging manuscript drafting"
+  brand_color: "#385E8D"
+  default_prompt: "Use $neuro-write to draft this neuroimaging manuscript section without inventing statistics or citations."
+
+policy:
+  allow_implicit_invocation: false

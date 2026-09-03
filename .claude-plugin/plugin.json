@@ -1,7 +1,7 @@
 {
   "name": "neuro-audit",
-  "version": "0.0.1",
-  "description": "An AI-agent auditor and journal-grade writer for neuroimaging manuscripts. It audits the domain pitfalls that sink neuroimaging papers — data leakage, site/scanner confounds, circular analysis, overclaim — grounding each finding in a quote, and never invents statistics or citations. Complements pipeline runners (it audits and writes up their results) rather than replacing them.",
+  "version": "0.1.0",
+  "description": "Evidence-grounded drafting and manuscript audit for neuroimaging research. It surfaces leakage, site/scanner confounds, circular analysis, and overclaim as source-linked candidate findings while preserving unsupported statistics and citations as explicit unknowns.",
   "author": {
     "name": "Yikang Li",
     "email": "liyikang613@gmail.com"
@@ -14,8 +14,8 @@
     "reproducibility",
     "rigor-audit",
     "academic-writing",
-    "mcp",
     "claude-code",
+    "codex",
     "agents"
   ],
   "homepage": "https://github.com/yikang613/Neuro-Audit",

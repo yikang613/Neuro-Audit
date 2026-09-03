@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yikang613/Neuro-Audit/schemas/venue_profile.schema.json",
+  "title": "Neuro-Audit venue profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "venue_name", "slug", "declared_by", "sources", "rules"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "venue_name": {"type": "string", "minLength": 1},
+    "slug": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "declared_by": {"enum": ["user", "source", "user_and_source"]},
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "title", "url", "accessed_at"],
+        "properties": {
+          "source_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]+$"},
+          "title": {"type": "string", "minLength": 1},
+          "url": {"type": "string", "pattern": "^https://"},
+          "accessed_at": {"type": "string", "format": "date"}
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rule_id", "category", "status"],
+        "properties": {
+          "rule_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_-]+$"},
+          "category": {"enum": ["length", "structure", "citations", "figures", "tables", "files", "style", "other"]},
+          "status": {"enum": ["confirmed", "not_checked"]},
+          "value": {},
+          "provenance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["method"],
+            "properties": {
+              "method": {"enum": ["user_confirmed", "source_quote"]},
+              "source_id": {"type": "string", "minLength": 1},
+              "locator": {"type": "string", "minLength": 1},
+              "quote": {"type": "string", "minLength": 1}
+            },
+            "allOf": [
+              {
+                "if": {"properties": {"method": {"const": "source_quote"}}},
+                "then": {"required": ["source_id", "locator", "quote"]}
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"status": {"const": "confirmed"}}},
+            "then": {"required": ["value", "provenance"]}
+          },
+          {
+            "if": {"properties": {"status": {"const": "not_checked"}}},
+            "then": {"not": {"required": ["value"]}}
+          }
+        ]
+      }
+    }
+  }
+}

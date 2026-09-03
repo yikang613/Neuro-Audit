@@ -10,6 +10,7 @@ Extends the core catalog with failure modes specific to diffusion MRI (DTI/DKI/N
 **Quote:** the tractography-method sentence and any sentence asserting a specific pathway/connection as anatomically real.
 **Clean:** false-positive risk acknowledged; anatomical priors/exclusion masks used; connectivity framed as an estimate, not proven anatomy; ideally validated against known tracts.
 **Source:** Maier-Hein et al. 2017 (Nat Commun, tractography challenge); Jones, Knösche & Turner 2013 (NeuroImage).
+<!-- source-id: maier-hein-2017-tractography -->
 
 ### 2. Preprocessing correction chain (eddy/motion, susceptibility, Gibbs, denoising)
 **Failure mode:** Standard diffusion artefacts are left uncorrected. Eddy-current and subject motion distort/misalign volumes; EPI susceptibility warps the DWIs relative to structure; Gibbs ringing biases metrics near tissue boundaries; thermal noise inflates FA (noise floor). Each systematically corrupts derived metrics.

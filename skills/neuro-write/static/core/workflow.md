@@ -1,8 +1,8 @@
 # neuro-write orchestration
 
 neuro-write drafts and revises one manuscript section at a time through a
-writer → review-panel → revise loop. The orchestrating Claude (you, when this
-skill is triggered) spawns the sub-agents and weaves their outputs together.
+writer → review-panel → revise loop. The host running this skill performs or
+delegates the passes and weaves their outputs together.
 The user sees the polished section, plus a short summary of what the panel
 flagged — not the intermediate machinery.
 
@@ -21,8 +21,8 @@ panel for standalone critique of prose the user already has.
         │       writes: draft section
         ▼
    ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐
-   │  STYLE   │ │  METHOD  │ │ BIOLOGY  │ │COHERENCE │   (review panel,
-   └────┬─────┘ └────┬─────┘ └────┬─────┘ └────┬─────┘    launched in parallel)
+   │  STYLE   │ │  METHOD  │ │ BIOLOGY  │ │COHERENCE │   (independent review
+   └────┬─────┘ └────┬─────┘ └────┬─────┘ └────┬─────┘    passes)
         └────────────┴────────────┴────────────┘
                           │  critiques
                           ▼
@@ -39,21 +39,21 @@ panel for standalone critique of prose the user already has.
 
 ## Phase 1 — brief the writer
 
-Spawn one `writer` sub-agent. Give it, in the Task prompt, the section id and
-title, target length, outline, the data to report (grounded numbers only — from
-the run-ledger / captured tool-calls), the cross-references, the adjacent-section
-context, the resolved core rule files and venue fragment, the project glossary,
-and the figure/table inventory. The writer runs the `stance` intake, then drafts.
+Run one writer pass, using a dedicated subagent when the host supports one. Give
+it the section id and title, target length, outline, the data to report with
+named source artifacts, the cross-references, the adjacent-section context, the
+resolved core rule files and venue fragment, the project glossary, and the
+figure/table inventory. The writer runs the `stance` intake, then drafts.
 
 Save the draft to a known path under a clear naming scheme (e.g.
 `04_experiments.draft1.md`) so the panel can read it and the history is
 auditable.
 
-## Phase 2 — spawn the review panel in parallel
+## Phase 2 — run independent review passes
 
-In a single message with multiple Task invocations, launch the review
-dimensions relevant to the section (see the weighting table below). The panel
-is independent, so it runs concurrently. The four dimensions:
+Run the review dimensions relevant to the section (see the weighting table
+below). Use parallel independent subagents when the host supports them;
+otherwise run separate sequential passes. The four dimensions are:
 
 - **Style** — voice, tense, hedging/overclaim calibration, and the
   anti-pattern taxonomy (parenthetical numeric breakdowns, inline pseudocode,
@@ -80,7 +80,7 @@ figure references — are direct violations of the venue profile or the inventor
 
 ## Phase 3 — revise
 
-Spawn the writer again with the draft plus every critique. It produces a revised
+Run the writer again with the draft plus every critique. It produces a revised
 draft addressing each issue, flagging any point where two reviewers traded off
 (style vs. method completeness occasionally conflict). This revised draft is
 usually what the user sees.
@@ -118,8 +118,9 @@ Not every section needs every dimension. Weight the panel:
 
 ## Operating reminders
 
-- **Run the panel in parallel** — one message, multiple Task calls. Faster than
-  serial, and the perspectives stay independent.
+- **Keep review passes independent.** Parallelize them when supported; otherwise
+  use separate sequential passes without carrying one reviewer's conclusions
+  into the next.
 - **Save intermediate drafts** under a clear naming scheme so the history is
   auditable.
 - **Do not hide critique.** Deliver the final draft with a short summary of what
@@ -129,5 +130,5 @@ Not every section needs every dimension. Weight the panel:
   matters more than absolute adherence to a venue convention.
 - **Defer citations to the user.** Use `[CITE:]` placeholders; never guess a
   BibTeX key or an author–year string.
-- **Ground every number.** Numbers come from the run-ledger / tool-calls, not
-  from the writer's memory.
+- **Ground every number.** Numbers come from named, user-supplied evidence, not
+  from the writer's memory. Otherwise use a `[STAT: ...]` placeholder.

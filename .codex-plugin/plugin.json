@@ -1,0 +1,38 @@
+{
+  "name": "neuro-audit",
+  "version": "0.1.0",
+  "description": "Evidence-grounded neuroimaging manuscript drafting and audit skills for Codex and Claude Code.",
+  "author": {
+    "name": "Yikang Li",
+    "email": "liyikang613@gmail.com",
+    "url": "https://github.com/yikang613"
+  },
+  "homepage": "https://github.com/yikang613/Neuro-Audit",
+  "repository": "https://github.com/yikang613/Neuro-Audit",
+  "license": "Apache-2.0",
+  "keywords": [
+    "neuroimaging",
+    "medical-imaging",
+    "manuscript-review",
+    "research-rigor",
+    "academic-writing"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Neuro-Audit",
+    "shortDescription": "Evidence-grounded neuroimaging manuscript review",
+    "longDescription": "Draft and audit MRI and neuroimaging manuscripts using shared, evidence-linked rigor rules and explicit venue profiles.",
+    "developerName": "Yikang Li",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/yikang613/Neuro-Audit",
+    "defaultPrompt": [
+      "Audit this neuroimaging Methods section with neuro-review.",
+      "Draft a grounded neuroimaging Results section with neuro-write."
+    ],
+    "brandColor": "#385E8D"
+  }
+}

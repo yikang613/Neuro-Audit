@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yikang613/Neuro-Audit/schemas/finding.schema.json",
+  "title": "Neuro-Audit finding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "finding_id",
+    "rule_id",
+    "category",
+    "severity",
+    "status",
+    "summary",
+    "evidence",
+    "suggested_action",
+    "data_sufficiency"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "finding_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]+$"},
+    "rule_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_-]+$"},
+    "category": {
+      "enum": [
+        "methods_rigor",
+        "statistical_validity",
+        "internal_consistency",
+        "biological_claim",
+        "reporting",
+        "style",
+        "venue_compliance"
+      ]
+    },
+    "severity": {"enum": ["fatal", "major", "moderate", "minor", "info"]},
+    "status": {"enum": ["candidate", "confirmed", "dismissed", "resolved"]},
+    "summary": {"type": "string", "minLength": 1},
+    "suggested_action": {"type": "string", "minLength": 1},
+    "data_sufficiency": {"enum": ["sufficient", "partial", "insufficient"]},
+    "limitations": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_kind", "source_kind", "source_id", "locator"],
+        "properties": {
+          "evidence_kind": {"enum": ["excerpt", "absence"]},
+          "source_kind": {
+            "enum": [
+              "manuscript",
+              "results_artifact",
+              "venue_profile",
+              "project_profile",
+              "user_statement"
+            ]
+          },
+          "source_id": {"type": "string", "minLength": 1},
+          "locator": {"type": "string", "minLength": 1},
+          "quote": {"type": "string", "minLength": 1},
+          "rule_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_-]+$"},
+          "inspected_scope": {"type": "string", "minLength": 1},
+          "source_hash_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"evidence_kind": {"const": "excerpt"}}},
+            "then": {"required": ["quote"]}
+          },
+          {
+            "if": {"properties": {"evidence_kind": {"const": "absence"}}},
+            "then": {
+              "required": ["rule_id", "inspected_scope"],
+              "not": {"required": ["quote"]}
+            }
+          }
+        ]
+      }
+    }
+  }
+}

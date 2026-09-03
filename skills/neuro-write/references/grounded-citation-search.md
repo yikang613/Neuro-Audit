@@ -6,8 +6,8 @@ placeholder. This protocol governs how the writer and the biology/claims
 reviewer use search tools to attach a real paper to a claim.
 
 This protocol is about **references**, not **numbers**. Statistics come only
-from the project's results (the run-ledger / captured tool-calls) and are never
-searched for or guessed. Do not use this protocol to source a number.
+from an explicitly supplied results artifact or user-confirmed value and are
+never searched for or guessed. Do not use this protocol to source a number.
 
 ## When it fires
 
@@ -18,9 +18,8 @@ that a reviewer would demand a citation for, do.
 
 ## Tools
 
-- `WebSearch` and `WebFetch` (or the workspace web-fetch) for the open
-  literature.
-- Hugging Face paper search where available (`paper_search`, `hf_doc_search`).
+- The host's available web or scholarly-search tools for the open literature.
+- Stable primary records such as PubMed, DOI landing pages, or publisher pages.
 
 ## Protocol
 

@@ -10,6 +10,7 @@ Failure modes specific to relaxometry, diffusion/parameter mapping, and classica
 **Quote:** the baseline list and the sentence claiming superiority.
 **Clean:** at least one redundancy-exploiting MR denoiser as baseline; scan-time-matched comparison; baseline settings reported.
 **Source:** MP-PCA — Veraart et al. 2016 (NeuroImage 142:394); NORDIC — Moeller et al. 2021 (NeuroImage 226:117539), Vizioli et al. 2021 (Nat Commun 12:5181); Patch2Self — Fadnavis et al. 2020 (NeurIPS).
+<!-- source-id: veraart-2016-random-matrix-denoising -->
 
 ### 2. Rician / non-central-χ noise-floor bias on magnitude images
 **Failure mode:** Magnitude MR data are Rician (single coil) or non-central-χ (multi-coil GRAPPA/SENSE); at low SNR the noise floor is a positive bias, not zero-mean. SNR-gain and low-signal quantitative metrics computed near the floor are inflated, denoisers that assume Gaussian noise are biased, and FA is spuriously elevated in low-SNR / high-b voxels.

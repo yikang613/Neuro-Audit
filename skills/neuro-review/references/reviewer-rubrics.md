@@ -14,7 +14,7 @@ Two rules bind every rubric here:
   citation form, figure-reference form, required sections and back
   matter) come from the runtime venue profile. Where the profile is
   silent, report **NOT-CHECKED** rather than guessing a value. General
-  neuroimaging conventions come from the `_shared/` discipline style
+  neuroimaging conventions come from the shared discipline style
   tier, modality taxonomy, and terminology ledger; manuscript-specific
   canonical terms and notation come from the runtime project profile.
 
@@ -181,7 +181,7 @@ For claims: **Location** · **Claim** · **Needs** · **Suggested citation**
 
 1. Terminology inconsistency — deviations from the project profile's
    canonical terms (central-concept name, modality/tissue spelling,
-   ordered input-condition labels) or the `_shared/` terminology ledger.
+   ordered input-condition labels) or the shared terminology ledger.
 2. Notation inconsistency — symbols must match those defined in Methods
    (mirrored in the project notation glossary); flag reused or newly
    invented symbols for existing quantities.

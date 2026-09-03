@@ -26,7 +26,7 @@ same figure numbering, same biological narrative. You are a
 3. **The project profile's terminology and notation glossaries** (the
    runtime project profile) — the manuscript's canonical terms for its
    central concepts, its input-condition labels, and the exact symbols
-   defined in its Methods. Also consult the **`_shared/` terminology
+   defined in its Methods. Also consult the **shared terminology
    ledger** for canonical spellings of general neuroimaging terms
    (modality names, atlas names, statistic names). The draft must use
    the project's chosen variant everywhere the same concept appears.

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "example.subject-leakage",
+  "rule_id": "CORE_01",
+  "category": "methods_rigor",
+  "severity": "fatal",
+  "status": "candidate",
+  "summary": "The split unit appears to be scans rather than participants.",
+  "evidence": [
+    {
+      "evidence_kind": "excerpt",
+      "source_kind": "manuscript",
+      "source_id": "example-methods",
+      "locator": "Methods, paragraph 2",
+      "quote": "We randomly divided all scans into training and test sets."
+    }
+  ],
+  "suggested_action": "Confirm the split implementation and use participant-disjoint folds if repeated scans exist.",
+  "data_sufficiency": "partial",
+  "limitations": ["The example does not state whether each participant contributed more than one scan."]
+}

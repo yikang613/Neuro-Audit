@@ -10,6 +10,7 @@ Failure modes specific to task and resting-state fMRI that invalidate or weaken 
 **Quote:** the thresholding sentence — cluster-forming threshold, correction method + software/version, and the extent threshold.
 **Clean:** nonparametric permutation cluster inference (FSL randomise, SnPM) or threshold-free cluster enhancement; cluster-forming threshold ≥ p<0.001; FWE-corrected; AFNI version post-dating the 3dClustSim fix.
 **Source:** Eklund, Nichols & Knutsson 2016 (PNAS, "Cluster failure"); Smith & Nichols 2009 (TFCE). Extends core #6.
+<!-- source-id: eklund-2016-cluster-failure -->
 
 ### 2. Double dipping / non-independent ROI selection ("voodoo correlations")
 **Failure mode:** An ROI, peak voxel, or voxel set is selected using the same data and contrast it is then tested on — defining a region by a group activation and reporting its effect size, or selecting voxels that correlate with a behavioral/trait score and then reporting that (inflated) correlation. Non-independent selection guarantees biased, often spectacular, effects.

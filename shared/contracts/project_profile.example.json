@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "project_name": "synthetic-connectome-study",
+  "paper_type": "algorithmic",
+  "modalities": ["fmri", "connectomics", "ml_prediction"],
+  "artifacts": [
+    {
+      "artifact_id": "methods-draft",
+      "kind": "manuscript",
+      "path": "examples/synthetic/methods.md"
+    }
+  ],
+  "terminology": [
+    {
+      "preferred": "functional connectivity",
+      "aliases": ["FC"]
+    }
+  ],
+  "notation": {
+    "area_under_curve": "AUROC"
+  },
+  "notes": ["Synthetic fixture; contains no real manuscript or venue content."]
+}

@@ -1,20 +1,12 @@
 ---
-description: Review a neuroimaging manuscript section with the neuro-audit reviewer panel (style, methodology, biology, coherence) + optional editor screen.
-argument-hint: [path or pasted draft, and the section, e.g. "review my Discussion"]
+description: Audit a neuroimaging manuscript section with evidence-linked candidate findings.
+argument-hint: [path or pasted draft, plus the section or audit focus]
 ---
 
-Use the **neuro-review** skill to run the reviewer panel over the supplied draft.
+Use the `neuro-review` skill for this request:
 
-Request: $ARGUMENTS
+$ARGUMENTS
 
-Follow the neuro-review router in `skills/neuro-review/SKILL.md`:
-1. Load the core (`always_load`).
-2. Detect the section(s), use `panel-weights.md` to select which reviewers fire,
-   and **echo the selection back**.
-3. Overlay the runtime `.neuro-audit/` venue + project profiles so reviewers
-   check against the **declared** venue rules (unstated → NOT-CHECKED).
-4. Spawn the selected reviewers **in parallel**; optionally run the editor
-   desk-reject screen.
-5. Present a consolidated report: per-reviewer verdict + prioritized issues.
-
-Reviewers are read-only — they critique, never edit.
+Follow `skills/neuro-review/SKILL.md` as the canonical workflow. Keep reviewers
+read-only, validate any runtime profiles, and return findings that conform to
+the shared finding schema. Never manufacture a quotation for an absent item.
