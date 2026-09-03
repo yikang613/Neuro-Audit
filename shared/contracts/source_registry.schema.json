@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yikang613/Neuro-Audit/schemas/source_registry.schema.json",
+  "title": "Neuro-Audit source registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "registry_version", "sources"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "registry_version": {"type": "string", "pattern": "^[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}(?:\\.[0-9]+)?$"},
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "title", "bibliographic_citation", "source_type", "modalities", "research_stages", "publication_year", "identifiers", "verification"],
+        "properties": {
+          "source_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]+$"},
+          "title": {"type": "string", "minLength": 1},
+          "bibliographic_citation": {"type": "string", "minLength": 1},
+          "source_type": {"enum": ["primary_research", "reporting_guideline", "official_documentation", "systematic_review", "user_supplied", "other"]},
+          "modalities": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"enum": ["mri", "ct", "ultrasound", "multimodal", "general_medical_imaging"]}
+          },
+          "research_stages": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"enum": ["study_design", "acquisition", "preprocessing", "analysis", "statistics", "machine_learning", "interpretation", "reporting"]}
+          },
+          "publication_year": {"type": "integer", "minimum": 1900, "maximum": 2100},
+          "identifiers": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "doi": {"type": "string", "pattern": "^10\\.[0-9]{4,9}/\\S+$"},
+              "pmid": {"type": "string", "pattern": "^[0-9]+$"},
+              "official_url": {"type": "string", "format": "uri", "pattern": "^https://"}
+            }
+          },
+          "verification": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "content_scope"],
+            "properties": {
+              "status": {"enum": ["pending", "identifier_verified", "content_verified"]},
+              "content_scope": {"enum": ["not_assessed", "abstract", "full_text", "full_guideline", "full_document"]},
+              "verified_at": {"type": "string", "format": "date"},
+              "verifier": {"enum": ["pubmed_record", "doi_record", "publisher_record", "manual_full_text", "user_confirmation"]},
+              "evidence_url": {"type": "string", "format": "uri", "pattern": "^https://"},
+              "notes": {"type": "string", "minLength": 1}
+            },
+            "allOf": [
+              {
+                "if": {"properties": {"status": {"enum": ["identifier_verified", "content_verified"]}}},
+                "then": {"required": ["verified_at", "verifier", "evidence_url"]}
+              },
+              {
+                "if": {"properties": {"status": {"const": "content_verified"}}},
+                "then": {"properties": {"content_scope": {"not": {"const": "not_assessed"}}}}
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

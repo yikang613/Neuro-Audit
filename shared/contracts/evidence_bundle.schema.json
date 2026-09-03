@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yikang613/Neuro-Audit/schemas/evidence_bundle.schema.json",
+  "title": "Neuro-Audit evidence bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "bundle_id", "created_at", "project_id", "source_registry_version", "rule_registry_version", "artifacts", "source_ids", "rule_ids"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "bundle_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]+$"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "project_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]+$"},
+    "source_registry_version": {"type": "string", "minLength": 1},
+    "rule_registry_version": {"type": "string", "minLength": 1},
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifact_id", "kind", "path", "sha256", "role"],
+        "properties": {
+          "artifact_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]+$"},
+          "kind": {"enum": ["manuscript", "result_table", "configuration", "protocol", "figure", "table", "other"]},
+          "path": {"type": "string", "minLength": 1},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "role": {"enum": ["primary", "supporting", "comparison"]}
+        }
+      }
+    },
+    "source_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "rule_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "notes": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  }
+}

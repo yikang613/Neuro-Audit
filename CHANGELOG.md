@@ -5,6 +5,30 @@ All notable changes to Neuro-Audit are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-09-03
+
+### Added
+
+- A unified `neuro-audit` research-question router with explicit MRI-first and
+  CT/ultrasound coverage boundaries.
+- Versioned source-registry, domain-rule, evidence-bundle, and normalized-result
+  contracts with synthetic fixtures.
+- A central registry containing six identifier-verified MRI source records and
+  six seed rule cards; no full-text semantic verification is claimed.
+- Deterministic ingestion for small, flat UTF-8 CSV/JSON result summaries with
+  source hashing, stable cell IDs, decimal normalization, and fail-closed input
+  validation.
+- Cross-reference and negative tests for registry verification levels, unknown
+  sources, malformed inputs, and deterministic result normalization.
+
+### Changed
+
+- Extended findings with cell-level result evidence.
+- Refactored MRI pitfall provenance to reference the central evidence registry
+  instead of duplicating bibliographic records.
+- Updated both platform adapters and public documentation to describe only the
+  implemented v0.2.0 capability boundary.
+
 ## [0.1.0] - 2026-09-02
 
 ### Added

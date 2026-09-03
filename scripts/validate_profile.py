@@ -63,6 +63,14 @@ def validate_one(path: Path, kind: str) -> tuple[bool, str]:
         first = errors[0]
         location = ".".join(str(part) for part in first.absolute_path) or "<root>"
         return False, f"{location}: {first.message}"
+    if kind == "result_artifact":
+        try:
+            from scripts.ingest_results import artifact_errors
+        except ModuleNotFoundError:  # Direct execution: scripts/ is sys.path[0].
+            from ingest_results import artifact_errors  # type: ignore
+        semantic_errors = artifact_errors(data)
+        if semantic_errors:
+            return False, semantic_errors[0]
     return True, "valid"
 
 

@@ -1,0 +1,17 @@
+name: neuro-audit
+version: 0.2.0
+
+always_load:
+  - ../../shared/core/neuro-invariants.md
+  - ../../shared/core/modality-taxonomy.md
+
+references:
+  on_demand:
+    - condition: applying a registered scientific rule or citing external support
+      path: ../../shared/evidence/sources.json
+    - condition: selecting an evidence-backed MRI domain check
+      path: ../../shared/evidence/rules.json
+    - condition: normalizing or citing supplied CSV/JSON result summaries
+      path: references/evidence-workflow.md
+    - condition: producing a formal finding, evidence bundle, or result artifact
+      path: ../../shared/contracts/

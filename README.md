@@ -1,132 +1,114 @@
 [![eval-gate](https://github.com/yikang613/Neuro-Audit/actions/workflows/eval-gate.yml/badge.svg)](https://github.com/yikang613/Neuro-Audit/actions/workflows/eval-gate.yml)
 ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
-![version](https://img.shields.io/badge/version-0.1.0-385E8D)
+![version](https://img.shields.io/badge/version-0.2.0-385E8D)
 
 # Neuro-Audit
 
-Neuro-Audit is an evidence-grounded AI skill for drafting and auditing MRI and
-neuroimaging manuscripts. It focuses on the failure modes a generic writing
-assistant often misses: subject leakage, site and scanner confounding, circular
-analysis, cross-validation errors, modality-specific artifacts, and biological
-or clinical overclaim.
+Neuro-Audit is an evidence-grounded AI skill for medical-imaging research. Its
+current domain depth is MRI: fMRI, dMRI, structural MRI, qMRI/denoising,
+imaging prediction, and connectomics. It helps researchers inspect study logic,
+audit manuscripts, and draft from supplied evidence while keeping sources,
+numbers, uncertainty, and human decisions visible.
 
-I started the project after finding a seed/fold provenance mismatch in my own
-manuscript that survived several rounds of proofreading. The goal is not to
-replace scientific judgment. It is to make each concern inspectable: show the
-source span, identify the rule, preserve uncertainty, and leave the decision to
-the researcher.
+The project exists because a general LLM can produce fluent research advice
+without a reliable evidence boundary. Neuro-Audit does not claim to make an LLM
+infallible. It makes important claims inspectable and leaves every finding as a
+human-reviewed candidate.
 
-## Honest status: v0.1.0
+## Honest status: v0.2.0
 
-This is an early, usable **skill layer**, not a complete manuscript platform.
+This is an early, usable skill layer with an MRI-first evidence spine.
 
 | Capability | Current state |
 |---|---|
-| `neuro-review` manuscript audit workflow | Available for Claude Code and Codex-compatible skill hosts |
-| `neuro-write` grounded drafting workflow | Available; unknown values remain explicit placeholders |
-| Shared finding, venue, and project contracts | Available as versioned JSON Schemas |
-| MRI rigor catalog | 12 core pitfalls plus 72 modality-specific rules across fMRI, dMRI, structural MRI, qMRI/denoising, ML prediction, and connectomics |
-| Offline behavioral-contract evals | Available; CI checks exact evidence grounding and rejects unapproved numeric literals |
-| Automatic reconciliation against result files | Not implemented |
-| Live-model regression evaluation | Not implemented; the current CI evaluates committed synthetic responses and the grader |
-| Preprocessing execution, stats MCP, write-blocking hooks | Not implemented |
-| Automatic journal-guideline or literature retrieval | Not implemented |
+| `neuro-audit` research-question and evidence router | Available for Claude Code and Codex-compatible skill hosts |
+| `neuro-review` manuscript audit | Available with exact-excerpt and absence evidence |
+| `neuro-write` grounded drafting | Available; unsupported values remain placeholders |
+| Source and domain-rule registries | 6 MRI seed rules linked to 6 identifier-verified PubMed/DOI records |
+| MRI rigor catalog | 12 core pitfalls plus 72 modality-specific rules; 66 still await normalized registry cards |
+| CSV/JSON result-summary ingestion | Available with source hash, stable cell IDs, and deterministic numeric normalization |
+| Versioned evidence contracts | Finding, source registry, rule registry, evidence bundle, result artifact, venue, and project schemas |
+| Offline contract tests and evals | Available in CI; no hosted model is called |
+| CT- or ultrasound-specific rule packs | Not implemented; generic evidence discipline only |
+| Full-text source verification | Not implemented for the seed rules; source identity is verified, semantic coverage is not yet claimed |
+| Statistical recomputation or image processing | Not implemented |
+| Automatic journal/literature crawling | Not implemented |
 
-## The evidence contract
+## Evidence model
 
-Neuro-Audit uses four boundaries to reduce plausible-sounding but unsupported
-output:
+Neuro-Audit maintains two independent evidence chains:
 
-1. A concern about text that exists must quote the smallest exact source span.
-   The offline grader rejects a quotation that is not verbatim in the supplied
-   artifact.
-2. Missing required information uses explicit `absence` evidence: the declared
-   rule and the scope inspected. It must not contain a fabricated quotation.
-3. Journal rules come only from a validated user-confirmed or source-grounded
-   venue profile. The journal name itself is not treated as evidence.
-4. Unknown statistics and citations remain `[STAT: ...]` and `[CITE: ...]`
-   placeholders. The current release relies on this workflow discipline; it
-   does not yet verify values against a computation ledger.
+1. **External evidence:** a domain rule links to a versioned source record.
+   `identifier_verified` proves that the DOI/PMID record matches the cited
+   publication. Only `content_verified` would mean that a recorded content scope
+   was reviewed for semantic support. v0.2.0 deliberately makes no such claim.
+2. **Project evidence:** an observation links to a supplied artifact. Manuscript
+   concerns use an exact excerpt or an explicit absence. Numeric results use the
+   result artifact's source hash and exact cell ID.
 
-These controls reduce unsupported claims but do not make an LLM infallible.
-Every finding remains a `candidate` until a human confirms it.
+Missing evidence remains `unknown` or `not_checked`; it is not converted into a
+finding. Result ingestion preserves values but does not infer a column's
+scientific meaning or verify the upstream analysis.
 
-## Workflows
+## First workflow
 
-### Review a draft
+Ask `neuro-audit` a study-design, analysis, interpretation, or manuscript
+question and provide only the de-identified artifacts needed for it. The skill
+states the modality coverage, selects applicable registered rules, routes
+manuscript work to `neuro-review` or `neuro-write`, and reports supported
+observations separately from checks it could not complete.
 
-Invoke `neuro-review` (or `/neuro-review` in the Claude Code adapter) with a
-manuscript section or path. The skill detects the section and modality, loads
-only the relevant rigor modules, runs independent review passes when supported,
-and returns evidence-linked findings plus checks that could not be completed.
+To normalize a small UTF-8 aggregate result table:
 
-### Draft a section
+```bash
+python scripts/ingest_results.py summary.csv --output .neuro-audit/results/summary.json
+python scripts/validate_profile.py .neuro-audit/results/summary.json --kind result_artifact
+```
 
-Invoke `neuro-write` (or `/neuro-write` in the Claude Code adapter) with the
-section, project evidence, and optional target venue. It drafts from supplied
-facts, preserves unresolved values as placeholders, and sends the result
-through the review workflow when the host supports a fresh review context.
+Supported JSON is a non-empty array of flat objects or
+`{"records": [...]}`. Nested JSON, duplicate CSV headers, non-finite numbers,
+unsupported encodings, and inputs over 10 MiB fail closed. Do not provide DICOM,
+NIfTI, free-text clinical records, or patient-level tables.
 
-Runtime project and venue data belong in a private `.neuro-audit/` overlay. The
-repository ignores that directory and CI rejects committed manuscript PDFs or
-private profiles.
-
-## Platform packaging
-
-- `.claude-plugin/` and `commands/` are the thin Claude Code adapter.
-- `.codex-plugin/plugin.json` and each skill's `agents/openai.yaml` are the thin
-  Codex adapter.
-- `skills/` is the canonical shared implementation. Platform adapters should
-  route into it rather than copy its scientific rules.
-
-The plugin is not yet published to a marketplace. Clone it for development and
-inspect the platform manifest before local installation. Public installation
-instructions will be added only after the release path has been exercised.
+Runtime project, venue, and result data belong in a private `.neuro-audit/`
+overlay. The repository ignores that directory and CI rejects committed PDFs
+and common private-profile paths.
 
 ## Repository layout
 
 ```text
 .claude-plugin/                 Claude Code package metadata
 .codex-plugin/                  Codex package metadata
-commands/                       Claude Code command adapters
-agents/                         reviewer/writer role prompts
-shared/
-  contracts/                    versioned JSON Schemas and synthetic examples
-  core/                         invariants, terminology, and rigor catalog
-skills/
-  neuro-review/                 canonical audit workflow and evals
-  neuro-write/                  canonical drafting workflow and evals
-scripts/                        validation, content firewall, and eval runner
-tests/                          deterministic contract and grounding tests
+commands/                       thin Claude command adapters
+skills/                         canonical host-neutral workflows
+shared/core/                    MRI invariants and rigor catalog
+shared/evidence/                versioned source and domain-rule registries
+shared/contracts/               JSON Schemas and synthetic examples
+scripts/                        ingestion, validation, firewall, and evals
+tests/                          deterministic contract and normalization tests
 ```
 
-## Validation
+Platform adapters contain no separate scientific logic. See
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the trust boundaries.
 
-Install the small validation dependencies and run:
+## Validation
 
 ```bash
 pip install -r requirements.txt
 python scripts/lint_no_journal_content.py
 python scripts/validate_profile.py --selftest
+python scripts/validate_evidence_registry.py
 python scripts/validate_pitfall_sources.py
 python scripts/run_evals.py --ci
 python -m unittest discover -s tests -v
 ```
 
-The provenance registry currently contains one PubMed/DOI-verified anchor per
-modality. All 72 modality rules are checked for a bibliography note, but the
-remaining legacy citations have not yet been normalized and re-verified one by
-one. The validator and README report that distinction explicitly.
+## Next development step
 
-## Near-term roadmap
+Collect concrete MRI/CT/ultrasound researcher pain points during workshop
+preparation, select one frequent and evidence-testable workflow, and add its
+content-verified rules plus a real de-identified acceptance case. CT and
+ultrasound packs should be built from field-specific sources, not translated
+from MRI assumptions.
 
-1. Exercise both platform adapters on the same real, non-sensitive manuscript
-   excerpt and add live-model response artifacts to the eval set.
-2. Add deterministic result-artifact reconciliation before claiming automatic
-   numeric grounding.
-3. Add a data/pipeline **audit planning** workflow; do not turn the project into
-   a heavy preprocessing runner.
-4. Add source-grounded venue-profile creation and, later, full-manuscript review.
-
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for the public-framework
-and private-content boundary.
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

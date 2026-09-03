@@ -1,41 +1,60 @@
-# Contributing to neuro-audit
+# Contributing to Neuro-Audit
 
-Thanks for your interest. neuro-audit is a Claude Code plugin: a set of skills,
-agents, a local MCP server, hooks, and helper scripts. A few rules keep it
-coherent and safe.
+Neuro-Audit is a cross-host skill package with a public scientific framework and
+a private runtime data plane. Contributions must preserve that boundary.
 
-## Ground rules (the invariants)
+## Ground rules
 
-1. **Never commit private content.** No exemplar PDFs, no real journal profiles
-   (only synthetic `*.example.yaml` fixtures), no project/manuscript content. The
-   `.gitignore` and `scripts/lint_no_journal_content.py` enforce this; CI fails
-   if you cross the line.
-2. **Grounded numbers only.** Any statistic surfaced to the user must come from
-   a captured `neuro-stats` tool-call recorded in the run-ledger. Prompts must
-   not invite the model to state a number it did not compute.
-3. **Declared, never inferred.** Journal rules are recorded only from
-   user-stated or user-confirmed values (`declared_by: scholar`). Do not add
-   code or prompts that guess limits from a journal's name.
-4. **Auditor, not runner.** neuro-audit never invokes or parses the output of a
-   preprocessing pipeline binary/container and never reads `.nii.gz`/DICOM.
-   Preprocessing support is documentation scaffolding only.
-5. **Clean-room reuse.** Adapt concepts from other packs; do not copy files from
-   differently-licensed projects into this Apache-2.0 repo.
+1. **Never commit private content.** No manuscript/project artifacts, real
+   runtime venue profiles, result overlays, PDFs, imaging files, or identifiable
+   clinical data. Synthetic fixtures must be visibly fictional.
+2. **Ground every value.** A statistic must cite a supplied artifact and exact
+   locator, or remain an explicit placeholder. A normalized cell proves
+   provenance, not correctness or meaning.
+3. **Do not overstate source verification.** DOI/PMID matching is
+   `identifier_verified`. Use `content_verified` only after reviewing and
+   recording the relevant content scope.
+4. **Missing means `not_checked`.** Missing inputs are not evidence of a flaw.
+   Do not invent manuscript text, project facts, venue requirements, or rule
+   applicability.
+5. **Respect modality boundaries.** Current domain depth is MRI. Do not adapt an
+   MRI rule to CT or ultrasound without field-specific sources, limitations, and
+   acceptance cases.
+6. **Auditor, not runner.** Neuro-Audit does not execute preprocessing pipelines
+   or read DICOM/NIfTI. Keep computation behind an explicit, separately tested
+   boundary if it is added later.
+7. **Clean-room reuse.** Reuse concepts, not differently licensed files.
 
-## Development
+## Adding a source or rule
 
-- Python helpers live in `scripts/`; install `requirements.txt`.
-- Every skill ships an `evals/evals.json`; **no new stage lands without a
-  passing eval** (the eval-gate CI enforces this).
-- Run the checks locally before opening a PR:
-  ```
-  python scripts/lint_no_journal_content.py
-  python scripts/validate_profile.py --selftest
-  python scripts/run_evals.py --ci
-  ```
+- Add source metadata to `shared/evidence/sources.json` and a rule card to
+  `shared/evidence/rules.json`.
+- State applicability, required inputs, missing-input behavior, limitations,
+  human-review requirement, and external-support level.
+- Keep identifiers lowercase/canonical and link PMID to its exact PubMed URL.
+- Add a negative test for the failure mode the rule or validator prevents.
+- Do not commit copyrighted full text. Record only necessary metadata and your
+  own concise rule description.
 
-## Adding a journal
+## Adding a workflow
 
-You don't edit the plugin to support a new journal — you create a runtime
-profile in your own `.neuro-audit/` overlay via `neuro-venue`. No real journal
-ships in-tree; only a synthetic `example` fixture, for tests and demonstration.
+New workflows need a concrete researcher pain point, a narrow input/output
+contract, a synthetic or de-identified acceptance case, and a passing test or
+behavioral eval. Use `skills/` for canonical host-neutral instructions and keep
+platform adapters thin.
+
+## Development checks
+
+```bash
+pip install -r requirements.txt
+python scripts/lint_no_journal_content.py
+python scripts/validate_profile.py --selftest
+python scripts/validate_evidence_registry.py
+python scripts/validate_pitfall_sources.py
+python scripts/run_evals.py --ci
+python -m unittest discover -s tests -v
+```
+
+Real venue rules belong in a private `.neuro-audit/` profile until a
+source-grounded, redistribution-safe public process exists. The journal name
+alone is never evidence for a requirement.

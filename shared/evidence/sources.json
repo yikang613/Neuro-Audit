@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "registry_version": "2026.09.02",
+  "sources": [
+    {
+      "source_id": "eklund-2016-cluster-failure",
+      "title": "Cluster failure: Why fMRI inferences for spatial extent have inflated false-positive rates",
+      "bibliographic_citation": "Eklund A, Nichols TE, Knutsson H. Proc Natl Acad Sci U S A. 2016;113(28):7900-7905.",
+      "source_type": "primary_research",
+      "modalities": ["mri"],
+      "research_stages": ["analysis", "statistics", "interpretation"],
+      "publication_year": 2016,
+      "identifiers": {
+        "doi": "10.1073/pnas.1602413113",
+        "pmid": "27357684",
+        "official_url": "https://pubmed.ncbi.nlm.nih.gov/27357684/"
+      },
+      "verification": {
+        "status": "identifier_verified",
+        "content_scope": "not_assessed",
+        "verified_at": "2026-09-02",
+        "verifier": "pubmed_record",
+        "evidence_url": "https://pubmed.ncbi.nlm.nih.gov/27357684/",
+        "notes": "Identity and bibliographic metadata verified; rule-level semantic support has not yet received a recorded full-text review."
+      }
+    },
+    {
+      "source_id": "maier-hein-2017-tractography",
+      "title": "The challenge of mapping the human connectome based on diffusion tractography",
+      "bibliographic_citation": "Maier-Hein KH et al. Nat Commun. 2017;8(1):1349.",
+      "source_type": "primary_research",
+      "modalities": ["mri"],
+      "research_stages": ["analysis", "interpretation"],
+      "publication_year": 2017,
+      "identifiers": {
+        "doi": "10.1038/s41467-017-01285-x",
+        "pmid": "29116093",
+        "official_url": "https://pubmed.ncbi.nlm.nih.gov/29116093/"
+      },
+      "verification": {
+        "status": "identifier_verified",
+        "content_scope": "not_assessed",
+        "verified_at": "2026-09-02",
+        "verifier": "pubmed_record",
+        "evidence_url": "https://pubmed.ncbi.nlm.nih.gov/29116093/",
+        "notes": "Identity and bibliographic metadata verified; rule-level semantic support has not yet received a recorded full-text review."
+      }
+    },
+    {
+      "source_id": "reuter-2015-motion-morphometry",
+      "title": "Head motion during MRI acquisition reduces gray matter volume and thickness estimates",
+      "bibliographic_citation": "Reuter M et al. NeuroImage. 2015;107:107-115.",
+      "source_type": "primary_research",
+      "modalities": ["mri"],
+      "research_stages": ["acquisition", "preprocessing", "analysis", "interpretation"],
+      "publication_year": 2015,
+      "identifiers": {
+        "doi": "10.1016/j.neuroimage.2014.12.006",
+        "pmid": "25498430",
+        "official_url": "https://pubmed.ncbi.nlm.nih.gov/25498430/"
+      },
+      "verification": {
+        "status": "identifier_verified",
+        "content_scope": "not_assessed",
+        "verified_at": "2026-09-02",
+        "verifier": "pubmed_record",
+        "evidence_url": "https://pubmed.ncbi.nlm.nih.gov/25498430/",
+        "notes": "Identity and bibliographic metadata verified; rule-level semantic support has not yet received a recorded full-text review."
+      }
+    },
+    {
+      "source_id": "veraart-2016-random-matrix-denoising",
+      "title": "Denoising of diffusion MRI using random matrix theory",
+      "bibliographic_citation": "Veraart J et al. NeuroImage. 2016;142:394-406.",
+      "source_type": "primary_research",
+      "modalities": ["mri"],
+      "research_stages": ["preprocessing", "analysis"],
+      "publication_year": 2016,
+      "identifiers": {
+        "doi": "10.1016/j.neuroimage.2016.08.016",
+        "pmid": "27523449",
+        "official_url": "https://pubmed.ncbi.nlm.nih.gov/27523449/"
+      },
+      "verification": {
+        "status": "identifier_verified",
+        "content_scope": "not_assessed",
+        "verified_at": "2026-09-02",
+        "verifier": "pubmed_record",
+        "evidence_url": "https://pubmed.ncbi.nlm.nih.gov/27523449/",
+        "notes": "Identity and bibliographic metadata verified; rule-level semantic support has not yet received a recorded full-text review."
+      }
+    },
+    {
+      "source_id": "varoquaux-2018-cross-validation",
+      "title": "Cross-validation failure: Small sample sizes lead to large error bars",
+      "bibliographic_citation": "Varoquaux G. NeuroImage. 2018;180(Pt A):68-77.",
+      "source_type": "primary_research",
+      "modalities": ["mri"],
+      "research_stages": ["study_design", "statistics", "machine_learning", "interpretation"],
+      "publication_year": 2018,
+      "identifiers": {
+        "doi": "10.1016/j.neuroimage.2017.06.061",
+        "pmid": "28655633",
+        "official_url": "https://pubmed.ncbi.nlm.nih.gov/28655633/"
+      },
+      "verification": {
+        "status": "identifier_verified",
+        "content_scope": "not_assessed",
+        "verified_at": "2026-09-02",
+        "verifier": "pubmed_record",
+        "evidence_url": "https://pubmed.ncbi.nlm.nih.gov/28655633/",
+        "notes": "Identity and bibliographic metadata verified; rule-level semantic support has not yet received a recorded full-text review."
+      }
+    },
+    {
+      "source_id": "rubinov-sporns-2010-network-measures",
+      "title": "Complex network measures of brain connectivity: uses and interpretations",
+      "bibliographic_citation": "Rubinov M, Sporns O. NeuroImage. 2010;52(3):1059-1069.",
+      "source_type": "primary_research",
+      "modalities": ["mri"],
+      "research_stages": ["analysis", "interpretation", "reporting"],
+      "publication_year": 2010,
+      "identifiers": {
+        "doi": "10.1016/j.neuroimage.2009.10.003",
+        "pmid": "19819337",
+        "official_url": "https://pubmed.ncbi.nlm.nih.gov/19819337/"
+      },
+      "verification": {
+        "status": "identifier_verified",
+        "content_scope": "not_assessed",
+        "verified_at": "2026-09-02",
+        "verifier": "pubmed_record",
+        "evidence_url": "https://pubmed.ncbi.nlm.nih.gov/19819337/",
+        "notes": "Identity and bibliographic metadata verified; rule-level semantic support has not yet received a recorded full-text review."
+      }
+    }
+  ]
+}

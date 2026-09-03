@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yikang613/Neuro-Audit/schemas/domain_rule_registry.schema.json",
+  "title": "Neuro-Audit domain rule registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "registry_version", "rules"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "registry_version": {"type": "string", "pattern": "^[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}(?:\\.[0-9]+)?$"},
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rule_id", "title", "modalities", "research_stages", "problem_type", "applicability", "check", "required_inputs", "evidence_policy", "default_severity", "source_ids", "human_review_required"],
+        "properties": {
+          "rule_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_-]+$"},
+          "title": {"type": "string", "minLength": 1},
+          "modalities": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"enum": ["mri", "ct", "ultrasound", "multimodal", "general_medical_imaging"]}
+          },
+          "research_stages": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"enum": ["study_design", "acquisition", "preprocessing", "analysis", "statistics", "machine_learning", "interpretation", "reporting"]}
+          },
+          "problem_type": {"enum": ["bias", "leakage", "validity", "reproducibility", "interpretation", "reporting", "consistency"]},
+          "applicability": {"type": "string", "minLength": 1},
+          "check": {"type": "string", "minLength": 1},
+          "required_inputs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "evidence_policy": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["artifact_evidence", "missing_input_outcome", "external_support"],
+            "properties": {
+              "artifact_evidence": {"enum": ["excerpt", "absence", "excerpt_or_absence", "result_cell"]},
+              "missing_input_outcome": {"const": "not_checked"},
+              "external_support": {"enum": ["pending", "identifier_linked", "content_verified"]}
+            }
+          },
+          "default_severity": {"enum": ["fatal", "major", "moderate", "minor", "info"]},
+          "source_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]+$"}},
+          "human_review_required": {"const": true},
+          "scope_limitations": {"type": "array", "items": {"type": "string", "minLength": 1}}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"evidence_policy": {"properties": {"external_support": {"enum": ["identifier_linked", "content_verified"]}}}}},
+            "then": {"properties": {"source_ids": {"minItems": 1}}}
+          }
+        ]
+      }
+    }
+  }
+}

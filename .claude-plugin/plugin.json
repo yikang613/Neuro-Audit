@@ -1,7 +1,7 @@
 {
   "name": "neuro-audit",
-  "version": "0.1.0",
-  "description": "Evidence-grounded drafting and manuscript audit for neuroimaging research. It surfaces leakage, site/scanner confounds, circular analysis, and overclaim as source-linked candidate findings while preserving unsupported statistics and citations as explicit unknowns.",
+  "version": "0.2.0",
+  "description": "Evidence-grounded medical-imaging research audit and manuscript support. MRI-first rules and supplied result summaries remain tied to explicit source, hash, and locator evidence.",
   "author": {
     "name": "Yikang Li",
     "email": "liyikang613@gmail.com"

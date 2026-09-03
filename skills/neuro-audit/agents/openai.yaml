@@ -1,0 +1,5 @@
+interface:
+  display_name: "Neuro Audit"
+  short_description: "Evidence-grounded medical-imaging research audit"
+  default_prompt: "Use $neuro-audit to assess this medical-imaging research question from verifiable evidence."
+  brand_color: "#385E8D"

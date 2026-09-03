@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Validate MRI pitfall coverage and identifier-verified provenance anchors.
+"""Validate MRI pitfall coverage and links to central evidence registries.
 
-This is intentionally an offline integrity check. It confirms that every rule
-has a bibliography note and that each modality has a linked PubMed/DOI anchor.
-It does not claim that every legacy citation has been semantically re-reviewed.
+This is an offline integrity check. It does not upgrade identifier-linked
+sources to semantically content-verified evidence.
 """
 from __future__ import annotations
 
@@ -12,53 +11,49 @@ import re
 import sys
 from pathlib import Path
 
+try:
+    from scripts import validate_evidence_registry
+except ModuleNotFoundError:  # Direct execution: scripts/ is sys.path[0].
+    import validate_evidence_registry  # type: ignore
+
 REPO = Path(__file__).resolve().parent.parent
 CORE = REPO / "shared" / "core"
-REGISTRY = CORE / "pitfall-provenance.json"
+PROVENANCE = CORE / "pitfall-provenance.json"
 HEADING = re.compile(r"^###\s+(\d+)\.\s+", re.MULTILINE)
 SOURCE = re.compile(r"^\*\*Source:\*\*\s+(.+)$", re.MULTILINE)
 SOURCE_ID = re.compile(r"<!--\s*source-id:\s*([a-z0-9-]+)\s*-->")
-DOI = re.compile(r"^10\.\d{4,9}/\S+$")
+
+
+def _resolve_registry(relative: str) -> Path:
+    return (CORE / relative).resolve()
 
 
 def validate() -> list[str]:
     errors: list[str] = []
     try:
-        registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+        provenance = json.loads(PROVENANCE.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        return [f"cannot load {REGISTRY.relative_to(REPO)}: {exc}"]
-
-    if registry.get("schema_version") != "1.0.0":
-        errors.append("registry schema_version must be 1.0.0")
-    modules = registry.get("modules")
-    verified = registry.get("verified_sources")
+        return [f"cannot load {PROVENANCE.relative_to(REPO)}: {exc}"]
+    if provenance.get("schema_version") != "1.0.0":
+        errors.append("pitfall provenance schema_version must be 1.0.0")
+    modules = provenance.get("modules")
     if not isinstance(modules, list) or not modules:
-        return errors + ["registry modules must be a non-empty list"]
-    if not isinstance(verified, list) or not verified:
-        return errors + ["registry verified_sources must be a non-empty list"]
+        return errors + ["pitfall provenance modules must be a non-empty list"]
 
-    verified_by_id: dict[str, dict[str, object]] = {}
-    for record in verified:
-        if not isinstance(record, dict):
-            errors.append("verified source record must be an object")
-            continue
-        source_id = str(record.get("source_id", ""))
-        if not source_id or source_id in verified_by_id:
-            errors.append(f"invalid or duplicate source_id: {source_id!r}")
-            continue
-        verified_by_id[source_id] = record
-        if record.get("verification_status") != "identifier_verified":
-            errors.append(f"{source_id}: verification_status must be identifier_verified")
-        if not DOI.match(str(record.get("doi", ""))):
-            errors.append(f"{source_id}: invalid DOI")
-        if not str(record.get("pmid", "")).isdigit():
-            errors.append(f"{source_id}: invalid PMID")
-        if not str(record.get("url", "")).startswith("https://pubmed.ncbi.nlm.nih.gov/"):
-            errors.append(f"{source_id}: URL must be an HTTPS PubMed record")
+    source_path = _resolve_registry(str(provenance.get("source_registry", "")))
+    rule_path = _resolve_registry(str(provenance.get("rule_registry", "")))
+    registry_errors = validate_evidence_registry.validate(source_path, rule_path)
+    errors.extend(f"registry: {error}" for error in registry_errors)
+    if registry_errors:
+        return errors
 
-    known_rule_ids: set[str] = set()
-    linked_source_ids: set[str] = set()
+    source_doc = json.loads(source_path.read_text(encoding="utf-8"))
+    rule_doc = json.loads(rule_path.read_text(encoding="utf-8"))
+    sources_by_id = {item["source_id"]: item for item in source_doc["sources"]}
+    rules_by_id = {item["rule_id"]: item for item in rule_doc["rules"]}
+
     total_rules = 0
+    linked_source_ids: set[str] = set()
     for module in modules:
         if not isinstance(module, dict):
             errors.append("module record must be an object")
@@ -66,6 +61,8 @@ def validate() -> list[str]:
         path = CORE / str(module.get("path", ""))
         prefix = str(module.get("rule_prefix", ""))
         expected = int(module.get("expected_rules", 0))
+        anchor_rule_id = str(module.get("anchor_rule_id", ""))
+        anchor_source_id = str(module.get("anchor_source_id", ""))
         try:
             text = path.read_text(encoding="utf-8")
         except OSError as exc:
@@ -78,10 +75,10 @@ def validate() -> list[str]:
         if "[CITE:" in text or "TODO" in text.upper():
             errors.append(f"{path.relative_to(REPO)}: unresolved citation placeholder")
 
+        anchor_found = False
         for index, match in enumerate(headings):
             number = int(match.group(1))
             rule_id = f"{prefix}_{number:02d}"
-            known_rule_ids.add(rule_id)
             total_rules += 1
             end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
             block = text[match.start():end]
@@ -92,32 +89,30 @@ def validate() -> list[str]:
                 errors.append(f"{path.relative_to(REPO)} {rule_id}: Source line needs a publication year")
             for source_id in SOURCE_ID.findall(block):
                 linked_source_ids.add(source_id)
-                record = verified_by_id.get(source_id)
-                if record is None:
+                if source_id not in sources_by_id:
                     errors.append(f"{path.relative_to(REPO)} {rule_id}: unknown source-id {source_id}")
-                elif record.get("rule_id") != rule_id:
-                    errors.append(f"{source_id}: registry rule_id does not match {rule_id}")
+                if rule_id == anchor_rule_id and source_id == anchor_source_id:
+                    anchor_found = True
 
-        linked_prefixes = {
-            str(record.get("rule_id", "")).split("_", 1)[0]
-            for source_id, record in verified_by_id.items()
-            if source_id in linked_source_ids
-        }
-        if prefix not in linked_prefixes:
-            errors.append(f"{path.relative_to(REPO)}: no linked identifier-verified anchor")
+        registered_rule = rules_by_id.get(anchor_rule_id)
+        if registered_rule is None:
+            errors.append(f"{path.relative_to(REPO)}: missing registered anchor rule {anchor_rule_id}")
+        elif anchor_source_id not in registered_rule["source_ids"]:
+            errors.append(f"{anchor_rule_id}: registered rule does not link {anchor_source_id}")
+        if anchor_source_id not in sources_by_id:
+            errors.append(f"{path.relative_to(REPO)}: unknown registered anchor {anchor_source_id}")
+        if not anchor_found:
+            errors.append(
+                f"{path.relative_to(REPO)}: expected {anchor_rule_id} marker for {anchor_source_id}"
+            )
 
-    for source_id, record in verified_by_id.items():
-        if source_id not in linked_source_ids:
-            errors.append(f"{source_id}: verified source is not linked from a pitfall rule")
-        if str(record.get("rule_id", "")) not in known_rule_ids:
-            errors.append(f"{source_id}: unknown rule_id {record.get('rule_id')!r}")
-
-    pending = total_rules - len({verified_by_id[source_id]["rule_id"] for source_id in linked_source_ids if source_id in verified_by_id})
-    print(
-        "pitfall provenance:",
-        f"{total_rules} rules, {len(linked_source_ids)} identifier-verified anchors,",
-        f"{pending} rules pending identifier-linked anchors",
-    )
+    pending = total_rules - len(rules_by_id)
+    if not errors:
+        print(
+            "pitfall provenance:",
+            f"{total_rules} rules, {len(linked_source_ids)} identifier-linked MRI anchors,",
+            f"{pending} rules pending normalized registry cards",
+        )
     return errors
 
 

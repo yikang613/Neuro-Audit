@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "registry_version": "2026.09.02",
+  "sources": [
+    {
+      "source_id": "synthetic-methods-guidance",
+      "title": "Synthetic methods guidance",
+      "bibliographic_citation": "Example Author. Synthetic methods guidance. 2026.",
+      "source_type": "other",
+      "modalities": ["general_medical_imaging"],
+      "research_stages": ["study_design", "reporting"],
+      "publication_year": 2026,
+      "identifiers": {"official_url": "https://example.com/synthetic-guidance"},
+      "verification": {
+        "status": "pending",
+        "content_scope": "not_assessed",
+        "notes": "Synthetic schema fixture only."
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 name: eval-gate
 
 # "Prompts are software with tests." This gate runs on any change to the
-# agents, skill fragments, evals, scripts, or MCP server, and fails on an
+# adapters, skills, shared evidence, evals, or scripts, and fails on an
 # unacknowledged eval regression or a private-content leak.
 
 on:
@@ -12,6 +12,7 @@ on:
       - "commands/**"
       - "agents/**"
       - "skills/**"
+      - "shared/**"
       - "scripts/**"
       - "tests/**"
       - "mcp/**"
@@ -40,6 +41,9 @@ jobs:
 
       - name: Validate MRI pitfall provenance coverage
         run: python scripts/validate_pitfall_sources.py
+
+      - name: Validate evidence registry cross-references
+        run: python scripts/validate_evidence_registry.py
 
       - name: Run offline behavioral-contract evals
         run: python scripts/run_evals.py --ci

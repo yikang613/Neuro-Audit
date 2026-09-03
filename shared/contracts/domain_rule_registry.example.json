@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "registry_version": "2026.09.02",
+  "rules": [
+    {
+      "rule_id": "SYNTHETIC_01",
+      "title": "Keep subject-level splits disjoint",
+      "modalities": ["general_medical_imaging"],
+      "research_stages": ["study_design", "machine_learning"],
+      "problem_type": "leakage",
+      "applicability": "Repeated observations may exist for one participant.",
+      "check": "Determine whether every participant is confined to one evaluation partition.",
+      "required_inputs": ["split unit", "participant identifier policy"],
+      "evidence_policy": {
+        "artifact_evidence": "excerpt_or_absence",
+        "missing_input_outcome": "not_checked",
+        "external_support": "pending"
+      },
+      "default_severity": "fatal",
+      "source_ids": [],
+      "human_review_required": true,
+      "scope_limitations": ["Synthetic schema fixture only."]
+    }
+  ]
+}

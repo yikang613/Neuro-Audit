@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_id": "synthetic-result",
+  "source": {
+    "source_name": "synthetic-results.csv",
+    "format": "csv",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "row_count": 1,
+  "column_count": 2,
+  "columns": [
+    {"index": 0, "source_name": "metric", "column_id": "metric", "inferred_kind": "string", "nonempty_count": 1},
+    {"index": 1, "source_name": "value", "column_id": "value", "inferred_kind": "number", "nonempty_count": 1}
+  ],
+  "rows": [
+    {
+      "row_number": 1,
+      "cells": [
+        {"column_id": "metric", "value_kind": "string", "raw_value": "AUROC"},
+        {"column_id": "value", "value_kind": "number", "raw_value": "0.81", "canonical_decimal": "0.81"}
+      ]
+    }
+  ],
+  "numeric_index": [
+    {"cell_id": "r1.value", "row_number": 1, "column_id": "value", "canonical_decimal": "0.81"}
+  ],
+  "warnings": ["Synthetic schema fixture; the source hash is a placeholder and the normalized hash proves only fixture integrity."],
+  "normalized_sha256": "eb3049fdf5c3f1513226aeed84c898b39a8d466fe1936f6e30afe3799a664a61"
+}

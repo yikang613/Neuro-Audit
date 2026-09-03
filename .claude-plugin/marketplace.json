@@ -4,13 +4,13 @@
     "name": "Yikang Li",
     "url": "https://github.com/yikang613"
   },
-  "description": "neuro-audit — evidence-grounded drafting and manuscript audit for neuroimaging research.",
+  "description": "neuro-audit — evidence-grounded medical-imaging research audit with MRI-first scientific coverage.",
   "plugins": [
     {
       "name": "neuro-audit",
       "source": "./",
-      "description": "Auditor and writer for neuroimaging manuscripts with evidence-linked findings, explicit unknowns, and declared venue rules.",
-      "version": "0.1.0",
+      "description": "Research auditor and manuscript assistant with evidence-linked MRI rules, explicit unknowns, and result-cell provenance.",
+      "version": "0.2.0",
       "license": "Apache-2.0"
     }
   ]

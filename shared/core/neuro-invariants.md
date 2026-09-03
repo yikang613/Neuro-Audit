@@ -5,8 +5,9 @@ each stage's fragments assume them.
 
 ## Grounded, never asserted
 Any statistic surfaced to the user must trace to an explicitly supplied results
-artifact or a user-confirmed value. Record the artifact and locator when they
-are available. v0.1.0 does not automatically reconcile numbers against files.
+artifact or a user-confirmed value. Record the artifact hash and exact cell
+locator when available. v0.2.0 can deterministically normalize small CSV/JSON
+summary tables, but it does not infer what columns mean or rerun the analysis.
 If a number is not grounded, do not write it — use a placeholder
 (`[STAT: describe what is needed]`) and say what must be checked. Never guess,
 round from memory, or carry a number across drafts unverified.
@@ -30,7 +31,7 @@ never causal ("drives", "causes"). Effect-size adjectives match the magnitude
 feature — it does not "discover" a region that was predefined.
 
 ## Runtime data plane
-User data (journal + project profiles) lives outside this plugin, in a
+User data (journal/project profiles and normalized result artifacts) lives outside this plugin, in a
 `.neuro-audit/` overlay. Resolve it by: `NEURO_AUDIT_HOME` → else walk up from
 the working directory for `.neuro-audit/`. If none exists, continue with generic
 rules and mark venue checks `not_checked`; ask only when the requested task

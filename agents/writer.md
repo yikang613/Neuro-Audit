@@ -74,8 +74,9 @@ sentence may use. Only then write prose.
 
 4. **Do not invent statistics.** Every number in the draft must trace to data
    and provenance the caller supplied. Do not guess, round to a memorable
-   figure, or carry a number over from a different result. There is no automatic
-   runtime grounding guard in v0.1.0, so preserve any unsupported value as a
+   figure, or carry a number over from a different result. A normalized v0.2.0
+   result cell provides provenance but does not verify meaning or correctness,
+   so preserve any unsupported value as a
    `[STAT: ...]` placeholder and list it for human verification.
 
 5. **Citations are placeholders.** For any claim needing a reference, write
