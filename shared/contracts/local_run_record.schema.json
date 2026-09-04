@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yikang613/Neuro-Audit/shared/contracts/local_run_record.schema.json",
+  "title": "Neuro-Preprocess local pilot provenance record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "plan_id",
+    "status",
+    "started_at",
+    "finished_at",
+    "commands",
+    "output_inventory"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "pattern": "^local-run-[a-f0-9]{16}$"},
+    "plan_id": {"type": "string", "pattern": "^local-plan-sha256:[a-f0-9]{64}$"},
+    "status": {"enum": ["succeeded", "failed"]},
+    "started_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": "string", "format": "date-time"},
+    "commands": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "argv",
+          "argv_sha256",
+          "exit_code",
+          "stdout_sha256",
+          "stderr_sha256"
+        ],
+        "properties": {
+          "stage": {
+            "enum": [
+              "container_version",
+              "validator_version",
+              "bids_validation",
+              "pipeline"
+            ]
+          },
+          "argv": {
+            "type": "array",
+            "minItems": 2,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "argv_sha256": {"$ref": "#/$defs/sha256"},
+          "exit_code": {"type": "integer"},
+          "stdout_sha256": {"$ref": "#/$defs/sha256"},
+          "stderr_sha256": {"$ref": "#/$defs/sha256"}
+        }
+      }
+    },
+    "output_inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "file_count"],
+      "properties": {
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "file_count": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

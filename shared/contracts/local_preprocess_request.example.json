@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "bids_input": {
+    "path": "/example/local/bids",
+    "deidentified_bids_confirmed": true
+  },
+  "output_dir": {
+    "path": "/example/local/derivatives/mriqc-pilot",
+    "must_not_exist": true
+  },
+  "work_dir": {
+    "path": "/example/local/work/mriqc-pilot",
+    "must_not_exist": true
+  },
+  "templateflow_dir": {
+    "path": "/example/local/templateflow",
+    "mount_mode": "read_only"
+  },
+  "bids_validator": {
+    "application": "bids-validator",
+    "version": "1.14.7"
+  },
+  "runtime": {
+    "kind": "docker",
+    "image_reference": "nipreps/mriqc:24.0.1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "application": "mriqc",
+    "version": "24.0.1"
+  },
+  "pipeline": {
+    "name": "mriqc",
+    "version": "24.0.1",
+    "participant_label": "01",
+    "resources": {
+      "cpus": 4,
+      "omp_threads": 2,
+      "memory_gb": 16,
+      "timeout_minutes": 120
+    }
+  },
+  "privacy": {
+    "network_access": false,
+    "telemetry": false,
+    "surface_reconstruction": false
+  }
+}

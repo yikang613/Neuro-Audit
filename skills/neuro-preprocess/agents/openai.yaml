@@ -1,5 +1,5 @@
 interface:
   display_name: "Neuro Preprocess"
-  short_description: "Plan private, gated MRI preprocessing runs"
-  default_prompt: "Use $neuro-preprocess to create a safe MRI preprocessing dry-run plan."
+  short_description: "Gate local MRI pilots and cluster dry-run plans"
+  default_prompt: "Use $neuro-preprocess to create a safe, auditable MRI preprocessing plan."
   brand_color: "#385E8D"

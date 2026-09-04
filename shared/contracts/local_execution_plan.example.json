@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "local-plan-sha256:904279db032026045ee01a5c30f8b67b1fbe6e060b8404364c8e7298c598bf01",
+  "mode": "local_single_subject",
+  "request": {
+    "schema_version": "1.0.0",
+    "bids_input": {
+      "path": "/example/local/bids",
+      "deidentified_bids_confirmed": true
+    },
+    "output_dir": {
+      "path": "/example/local/derivatives/mriqc-pilot",
+      "must_not_exist": true
+    },
+    "work_dir": {
+      "path": "/example/local/work/mriqc-pilot",
+      "must_not_exist": true
+    },
+    "templateflow_dir": {
+      "path": "/example/local/templateflow",
+      "mount_mode": "read_only"
+    },
+    "bids_validator": {
+      "application": "bids-validator",
+      "version": "1.14.7"
+    },
+    "runtime": {
+      "kind": "docker",
+      "image_reference": "nipreps/mriqc:24.0.1@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "application": "mriqc",
+      "version": "24.0.1"
+    },
+    "pipeline": {
+      "name": "mriqc",
+      "version": "24.0.1",
+      "participant_label": "01",
+      "resources": {
+        "cpus": 4,
+        "omp_threads": 2,
+        "memory_gb": 16,
+        "timeout_minutes": 120
+      }
+    },
+    "privacy": {
+      "network_access": false,
+      "telemetry": false,
+      "surface_reconstruction": false
+    }
+  },
+  "input_inventory": {
+    "dataset_description_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "participant_inventory_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "participant_file_count": 1,
+    "templateflow_inventory_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "templateflow_file_count": 1
+  },
+  "constraints": {
+    "shell": false,
+    "network_access": false,
+    "input_mount": "read_only",
+    "templateflow_mount": "read_only",
+    "overwrite": false,
+    "telemetry": false
+  },
+  "approval": {
+    "state": "pending",
+    "interactive_user_receipt_required": true
+  },
+  "blockers": [
+    "container_version_check_pending",
+    "validator_version_check_pending",
+    "bids_validation_pending",
+    "human_execution_approval_pending",
+    "single_subject_pilot_pending"
+  ]
+}

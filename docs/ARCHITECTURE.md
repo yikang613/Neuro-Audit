@@ -1,9 +1,9 @@
 # Architecture
 
-Neuro-Audit v0.3.0 is a cross-host skill package with one canonical scientific
-core, an MRI-first evidence spine, and a separate phase-0 preprocessing control
-plane. Platform adapters, audit authority, private execution configuration, and
-future data-plane tools remain separate.
+Neuro-Audit v0.4.0 is a cross-host skill package with one canonical scientific
+core, an MRI-first evidence spine, and a separate preprocessing control plane.
+Platform adapters, audit authority, private execution configuration, and the
+bounded local data-plane adapter remain separate.
 
 ## Components
 
@@ -20,14 +20,19 @@ Codex package adapter ──┘                      └─> neuro-write
 Synthetic cases + committed responses ─> offline grader ─> CI
 
 User invokes neuro-preprocess ─> local/cluster choice
-                                  │
+                                  ├─ local ─> private request ─> immutable plan
+                                  │                           └─ exact user receipt
+                                  │                              └─ fixed local runner
+                                  │                                 ├─ version gates
+                                  │                                 ├─ BIDS validation
+                                  │                                 └─ private provenance
                                   └─ cluster selected + profile absent
                                      └─ user-controlled private initializer
 
 Private profile ─> deterministic profile broker ─> aliases + fingerprint only
                                                 └─> dry-run plan compiler
 
-No SSH, image read, container run, or Slurm submission exists in phase 0.
+Cluster mode has no SSH, image read, container run, or Slurm submission.
 ```
 
 ### Platform adapters
@@ -74,6 +79,11 @@ headings and source notes, then reports the remaining normalization gap.
 - `venue_profile` and `project_profile`: user-confirmed runtime context.
 - `cluster_profile`: opaque per-user SSH/Slurm/path/container allowlists;
 - `execution_plan`: alias-only, fingerprinted, non-executable dry-run intent.
+- `local_preprocess_request`: user-attested de-identification, explicit local
+  paths, pinned tools, bounded resources, and fixed privacy policy;
+- `local_execution_plan`: immutable local request plus input inventory and
+  mandatory blockers;
+- `local_run_record`: exact private argv/log fingerprints and output inventory.
 
 All schemas currently use `schema_version: 1.0.0`; breaking changes require a
 new version. Only synthetic examples are committed.
@@ -97,6 +107,28 @@ their permitted roots, scheduler values, containers, and conservative resource
 ceilings; they cannot configure away read-only input, disjoint output, alias
 resolution, version matching, dry-run state, or human approval.
 
+### Local execution boundary
+
+The local adapter is a separate deterministic process. A model does not receive
+the request, plan, paths, participant label, image reference, logs, imaging
+bytes, or exact argv. The user prepares the request outside the repository and
+must type an exact immutable-plan receipt before execution. Approval and runs
+require owner-only private state in Linux/WSL; native Windows fails closed.
+
+Planning canonicalizes disjoint paths, rejects symlinks and existing outputs,
+checks a small BIDS dataset description, and locally fingerprints participant
+and TemplateFlow file contents. Only aggregate digests and counts enter the
+plan; imaging bytes and raw inventories never enter model context. Execution
+repeats these checks, verifies the container and BIDS-validator versions,
+requires a bounded JSON validation report, and launches a fixed single-subject
+argument array with `shell=False`.
+
+Docker images are digest pinned and run without network or new privileges, with
+dropped capabilities, a read-only root filesystem, and explicit read-only
+BIDS/TemplateFlow mounts. Apptainer/Singularity image files are SHA-256 pinned
+and use `--cleanenv`, `--containall`, and explicit binds. Output and work mounts
+are new and writable; telemetry and surface reconstruction are disabled.
+
 ## Runtime user-data plane
 
 Project, venue, and result data live outside the public package in
@@ -110,11 +142,12 @@ Profiles and normalized artifacts must validate before a skill relies on them.
 No modality, venue rule, column meaning, statistic, or absent method is inferred
 from a filename or display label.
 
-Cluster profiles instead live in the user's platform config directory, or the
-user-controlled `NEURO_PREPROCESS_HOME`. They are never discovered by walking a
-research project tree. POSIX profile files require owner-only permissions.
-Windows ACL verification is not yet implemented, so Windows-generated cluster
-plans retain a permission blocker.
+Cluster profiles and local execution state instead live in the user's platform
+config directory, or the user-controlled `NEURO_PREPROCESS_HOME`. They are never
+discovered by walking a research project tree. POSIX files require owner-only
+permissions. Windows ACL verification is not yet implemented, so Windows local
+execution is blocked and Windows-generated cluster plans retain a permission
+blocker.
 
 ## Deterministic result ingestion
 
@@ -144,7 +177,7 @@ live-model benchmark and does not intercept every host response at runtime.
 ## Deferred components
 
 Full-text rule verification, CT/ultrasound domain packs, source-grounded venue
-profiles, and live-model regression cases remain future work. The preprocessing
-data plane is also deferred: Neuro-Audit does not execute imaging pipelines,
-establish SSH, inspect remote data, submit Slurm, crawl sites, or run a
+profiles, and live-model regression cases remain future work. Local execution
+has not yet passed a real-data acceptance case. Neuro-Audit does not establish
+SSH, inspect remote data, render or submit Slurm, crawl sites, or run a
 statistics service.

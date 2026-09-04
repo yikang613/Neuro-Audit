@@ -21,10 +21,14 @@ a private runtime data plane. Contributions must preserve that boundary.
    MRI rule to CT or ultrasound without field-specific sources, limitations, and
    acceptance cases.
 6. **Separate audit from preprocessing.** `neuro-audit` does not execute
-   pipelines or read DICOM/NIfTI. `neuro-preprocess` may plan through a private,
-   alias-only boundary; execution requires separately tested deterministic tools
-   and may never inherit the audit skill's evidence-reading authority.
-7. **Clean-room reuse.** Reuse concepts, not differently licensed files.
+   pipelines or read DICOM/NIfTI. `neuro-preprocess` may run only reviewed fixed
+   local adapters after plan-specific user approval, or plan a cluster run
+   through the private alias boundary. It never inherits the audit skill's
+   evidence-reading authority.
+7. **Keep local runs private.** Never commit a real local request, plan, approval,
+   path, participant label, command/log provenance, image, or derivative.
+   Synthetic fixtures must use visibly fictional paths and data.
+8. **Clean-room reuse.** Reuse concepts, not differently licensed files.
 
 ## Adding a source or rule
 

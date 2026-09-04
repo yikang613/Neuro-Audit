@@ -42,6 +42,7 @@ def _load_data(path: Path) -> Any:
 def validate_one(path: Path, kind: str) -> tuple[bool, str]:
     try:
         from jsonschema import Draft202012Validator, FormatChecker
+        from referencing import Registry, Resource
     except ImportError:
         return False, "jsonschema is required; install requirements.txt"
 
@@ -53,8 +54,19 @@ def validate_one(path: Path, kind: str) -> tuple[bool, str]:
         data = _load_data(path)
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(schema)
+        registry = Registry()
+        for candidate in CONTRACTS.glob("*.schema.json"):
+            referenced = json.loads(candidate.read_text(encoding="utf-8"))
+            if isinstance(referenced.get("$id"), str):
+                registry = registry.with_resource(
+                    referenced["$id"], Resource.from_contents(referenced)
+                )
         errors = sorted(
-            Draft202012Validator(schema, format_checker=FormatChecker()).iter_errors(data),
+            Draft202012Validator(
+                schema,
+                format_checker=FormatChecker(),
+                registry=registry,
+            ).iter_errors(data),
             key=lambda error: list(error.absolute_path),
         )
     except (OSError, json.JSONDecodeError, RuntimeError) as exc:
@@ -77,6 +89,22 @@ def validate_one(path: Path, kind: str) -> tuple[bool, str]:
         except ModuleNotFoundError:  # Direct execution: scripts/ is sys.path[0].
             from build_preprocess_plan import plan_errors  # type: ignore
         semantic_errors = plan_errors(data)
+        if semantic_errors:
+            return False, semantic_errors[0]
+    if kind == "local_preprocess_request":
+        try:
+            from scripts.local_preprocess import request_errors
+        except ModuleNotFoundError:  # Direct execution: scripts/ is sys.path[0].
+            from local_preprocess import request_errors  # type: ignore
+        semantic_errors = request_errors(data)
+        if semantic_errors:
+            return False, semantic_errors[0]
+    if kind == "local_execution_plan":
+        try:
+            from scripts.local_preprocess import plan_errors as local_plan_errors
+        except ModuleNotFoundError:  # Direct execution: scripts/ is sys.path[0].
+            from local_preprocess import plan_errors as local_plan_errors  # type: ignore
+        semantic_errors = local_plan_errors(data)
         if semantic_errors:
             return False, semantic_errors[0]
     return True, "valid"

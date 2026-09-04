@@ -5,6 +5,28 @@ All notable changes to Neuro-Audit are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-09-03
+
+### Added
+
+- A deterministic local/WSL single-subject MRIQC/fMRIPrep adapter for Docker,
+  Apptainer, and Singularity with no arbitrary command surface.
+- Versioned local request, immutable plan, and private run-provenance contracts.
+- Structural BIDS preflight, participant inventory fingerprinting, pinned
+  container and validator version gates, and a required JSON validator artifact.
+- Exact plan-specific user approval, input revalidation, read-only
+  BIDS/TemplateFlow mounts, network/telemetry disablement, and new output/work
+  directories.
+- Synthetic end-to-end tests using a fake executor, including tampering,
+  missing-validation-report, digest, redaction, and Windows ACL failure cases.
+
+### Changed
+
+- Local execution is available only from a Linux/WSL user context; native
+  Windows approval/execution fails closed until private ACL verification exists.
+- Cluster support remains at Phase 0: private profile and opaque dry-run plan,
+  with no SSH, Slurm rendering, submission, or remote data access.
+
 ## [0.3.0] - 2026-09-03
 
 ### Added

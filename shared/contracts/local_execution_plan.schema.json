@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yikang613/Neuro-Audit/shared/contracts/local_execution_plan.schema.json",
+  "title": "Neuro-Preprocess immutable local pilot plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_id",
+    "mode",
+    "request",
+    "input_inventory",
+    "constraints",
+    "approval",
+    "blockers"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "plan_id": {"type": "string", "pattern": "^local-plan-sha256:[a-f0-9]{64}$"},
+    "mode": {"const": "local_single_subject"},
+    "request": {"$ref": "local_preprocess_request.schema.json"},
+    "input_inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_description_sha256",
+        "participant_inventory_sha256",
+        "participant_file_count",
+        "templateflow_inventory_sha256",
+        "templateflow_file_count"
+      ],
+      "properties": {
+        "dataset_description_sha256": {"$ref": "#/$defs/sha256"},
+        "participant_inventory_sha256": {"$ref": "#/$defs/sha256"},
+        "participant_file_count": {"type": "integer", "minimum": 1},
+        "templateflow_inventory_sha256": {"$ref": "#/$defs/sha256"},
+        "templateflow_file_count": {"type": "integer", "minimum": 1}
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shell",
+        "network_access",
+        "input_mount",
+        "templateflow_mount",
+        "overwrite",
+        "telemetry"
+      ],
+      "properties": {
+        "shell": {"const": false},
+        "network_access": {"const": false},
+        "input_mount": {"const": "read_only"},
+        "templateflow_mount": {"const": "read_only"},
+        "overwrite": {"const": false},
+        "telemetry": {"const": false}
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "interactive_user_receipt_required"],
+      "properties": {
+        "state": {"const": "pending"},
+        "interactive_user_receipt_required": {"const": true}
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "const": [
+        "container_version_check_pending",
+        "validator_version_check_pending",
+        "bids_validation_pending",
+        "human_execution_approval_pending",
+        "single_subject_pilot_pending"
+      ]
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

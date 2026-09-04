@@ -1,7 +1,7 @@
 {
   "name": "neuro-audit",
-  "version": "0.3.0",
-  "description": "Evidence-grounded medical-imaging audit and private, gated MRI preprocessing planning.",
+  "version": "0.4.0",
+  "description": "Evidence-grounded medical-imaging audit plus gated local MRI pilots and cluster planning.",
   "author": {
     "name": "Yikang Li",
     "email": "liyikang613@gmail.com"

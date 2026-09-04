@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "local-run-aaaaaaaaaaaaaaaa",
+  "plan_id": "local-plan-sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "status": "succeeded",
+  "started_at": "2026-09-03T12:00:00+00:00",
+  "finished_at": "2026-09-03T12:01:00+00:00",
+  "commands": [
+    {
+      "stage": "container_version",
+      "argv": ["docker", "run"],
+      "argv_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "exit_code": 0,
+      "stdout_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "stderr_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    }
+  ],
+  "output_inventory": {
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "file_count": 1
+  }
+}

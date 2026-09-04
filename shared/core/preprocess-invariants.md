@@ -54,3 +54,17 @@ Record the immutable plan fingerprint, profile fingerprint, application and
 container versions, exact argument vector, input dataset fingerprint, output
 location alias, scheduler job IDs, status, logs, and QC artifacts. Logs and
 model-visible summaries must redact configured paths and cluster identifiers.
+
+## Local pilots are separately gated
+
+Local planning is not execution permission. Approval must be an exact,
+plan-specific receipt typed by the user in a Linux/WSL terminal; the model may
+not supply, infer, or replay it. Native Windows execution remains blocked until
+private ACLs can be independently verified.
+
+Local containers and the BIDS validator must match declared versions. Docker
+images require a digest-pinned reference; Apptainer/Singularity images require
+a matching file SHA-256. Disable network access and telemetry, mount BIDS and
+TemplateFlow read-only, write only to new disjoint output/work directories, and
+run a single participant with a fixed argument vector. Human QC review is
+required before any scale-up.

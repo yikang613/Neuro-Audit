@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yikang613/Neuro-Audit/shared/contracts/local_preprocess_request.schema.json",
+  "title": "Neuro-Preprocess local single-subject request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "bids_input",
+    "output_dir",
+    "work_dir",
+    "templateflow_dir",
+    "bids_validator",
+    "runtime",
+    "pipeline",
+    "privacy"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "bids_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "deidentified_bids_confirmed"],
+      "properties": {
+        "path": {"$ref": "#/$defs/absolute_path"},
+        "deidentified_bids_confirmed": {"const": true}
+      }
+    },
+    "output_dir": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "must_not_exist"],
+      "properties": {
+        "path": {"$ref": "#/$defs/absolute_path"},
+        "must_not_exist": {"const": true}
+      }
+    },
+    "work_dir": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "must_not_exist"],
+      "properties": {
+        "path": {"$ref": "#/$defs/absolute_path"},
+        "must_not_exist": {"const": true}
+      }
+    },
+    "templateflow_dir": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "mount_mode"],
+      "properties": {
+        "path": {"$ref": "#/$defs/absolute_path"},
+        "mount_mode": {"const": "read_only"}
+      }
+    },
+    "bids_validator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["application", "version"],
+      "properties": {
+        "application": {"const": "bids-validator"},
+        "version": {"$ref": "#/$defs/version"}
+      }
+    },
+    "runtime": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "image_reference", "application", "version"],
+          "properties": {
+            "kind": {"const": "docker"},
+            "image_reference": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._/:+-]+@sha256:[a-fA-F0-9]{64}$"
+            },
+            "application": {"enum": ["mriqc", "fmriprep"]},
+            "version": {"$ref": "#/$defs/version"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "image_path", "image_sha256", "application", "version"],
+          "properties": {
+            "kind": {"enum": ["apptainer", "singularity"]},
+            "image_path": {"$ref": "#/$defs/absolute_path"},
+            "image_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+            "application": {"enum": ["mriqc", "fmriprep"]},
+            "version": {"$ref": "#/$defs/version"}
+          }
+        }
+      ]
+    },
+    "pipeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "participant_label", "resources"],
+      "properties": {
+        "name": {"enum": ["mriqc", "fmriprep"]},
+        "version": {"$ref": "#/$defs/version"},
+        "participant_label": {"type": "string", "pattern": "^[A-Za-z0-9]+$"},
+        "resources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cpus", "omp_threads", "memory_gb", "timeout_minutes"],
+          "properties": {
+            "cpus": {"type": "integer", "minimum": 1, "maximum": 64},
+            "omp_threads": {"type": "integer", "minimum": 1, "maximum": 16},
+            "memory_gb": {"type": "integer", "minimum": 1, "maximum": 512},
+            "timeout_minutes": {"type": "integer", "minimum": 1, "maximum": 1440}
+          }
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["network_access", "telemetry", "surface_reconstruction"],
+      "properties": {
+        "network_access": {"const": false},
+        "telemetry": {"const": false},
+        "surface_reconstruction": {"const": false}
+      }
+    }
+  },
+  "$defs": {
+    "absolute_path": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 1024,
+      "not": {"pattern": "[\\r\\n\\u0000,]"}
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9][A-Za-z0-9._+-]{0,63}$"
+    }
+  }
+}
