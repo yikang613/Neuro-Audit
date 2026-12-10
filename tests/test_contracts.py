@@ -119,7 +119,7 @@ class PackagingTests(unittest.TestCase):
         names = {path.name for path in (REPO / "skills").iterdir() if path.is_dir()}
         self.assertEqual(
             names,
-            {"neuro-audit", "neuro-preprocess", "neuro-review", "neuro-write"},
+            {"neuro-audit", "neuro-review", "neuro-write"},
         )
 
     def test_manifest_resource_paths_exist(self) -> None:

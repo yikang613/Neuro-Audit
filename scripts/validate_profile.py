@@ -83,30 +83,6 @@ def validate_one(path: Path, kind: str) -> tuple[bool, str]:
         semantic_errors = artifact_errors(data)
         if semantic_errors:
             return False, semantic_errors[0]
-    if kind == "execution_plan":
-        try:
-            from scripts.build_preprocess_plan import plan_errors
-        except ModuleNotFoundError:  # Direct execution: scripts/ is sys.path[0].
-            from build_preprocess_plan import plan_errors  # type: ignore
-        semantic_errors = plan_errors(data)
-        if semantic_errors:
-            return False, semantic_errors[0]
-    if kind == "local_preprocess_request":
-        try:
-            from scripts.local_preprocess import request_errors
-        except ModuleNotFoundError:  # Direct execution: scripts/ is sys.path[0].
-            from local_preprocess import request_errors  # type: ignore
-        semantic_errors = request_errors(data)
-        if semantic_errors:
-            return False, semantic_errors[0]
-    if kind == "local_execution_plan":
-        try:
-            from scripts.local_preprocess import plan_errors as local_plan_errors
-        except ModuleNotFoundError:  # Direct execution: scripts/ is sys.path[0].
-            from local_preprocess import plan_errors as local_plan_errors  # type: ignore
-        semantic_errors = local_plan_errors(data)
-        if semantic_errors:
-            return False, semantic_errors[0]
     return True, "valid"
 
 

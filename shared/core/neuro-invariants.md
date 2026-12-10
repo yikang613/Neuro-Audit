@@ -21,9 +21,7 @@ is unstated, report it as **NOT-CHECKED**; do not substitute a guessed default.
 ## Auditor, not runner
 neuro-audit never invokes or parses a preprocessing pipeline binary/container
 and never reads imaging data (`.nii.gz`, DICOM). It scaffolds, documents, QCs by
-checklist, and audits — it does not execute the pipeline. Route preprocessing
-requests to the separately constrained `neuro-preprocess` skill. Do not give
-neuro-audit its private profile, tools, or execution authority.
+checklist, and audits — it does not execute the pipeline.
 
 ## Claims track the evidence
 Correlational imaging results get correlational language ("associated with"),

@@ -18,12 +18,6 @@ The license does NOT extend to, and this repository must never contain:
   - any user's project profile or unpublished manuscript content
     (private `.neuro-audit/project/<name>/`);
   - any real journal's profile (real venues are user-supplied at runtime).
-  - any user's cluster profile, approved filesystem roots, SSH aliases, Slurm
-    account/QoS values, or private container locations (stored only in the
-    user's Neuro-Preprocess config home).
-  - any real local preprocessing request, immutable execution plan, approval
-    receipt, command/log provenance, imaging input, or generated derivative
-    (stored only in the user's private Neuro-Preprocess state and data roots).
 The `scripts/lint_no_journal_content.py` guard and `.gitignore` enforce
 this boundary.
 

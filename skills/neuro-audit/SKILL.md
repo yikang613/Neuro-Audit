@@ -64,9 +64,8 @@ instead; responsibility for confirming de-identification remains with the user.
 - Manuscript drafting or revision: follow `neuro-write`.
 - Study-design, analysis, or interpretation question: apply only relevant
   registered rules and supplied evidence directly.
-- Preprocessing planning: route to `neuro-preprocess`. `neuro-audit` itself
-  remains read-only and never receives profile contents, execution authority,
-  or imaging volumes. The phase-0 preprocessing workflow stops at dry-run.
+- Preprocessing execution is out of scope: Neuro-Audit is read-only and never
+  runs a pipeline or reads imaging volumes.
 
 ## 5. Return an inspectable answer
 
