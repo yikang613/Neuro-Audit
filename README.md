@@ -50,25 +50,6 @@ and venue profiles go in a `.neuro-audit/` folder, which the repository ignores.
 - CT and ultrasound have no rule packs.
 - The CI evals grade stored responses and call no model.
 
-## Benchmark
-
-A seeded-flaw benchmark compares `neuro-review` with the same model and no
-plugin on 16 synthetic excerpt pairs (one seeded pitfall, one clean twin), three
-repetitions, Claude Sonnet 5.5. See
-[`benchmark/seeded_flaws/`](benchmark/seeded_flaws/).
-
-| Measure | With plugin | No plugin |
-|---|---|---|
-| Seeded flaw found | 48/48 | 48/48 |
-| Quoted spans found verbatim in the excerpt | 455/457 | 519/537 |
-| Mean findings per excerpt | 11.2 | 14.1 |
-| Mean seconds per review | 34 | 15 |
-
-On short excerpts with one explicit, well-known pitfall, the plugin does not
-find more than the model alone. It reports fewer findings and quotes slightly
-more exactly, and it takes about twice as long. The benchmark does not yet
-measure false positives reliably, and it does not cover full manuscripts.
-
 ## Develop
 
 ```bash
