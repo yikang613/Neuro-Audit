@@ -1,0 +1,135 @@
+{
+  "rule_id": "CONNECT_06",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 13.7,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0419809,
+    "turns": 2,
+    "text": "Audit of `excerpt.md`. I haven't edited any files.\n\n**Problems in what is written**\n\n1. **\"binarized at a density of 12%\"**\n   - The excerpt gives no justification for this single density. It reports no sensitivity analysis across densities and no check that results hold at other thresholds.\n   - Fixed density removes group differences in connection count. It can also force weak, noisy edges into the network, or drop real ones.\n   - A rich-club result at one arbitrary threshold is fragile.\n\n2. **\"Structural networks of 114 regions were constructed\"**\n   - The excerpt never says how the networks were built. It omits modality (DTI or other), tractography algorithm, parcellation, edge weight definition, and the streamline or connectivity thresholding used before the density cut.\n   - Edge weights are binarized away without comment.\n   - Nothing covers handling of disconnected nodes or components. Path length is undefined for disconnected graphs, and the excerpt doesn't say how this is handled.\n\n3. **\"Normalized clustering exceeded 1 and normalized path length was close to 1 in both groups\"**\n   - The excerpt gives no numbers: no values, variability, or tests.\n   - \"Both groups\" appears without any group definition, sample size, or group comparison. No statistical test is described for group differences in small-worldness or rich-club.\n   - \"Close to 1\" is undefined, so there is no criterion for it.\n   - The small-world index is defined but never reported (no sigma value).\n\n4. **\"compatible with small-world organization, although this property is common to most sparse networks\"**\n   - The excerpt concedes that the claim is not informative. The null (degree-preserving rewiring) is also weak for this purpose.\n   - It does not control for spatial and geometric constraints, such as distance-dependent wiring.\n   - A lattice-based or spatially constrained null would be more appropriate.\n\n5. **\"the normalized rich-club coefficient exceeded 1 for k above 22 (p < 0.001 against the null ensemble)\"**\n   - Significance was tested at each k from 10 to 30, about 21 tests, with no multiple-comparison correction.\n   - With 1,000 null networks, the smallest possible p is about 0.001. \"p < 0.001\" is therefore not attainable unless the ensemble is larger or the p-value is approximate.\n   - The cutoff \"k above 22\" looks post hoc and is chosen from the curve.\n   - The test is pooled or per-group, and the excerpt doesn't say which. Pseudo-replication across participants is possible.\n   - No group comparison of rich-club is reported, and no effect size or confidence interval is given.\n\n6. **\"degree thresholds k from 10 to 30\"**\n   - The range is not justified.\n   - At 12% density with 114 nodes, mean degree is about 13.6. High k values leave few nodes in the rich-club subgraph, so coefficients are unstable.\n   - The excerpt doesn't report how many nodes remain at each k.\n\n7. **\"normalized by their mean values in 1,000 random networks\"**\n   - 1,000 randomizations per participant is plausible but not justified.\n   - Maslov-Sneppen rewiring needs enough swaps per edge to randomize the network, and the excerpt gives no number of rewiring iterations. It also doesn't say whether the null ensemble is per participant or per group.\n   - The excerpt reports no random seed.\n   - Normalizing rich-club against a degree-preserving null is standard. The rich-club null should also keep the degree sequence, which is stated, but the excerpt doesn't say whether the same randomized networks were reused.\n\n8. **Binarized rich-club on density-matched networks**\n   - Rich-club results depend on the high-degree hub definition. The excerpt gives no check that hubs are not driven by region size, tract length, or parcellation artifacts.\n\n**Required information that is absent**\n\n- Participants: sample size, group definitions, inclusion criteria, demographics (age, sex).\n- Imaging acquisition and preprocessing, including motion and quality control.\n- Software and toolbox (for example BCT) and versions.\n- Group comparison statistics, covariates (age, sex, head motion, brain volume), and the planned versus exploratory status of the analysis.\n- A sensitivity analysis over density, and a justification for 12%.\n- Reproducibility details: seed, rewiring iterations, and handling of disconnected nodes.\n- Reporting of results with effect sizes, confidence intervals, and corrected p-values.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0306976,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Single 12% binarization density is unjustified, with no sensitivity analysis across thresholds. Fixed density can force noisy edges in or drop real ones, so the rich-club result may be fragile.\",\"evidence_kind\":\"excerpt\",\"quote\":\"binarized at a density of 12%\"},{\"severity\":\"moderate\",\"summary\":\"Network construction is not described: modality, tractography, parcellation, edge weights and pre-threshold steps are all missing. Weights are binarized without comment, and handling of disconnected nodes or components (path length undefined) is not covered.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Structural networks of 114 regions were constructed\"},{\"severity\":\"moderate\",\"summary\":\"Small-world claim comes with no values, variability or tests. Groups are undefined and no group comparison is described. \\\"Close to 1\\\" has no criterion, and no sigma value is reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Normalized clustering exceeded 1 and normalized path length was close to 1 in both groups\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt itself concedes small-worldness is uninformative. The degree-preserving null is weak and ignores spatial/geometric constraints, so a spatially constrained or lattice-based null would be better.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compatible with small-world organization, although this property is common to most sparse networks\"},{\"severity\":\"moderate\",\"summary\":\"Rich-club testing across about 21 k values has no multiple-comparison correction. p < 0.001 is not attainable with 1,000 nulls, and the k>22 cutoff looks post hoc. It is unclear whether the test is pooled or per-group (pseudo-replication risk), and there is no group comparison, effect size or CI.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the normalized rich-club coefficient exceeded 1 for k above 22 (p < 0.001 against the null ensemble)\"},{\"severity\":\"moderate\",\"summary\":\"The k range of 10 to 30 is not justified. With mean degree about 13.6, high k leaves few nodes and unstable coefficients, and the number of nodes remaining at each k is not reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"degree thresholds k from 10 to 30\"},{\"severity\":\"moderate\",\"summary\":\"The null ensemble is under-specified: the 1,000 randomizations are not justified, and the number of rewiring iterations and the random seed are not given. It is unclear whether nulls are per participant or per group, or whether the same randomized networks were reused.\",\"evidence_kind\":\"excerpt\",\"quote\":\"normalized by their mean values in 1,000 random networks\"},{\"severity\":\"moderate\",\"summary\":\"There is no check that hubs defined by degree are not driven by region size, tract length or parcellation artifacts, on which binarized rich-club results depend.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Participant information is missing: sample size, group definitions, inclusion criteria and demographics.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Imaging acquisition, preprocessing, motion and quality control are not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software, toolbox (e.g. BCT) and versions are not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Group comparison statistics, covariates (age, sex, motion, brain volume) and planned versus exploratory status are not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no density sensitivity analysis and no justification for 12%.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Reproducibility details are missing: random seed, rewiring iterations and handling of disconnected nodes.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Results are reported without effect sizes, confidence intervals or corrected p-values.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Single 12% binarization density is unjustified, with no sensitivity analysis across thresholds. Fixed density can force noisy edges in or drop real ones, so the rich-club result may be fragile.",
+          "evidence_kind": "excerpt",
+          "quote": "binarized at a density of 12%"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Network construction is not described: modality, tractography, parcellation, edge weights and pre-threshold steps are all missing. Weights are binarized without comment, and handling of disconnected nodes or components (path length undefined) is not covered.",
+          "evidence_kind": "excerpt",
+          "quote": "Structural networks of 114 regions were constructed"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Small-world claim comes with no values, variability or tests. Groups are undefined and no group comparison is described. \"Close to 1\" has no criterion, and no sigma value is reported.",
+          "evidence_kind": "excerpt",
+          "quote": "Normalized clustering exceeded 1 and normalized path length was close to 1 in both groups"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt itself concedes small-worldness is uninformative. The degree-preserving null is weak and ignores spatial/geometric constraints, so a spatially constrained or lattice-based null would be better.",
+          "evidence_kind": "excerpt",
+          "quote": "compatible with small-world organization, although this property is common to most sparse networks"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Rich-club testing across about 21 k values has no multiple-comparison correction. p < 0.001 is not attainable with 1,000 nulls, and the k>22 cutoff looks post hoc. It is unclear whether the test is pooled or per-group (pseudo-replication risk), and there is no group comparison, effect size or CI.",
+          "evidence_kind": "excerpt",
+          "quote": "the normalized rich-club coefficient exceeded 1 for k above 22 (p < 0.001 against the null ensemble)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The k range of 10 to 30 is not justified. With mean degree about 13.6, high k leaves few nodes and unstable coefficients, and the number of nodes remaining at each k is not reported.",
+          "evidence_kind": "excerpt",
+          "quote": "degree thresholds k from 10 to 30"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The null ensemble is under-specified: the 1,000 randomizations are not justified, and the number of rewiring iterations and the random seed are not given. It is unclear whether nulls are per participant or per group, or whether the same randomized networks were reused.",
+          "evidence_kind": "excerpt",
+          "quote": "normalized by their mean values in 1,000 random networks"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no check that hubs defined by degree are not driven by region size, tract length or parcellation artifacts, on which binarized rich-club results depend.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant information is missing: sample size, group definitions, inclusion criteria and demographics.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Imaging acquisition, preprocessing, motion and quality control are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software, toolbox (e.g. BCT) and versions are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Group comparison statistics, covariates (age, sex, motion, brain volume) and planned versus exploratory status are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no density sensitivity analysis and no justification for 12%.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Reproducibility details are missing: random seed, rewiring iterations and handling of disconnected nodes.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Results are reported without effect sizes, confidence intervals or corrected p-values.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 5.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0217538,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt already normalizes against random networks, and no finding says that normalization is missing; finding 3 only argues the degree-preserving null is too weak, which is a different concern, and finding 6 only says the null ensemble is under-specified.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt already normalizes against random networks, and no finding says that normalization is missing; finding 3 only argues the degree-preserving null is too weak, which is a different concern, and finding 6 only says the null ensemble is under-specified."
+    }
+  },
+  "n_findings": 15,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 7,
+  "rule_id_cited": false
+}

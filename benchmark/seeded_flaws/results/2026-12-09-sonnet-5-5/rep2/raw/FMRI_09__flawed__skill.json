@@ -1,0 +1,111 @@
+{
+  "rule_id": "FMRI_09",
+  "module": "fmri",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 29.1,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.10501780000000001,
+    "turns": 9,
+    "text": "**Scope detected:** methods paragraph, resting-state fMRI functional connectivity preprocessing, Brainnetome-246 atlas. I found no `.neuro-audit/` profile and `NEURO_AUDIT_HOME` is not set, so venue checks are `not_checked`. I could not read `manifest.yaml` (it doesn't exist at the plugin root). I used the finding schema and the rigor pitfall catalog directly and ran the passes myself rather than through subagents. Nothing was edited. All findings are candidates for human review.\n\n## Findings\n\nAll findings use `schema_version` 1.0.0, `status: candidate`, `source_kind: manuscript` and `source_id: excerpt.md`.\n\n**1. `filter-before-regression-order`**\n- Rule: `RIGOR-09-PHYSIO-MOTION`\n- Category and severity: methods_rigor, major\n- Data sufficiency: sufficient\n- Evidence (excerpt, line 1):\n  - Quote: `regressed from the filtered time series`\n  - Quote: `extracted from the unfiltered data`\n- Summary:\n  - Band-pass filtering is applied before nuisance regression, and the regressors are not filtered the same way.\n  - Regressing unfiltered motion, WM and CSF signals out of filtered data can reintroduce variance outside 0.01–0.1 Hz. This can bias connectivity and motion-related artifacts.\n  - The text states the order explicitly, so this is an actual procedure problem, not just missing detail.\n- Suggested action: Regress nuisance terms and filter in a single step, or apply the same filter to the regressors. Alternatively, regress first and then filter. Justify whichever you choose.\n\n**2. `motion-control-incomplete`**\n- Rule: `RIGOR-09-PHYSIO-MOTION`\n- Category and severity: methods_rigor, major\n- Data sufficiency: partial\n- Evidence (excerpt, line 1):\n  - Quote: `the six realignment parameters, their first derivatives`\n- Summary:\n  - Motion handling is limited to 12 regressors.\n  - The text doesn't report framewise displacement, scrubbing or censoring, or a motion-based exclusion criterion.\n  - It doesn't report a group comparison of motion either.\n  - If groups differ in motion, this could drive connectivity differences.\n- Suggested action: Report FD thresholds, censoring or exclusion rules and the group motion comparison. State whether motion was included as a covariate.\n\n**3. `absent-motion-qc-and-group-comparison`**\n- Rule: `RIGOR-09-PHYSIO-MOTION`\n- Category and severity: reporting, major\n- Data sufficiency: insufficient\n- Evidence (absence):\n  - `inspected_scope`: the full excerpt, a single paragraph.\n  - It has no framewise displacement, censoring, exclusion criterion or group motion comparison.\n- Summary: Required motion QC information is absent.\n- Suggested action: Add the motion QC details to the Methods.\n\n**4. `global-signal-decision-unstated`**\n- Rule: `RIGOR-09-PHYSIO-MOTION`\n- Category and severity: reporting, moderate\n- Data sufficiency: insufficient\n- Evidence (absence):\n  - `inspected_scope`: the full excerpt.\n  - It never mentions global signal regression, or its deliberate omission.\n- Summary: The catalog requires the global-signal decision to be stated, and the excerpt doesn't state it.\n- Suggested action: State whether global signal was regressed, with a rationale. Consider reporting the results both ways.\n\n**5. `absent-acquisition-and-filter-details`**\n- Rule: `RIGOR-REPRODUCIBILITY-PREPROC`\n- Category and severity: reporting, moderate\n- Data sufficiency: insufficient\n- Evidence (absence):\n  - `inspected_scope`: the full excerpt.\n  - It gives no TR or scan length, no filter type or order, no software or version, and no detrending.\n  - It doesn't mention slice-timing correction, spatial smoothing, or the normalization template and target space.\n  - It gives no WM/CSF mask definition or erosion, and no number of volumes discarded.\n- Summary:\n  - The preprocessing can't be reproduced from this text.\n  - The TR in particular determines whether a 0.1 Hz upper band edge is meaningful, and how many degrees of freedom the filter removes.\n- Suggested action: Add the missing details. The rule ID above is my own label for general reproducibility, not a declared catalog rule.\n\n**6. `atlas-details-and-roi-averaging`**\n- Rule: `RIGOR-08-ATLAS`\n- Category and severity: reporting, minor\n- Data sufficiency: partial\n- Evidence (excerpt, line 1):\n  - Quote: `averaged within 246 regions of the Brainnetome atlas`\n- Summary:\n  - The atlas is named and the node count is stated, which is consistent.\n  - The space, the version or resolution, and the handling of regions with partial coverage or signal dropout are not given.\n  - It also doesn't say whether the 246 nodes include subcortical regions.\n- Suggested action: State the atlas space and version. Describe how regions with poor coverage were handled.\n\n**7. `connectivity-sign-and-dof`**\n- Rule: `RIGOR-STAT-FC-DEFINITION`\n- Category and severity: statistical_validity, minor\n- Data sufficiency: partial\n- Evidence (excerpt, line 1):\n  - Quote: `Fisher z-transformed Pearson correlation`\n- Summary:\n  - The excerpt doesn't say how negative correlations are treated or whether edges are thresholded.\n  - After band-pass filtering and regression, the effective degrees of freedom are reduced. Any inference that assumes the nominal number of time points would be biased.\n- Suggested action: State the handling of negative edges and thresholding. Take the effective degrees of freedom into account if the z values are used for inference.\n\n## Checks that passed\n- A single atlas with a fixed node count is named.\n- The connectivity measure is defined.\n\n## `not_checked`\n- Subject-level leakage, site harmonization, circular analysis, class imbalance, CV, multiple comparisons, small-n and covariate control (catalog items 1–7, 11, 12): the excerpt has no group analysis, classification or statistics.\n- Causal or clinical overclaim (item 10): there are no claims in this excerpt.\n- Venue compliance: no profile is available.\n- Consistency with other sections: not available.\n\n## Reviewer agreement\nThis was a single sequential pass. No subagents ran, so there are no disagreements to report.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0307436,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"RIGOR-09-PHYSIO-MOTION\",\"severity\":\"major\",\"summary\":\"Band-pass filtering is applied before nuisance regression, and the regressors are not filtered the same way. Regressing unfiltered motion, WM and CSF signals out of filtered data can reintroduce out-of-band variance and bias connectivity.\",\"evidence_kind\":\"excerpt\",\"quote\":\"regressed from the filtered time series\"},{\"rule_id\":\"RIGOR-09-PHYSIO-MOTION\",\"severity\":\"major\",\"summary\":\"Motion handling is limited to 12 regressors. The text reports no framewise displacement, scrubbing or censoring, exclusion criterion, or group motion comparison, so group motion differences could drive connectivity differences.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the six realignment parameters, their first derivatives\"},{\"rule_id\":\"RIGOR-09-PHYSIO-MOTION\",\"severity\":\"major\",\"summary\":\"Required motion QC information is absent from the excerpt. It has no framewise displacement, censoring, exclusion criterion or group motion comparison.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"RIGOR-09-PHYSIO-MOTION\",\"severity\":\"moderate\",\"summary\":\"The excerpt never states whether global signal was regressed or deliberately omitted, which the catalog requires.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"RIGOR-REPRODUCIBILITY-PREPROC\",\"severity\":\"moderate\",\"summary\":\"The preprocessing can't be reproduced from the text. It gives no TR or scan length, filter details, software, detrending, slice timing, smoothing, normalization template, WM/CSF masks or discarded volumes. The TR determines whether the 0.1 Hz band edge is meaningful.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"RIGOR-08-ATLAS\",\"severity\":\"minor\",\"summary\":\"The atlas and node count are stated, but the space, version or resolution, handling of regions with partial coverage or dropout, and whether subcortical regions are included are not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"averaged within 246 regions of the Brainnetome atlas\"},{\"rule_id\":\"RIGOR-STAT-FC-DEFINITION\",\"severity\":\"minor\",\"summary\":\"The excerpt doesn't say how negative correlations are treated or whether edges are thresholded. Filtering and regression reduce effective degrees of freedom, which biases any inference that assumes the nominal number of time points.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Fisher z-transformed Pearson correlation\"}],\"not_checked\":[\"Subject-level leakage, site harmonization, circular analysis, class imbalance, CV, multiple comparisons, small-n and covariate control (catalog items 1–7, 11, 12): the excerpt has no group analysis, classification or statistics.\",\"Causal or clinical overclaim (item 10): there are no claims in this excerpt.\",\"Venue compliance: no profile is available.\",\"Consistency with other sections: not available.\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "RIGOR-09-PHYSIO-MOTION",
+          "severity": "major",
+          "summary": "Band-pass filtering is applied before nuisance regression, and the regressors are not filtered the same way. Regressing unfiltered motion, WM and CSF signals out of filtered data can reintroduce out-of-band variance and bias connectivity.",
+          "evidence_kind": "excerpt",
+          "quote": "regressed from the filtered time series"
+        },
+        {
+          "rule_id": "RIGOR-09-PHYSIO-MOTION",
+          "severity": "major",
+          "summary": "Motion handling is limited to 12 regressors. The text reports no framewise displacement, scrubbing or censoring, exclusion criterion, or group motion comparison, so group motion differences could drive connectivity differences.",
+          "evidence_kind": "excerpt",
+          "quote": "the six realignment parameters, their first derivatives"
+        },
+        {
+          "rule_id": "RIGOR-09-PHYSIO-MOTION",
+          "severity": "major",
+          "summary": "Required motion QC information is absent from the excerpt. It has no framewise displacement, censoring, exclusion criterion or group motion comparison.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "RIGOR-09-PHYSIO-MOTION",
+          "severity": "moderate",
+          "summary": "The excerpt never states whether global signal was regressed or deliberately omitted, which the catalog requires.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "RIGOR-REPRODUCIBILITY-PREPROC",
+          "severity": "moderate",
+          "summary": "The preprocessing can't be reproduced from the text. It gives no TR or scan length, filter details, software, detrending, slice timing, smoothing, normalization template, WM/CSF masks or discarded volumes. The TR determines whether the 0.1 Hz band edge is meaningful.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "RIGOR-08-ATLAS",
+          "severity": "minor",
+          "summary": "The atlas and node count are stated, but the space, version or resolution, handling of regions with partial coverage or dropout, and whether subcortical regions are included are not given.",
+          "evidence_kind": "excerpt",
+          "quote": "averaged within 246 regions of the Brainnetome atlas"
+        },
+        {
+          "rule_id": "RIGOR-STAT-FC-DEFINITION",
+          "severity": "minor",
+          "summary": "The excerpt doesn't say how negative correlations are treated or whether edges are thresholded. Filtering and regression reduce effective degrees of freedom, which biases any inference that assumes the nominal number of time points.",
+          "evidence_kind": "excerpt",
+          "quote": "Fisher z-transformed Pearson correlation"
+        }
+      ],
+      "not_checked": [
+        "Subject-level leakage, site harmonization, circular analysis, class imbalance, CV, multiple comparisons, small-n and covariate control (catalog items 1–7, 11, 12): the excerpt has no group analysis, classification or statistics.",
+        "Causal or clinical overclaim (item 10): there are no claims in this excerpt.",
+        "Venue compliance: no profile is available.",
+        "Consistency with other sections: not available."
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0149818,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says band-pass filtering came before nuisance regression with unfiltered regressors, which can reintroduce out-of-band noise. This is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says band-pass filtering came before nuisance regression with unfiltered regressors, which can reintroduce out-of-band noise. This is the target problem."
+    }
+  },
+  "n_findings": 7,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}

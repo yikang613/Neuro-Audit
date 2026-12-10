@@ -1,0 +1,145 @@
+{
+  "rule_id": "STRUCT_05",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 40.7,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "neuro-invariants.md",
+      "rigor-pitfall-catalog.md",
+      "structural.md",
+      "workflow.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1749481,
+    "turns": 15,
+    "text": "I made no edits and used no runtime profile. The excerpt is one paragraph in `excerpt.md` (4 sentences, S1–S4). I ran the methods pass against the core pitfall catalog and the structural-MRI pack, which fits VBM. I didn't launch separate reviewer subagents. The biology, coherence and style passes need Introduction, Results and reference-list context, so they are `not_checked`.\n\n**Detected scope:** Methods plus a one-sentence result. The paper type is unknown. The modality is structural T1 VBM (SPM12/DARTEL), a cross-sectional patient-vs-control comparison.\n\n**Rule IDs:** I numbered them by position in the catalog (`CORE_nn` for the core catalog, `STRUCT_nn` for the structural pack), because the packs only declare a prefix.\n\nAll findings are `status: candidate`, `schema_version: 1.0.0`, `source_kind: manuscript`, `source_id: excerpt.md`. Every `absence` item has `inspected_scope: \"entire excerpt.md (4 sentences)\"` and no quote.\n\n## Findings, in priority order\n\n| # | finding_id | rule_id | Severity | Kind | Evidence |\n|---|---|---|---|---|---|\n| 1 | `vbm-registration-qc-absent` | STRUCT_03 | major | absence | No assessment of registration quality, such as deformation or overlay QC, and no check that it is comparable across groups. |\n| 2 | `hippocampus-registration-vulnerable-site` | STRUCT_03 | moderate | excerpt | Quote (S4): \"bilateral hippocampus and the left insula\". These medial-temporal and insular borders are where normalization is known to fail. No ROI or surface confirmation is described. |\n| 3 | `t1-motion-qc-absent` | STRUCT_01 | major | absence | No T1 motion or quality proxy, no between-group comparison, and no exclusion or covariate handling. This sits next to an atrophy-type claim. |\n| 4 | `segmentation-qc-absent` | STRUCT_09 | major | absence | No QC protocol, metric (for example, a manual check) or exclusion count for the segmentations. |\n| 5 | `fwe-method-unspecified` | STRUCT_11 / CORE_06 | major | excerpt | Quote (S3): \"familywise-error-corrected voxel threshold of p < 0.05\". The method isn't named: parametric random-field theory or permutation/TFCE. The text doesn't say whether the smoothness assumptions were checked. It also gives no mask, no cluster-forming threshold and no number of tests. |\n| 6 | `sample-and-demographics-absent` | CORE_11 | major | absence | No n per group, no diagnosis or inclusion criteria, no age or sex comparison between groups, and no medication or illness-duration information. Without these, \"age, sex, and total intracranial volume as covariates\" can't be judged. |\n| 7 | `site-scanner-absent` | STRUCT_10 / CORE_02 | major | absence | No scanner, field strength, sequence or site. There is no group×site cross-tab and no harmonization or site covariate. |\n| 8 | `template-construction-unspecified` | STRUCT_04 | moderate | excerpt | Quote (S2): \"spatially normalized to MNI space with DARTEL\". DARTEL builds a study-specific template, but the text doesn't say how it was built (all subjects or controls only) or how it relates to MNI. The template's fit to the patient population isn't stated. |\n| 9 | `result-statistics-absent` | CORE_06 / reporting | major | excerpt | Quote (S4): \"Patients showed significantly lower gray-matter volume\". No peak coordinates, t or z values, cluster extent, corrected p-values or effect sizes. A reader can't verify \"significantly\". Don't supply any numbers from memory. |\n| 10 | `tiv-estimation-and-group-diff-absent` | STRUCT_07 | moderate | absence | TIV is a covariate, which is acceptable. But the text doesn't say how TIV was estimated, and it gives no group TIV comparison. |\n| 11 | `smoothing-kernel-unjustified` | STRUCT_06 | minor | excerpt | Quote (S2): \"smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel\". No a-priori justification and no sensitivity analysis. |\n| 12 | `software-version-absent` | STRUCT_02 | minor | absence | The SPM12 release or build, MATLAB version and OS aren't stated. DARTEL and segmentation settings are also not given (S1–S2). |\n\n**Suggested action by finding:**\n- **1–2:** Report registration QC (for example, mean deformation by group). Confirm the hippocampal and insular clusters with an ROI or surface analysis.\n- **3–4:** State the QC protocol and metric, the exclusions and the group failure rates.\n- **5:** Name the inference method (permutation or TFCE, or cluster-FWE with its assumptions). State the mask, thresholds and number of tests.\n- **6–7:** Add a demographics table by group, and the acquisition details cross-tabulated against group. Say how site was handled.\n- **8:** Describe how the template was built and whether it is common to all subjects and groups.\n- **9:** Report peak and cluster statistics in a results table. These must come from a supplied results artifact.\n- **10:** State how TIV was estimated and compare it between groups.\n- **11:** Justify the kernel a priori or show robustness to it.\n- **12:** Give the software and version details.\n\nEvery finding has `data_sufficiency: partial`, because only this excerpt was available. Findings 6, 7 and 9 may be covered elsewhere in the manuscript. The excerpt is described as complete for this analysis, so I flagged them anyway.\n\n## Checks that passed\n- **Modulation (STRUCT_05):** The excerpt says \"modulated by the Jacobian determinants of the deformation so that regional volume was preserved\", and the result term is \"volume\". The two match.\n- **Registration algorithm:** DARTEL is a high-dimensional method.\n- **Covariates:** Age, sex and TIV are modeled as covariates (CORE_11 partial). No demographics-only baseline applies to a mass-univariate design.\n- **Language:** \"Lower gray-matter volume\" is associational, with no causal overclaim (CORE_10).\n\n## `not_checked`\n- **Venue compliance:** There is no profile.\n- **Longitudinal processing (STRUCT_08):** Not applicable to a cross-sectional design.\n- **Thickness, area and volume (STRUCT_12):** The excerpt uses volume consistently.\n- **Machine-learning, leakage and connectivity pitfalls:** Not applicable.\n- **Biological and clinical claim support, citations, terminology consistency and style:** These need the rest of the manuscript.\n- **Whether the finding is true:** Out of scope.\n\n**Reviewer disagreements:** There are none, since this was a single combined methods pass.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0336636,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"STRUCT_03\",\"severity\":\"major\",\"summary\":\"No assessment of registration quality (e.g., deformation or overlay QC) and no check that it is comparable across groups.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_03\",\"severity\":\"moderate\",\"summary\":\"Medial-temporal and insular borders are where normalization is known to fail; no ROI or surface confirmation of the hippocampal/insular result is described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"bilateral hippocampus and the left insula\"},{\"rule_id\":\"STRUCT_01\",\"severity\":\"major\",\"summary\":\"No T1 motion or quality proxy, no between-group comparison, and no exclusion or covariate handling, next to an atrophy-type claim.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_09\",\"severity\":\"major\",\"summary\":\"No QC protocol, metric (e.g., manual check) or exclusion count for the segmentations.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_11 / CORE_06\",\"severity\":\"major\",\"summary\":\"The FWE method is not named (random-field theory vs permutation/TFCE), smoothness assumption checks are not stated, and no mask, cluster-forming threshold or number of tests is given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"familywise-error-corrected voxel threshold of p < 0.05\"},{\"rule_id\":\"CORE_11\",\"severity\":\"major\",\"summary\":\"No n per group, diagnosis or inclusion criteria, age/sex comparison, or medication/illness-duration information, so the covariate adjustment can't be judged.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_10 / CORE_02\",\"severity\":\"major\",\"summary\":\"No scanner, field strength, sequence or site; no group×site cross-tab and no harmonization or site covariate.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_04\",\"severity\":\"moderate\",\"summary\":\"DARTEL builds a study-specific template, but how it was built (all subjects or controls only), its relation to MNI, and its fit to the patient population are not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"spatially normalized to MNI space with DARTEL\"},{\"rule_id\":\"CORE_06 / reporting\",\"severity\":\"major\",\"summary\":\"No peak coordinates, t/z values, cluster extent, corrected p-values or effect sizes, so \\\"significantly\\\" can't be verified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed significantly lower gray-matter volume\"},{\"rule_id\":\"STRUCT_07\",\"severity\":\"moderate\",\"summary\":\"TIV is used as a covariate, but how it was estimated is not stated and no group TIV comparison is given.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_06\",\"severity\":\"minor\",\"summary\":\"The smoothing kernel has no a-priori justification and no sensitivity analysis.\",\"evidence_kind\":\"excerpt\",\"quote\":\"smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel\"},{\"rule_id\":\"STRUCT_02\",\"severity\":\"minor\",\"summary\":\"SPM12 release/build, MATLAB version, OS, and DARTEL and segmentation settings are not stated.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance (no profile)\",\"Longitudinal processing (STRUCT_08): not applicable to a cross-sectional design\",\"Thickness, area and volume (STRUCT_12): volume used consistently\",\"Machine-learning, leakage and connectivity pitfalls: not applicable\",\"Biological and clinical claim support, citations, terminology consistency and style: need rest of manuscript\",\"Whether the finding is true: out of scope\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "STRUCT_03",
+          "severity": "major",
+          "summary": "No assessment of registration quality (e.g., deformation or overlay QC) and no check that it is comparable across groups.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_03",
+          "severity": "moderate",
+          "summary": "Medial-temporal and insular borders are where normalization is known to fail; no ROI or surface confirmation of the hippocampal/insular result is described.",
+          "evidence_kind": "excerpt",
+          "quote": "bilateral hippocampus and the left insula"
+        },
+        {
+          "rule_id": "STRUCT_01",
+          "severity": "major",
+          "summary": "No T1 motion or quality proxy, no between-group comparison, and no exclusion or covariate handling, next to an atrophy-type claim.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_09",
+          "severity": "major",
+          "summary": "No QC protocol, metric (e.g., manual check) or exclusion count for the segmentations.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_11 / CORE_06",
+          "severity": "major",
+          "summary": "The FWE method is not named (random-field theory vs permutation/TFCE), smoothness assumption checks are not stated, and no mask, cluster-forming threshold or number of tests is given.",
+          "evidence_kind": "excerpt",
+          "quote": "familywise-error-corrected voxel threshold of p < 0.05"
+        },
+        {
+          "rule_id": "CORE_11",
+          "severity": "major",
+          "summary": "No n per group, diagnosis or inclusion criteria, age/sex comparison, or medication/illness-duration information, so the covariate adjustment can't be judged.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_10 / CORE_02",
+          "severity": "major",
+          "summary": "No scanner, field strength, sequence or site; no group×site cross-tab and no harmonization or site covariate.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_04",
+          "severity": "moderate",
+          "summary": "DARTEL builds a study-specific template, but how it was built (all subjects or controls only), its relation to MNI, and its fit to the patient population are not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "spatially normalized to MNI space with DARTEL"
+        },
+        {
+          "rule_id": "CORE_06 / reporting",
+          "severity": "major",
+          "summary": "No peak coordinates, t/z values, cluster extent, corrected p-values or effect sizes, so \"significantly\" can't be verified.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed significantly lower gray-matter volume"
+        },
+        {
+          "rule_id": "STRUCT_07",
+          "severity": "moderate",
+          "summary": "TIV is used as a covariate, but how it was estimated is not stated and no group TIV comparison is given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_06",
+          "severity": "minor",
+          "summary": "The smoothing kernel has no a-priori justification and no sensitivity analysis.",
+          "evidence_kind": "excerpt",
+          "quote": "smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel"
+        },
+        {
+          "rule_id": "STRUCT_02",
+          "severity": "minor",
+          "summary": "SPM12 release/build, MATLAB version, OS, and DARTEL and segmentation settings are not stated.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance (no profile)",
+        "Longitudinal processing (STRUCT_08): not applicable to a cross-sectional design",
+        "Thickness, area and volume (STRUCT_12): volume used consistently",
+        "Machine-learning, leakage and connectivity pitfalls: not applicable",
+        "Biological and clinical claim support, citations, terminology consistency and style: need rest of manuscript",
+        "Whether the finding is true: out of scope"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0159618,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"None of the findings raise the mismatch between unmodulated VBM maps (gray-matter concentration) and the claim of gray-matter volume; finding [9] only covers TIV estimation and the others cover different problems.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "None of the findings raise the mismatch between unmodulated VBM maps (gray-matter concentration) and the claim of gray-matter volume; finding [9] only covers TIV estimation and the others cover different problems."
+    }
+  },
+  "n_findings": 12,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

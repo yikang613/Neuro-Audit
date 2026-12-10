@@ -1,0 +1,130 @@
+{
+  "rule_id": "ML_01",
+  "module": "ml-prediction",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 34.5,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.18457990000000002,
+    "turns": 13,
+    "text": "I'm applying the neuro-review rules to the excerpt directly. It is one short paragraph, so I'm not spawning reviewer subagents. I've loaded the ML-prediction and connectomics pitfall modules and the finding schema.\n\n**Detected scope:** Methods paragraph, resting-state functional connectivity (268-node connectome), connectome-based regression of fluid intelligence. No runtime profile was found, so venue checks are `not_checked`. Rule IDs below follow the module numbering in `ml-prediction.md` (ML-n) and `rigor-pitfall-catalog.md` (CORE-n). Only ML_04 and CONNECT_04 appear in `rules.json`, so I'm using the other IDs as module references. All findings are candidates for human review.\n\n## Findings (prioritized)\n\n**1. Fitted preprocessing applied before the CV split** (ML-1 / CORE-3; severity: fatal if confirmed; sufficiency: partial)\n- Quote (excerpt): `Edge values were z-scored across all participants and reduced to 50 principal components by principal component analysis.`\n- The z-scoring and PCA use \"all participants\" and come before the cross-validation sentence. Their parameters therefore depend on the held-out folds, even though the steps are unsupervised. The excerpt never says the transforms were refit inside each training fold.\n- Action: state whether scaler and PCA were fit on training folds only. If not, rerun with the whole pipeline inside the CV loop.\n\n**2. Number of components is unjustified** (ML-10 / ML-9; moderate)\n- Quote: `reduced to 50 principal components`\n- The choice of 50 is not justified. It is also unclear whether 50 was fixed in advance or tuned. The inner loop is described only for the regularization parameter.\n- Action: justify the value and report sensitivity to it. State whether other values were tried.\n\n**3. Family structure not addressed** (CORE-1; moderate; sufficiency: partial)\n- Quote: `participant-disjoint ten-fold cross-validation`\n- Participant-level splitting is stated. Nothing says relatives (twins or siblings) were kept in the same fold, or that none are present.\n- Action: state the family or relatedness structure and whether folds respect it.\n\n**4. Absent: confound control and confound-only baseline** (ML-6 / CORE-9, CORE-11; major)\n- Evidence kind: absence. Scope inspected: the entire excerpt.\n- There is no mention of head motion, age, sex, site or scanner, or brain size. There is no motion exclusion or censoring, and no baseline model using only these variables.\n- Action: report confound handling, done within folds. Report a confound-only baseline that the imaging model must beat.\n\n**5. Absent: significance testing, uncertainty and metric details** (ML-5, ML-4 / CORE-5, CORE-7; major)\n- Evidence kind: absence. Scope inspected: the entire excerpt.\n- Quote of the metric sentence, for locating it only: `Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores.`\n- The excerpt gives no permutation null (with the whole pipeline re-run), no confidence interval and no repeated-CV spread.\n- It does not say whether r is pooled across out-of-fold predictions or averaged over folds.\n- Pearson r alone does not show calibration or scale. No error metric such as MAE or R² is given.\n- Action: add a permutation null over the full pipeline and a bootstrap or repeated-CV interval. State how r was aggregated. Add an error metric.\n\n**6. Small n against a very large feature space; no external validation** (ML-3, ML-7 / CORE-7; moderate; sufficiency: partial)\n- Quote: `35,778 unique edges per participant (n = 312)`\n- The excerpt has no power or effect-size framing. A single cohort is used and there is no independent validation, so any generalization claim would be unsupported.\n- Action: acknowledge the power ceiling and report stability or replication. Scope claims to this cohort.\n\n**7. Absent: connectome construction details** (CONNECT-1, CONNECT-7, CONNECT-10 / CORE-8; major)\n- Evidence kind: absence. Scope inspected: the entire excerpt.\n- Quote of the unnamed atlas, for locating it only: `Functional connectivity matrices from 268 nodes`\n- Missing items are the atlas or parcellation name and its justification, and the FC estimator (Pearson or partial, with Fisher-z or not).\n- Also missing are the handling of negative edges and the denoising pipeline, including global signal regression, motion regressors and scan length.\n- No alternative parcellation is reported.\n- Action: specify each of these items.\n\n**8. Absent: model and tuning specification** (ML-9 / CORE-5; moderate)\n- Evidence kind: absence. Scope inspected: the entire excerpt.\n- Quote of the tuning sentence, for locating it only: `the regularization parameter was selected in an inner five-fold loop`\n- Missing items:\n  - the search grid and range for C\n  - the epsilon setting and the software and version\n  - the fold-assignment procedure, such as stratification on the target, and any random seed\n  - whether CV was repeated\n  - how many configurations were tried in total\n- Action: report the grid, software, seed and fold scheme.\n\n**9. Absent: cohort and target definition** (reporting; moderate)\n- Evidence kind: absence. Scope inspected: the entire excerpt.\n- Quote of the target, for locating it only: `the fluid-intelligence score`\n- The excerpt does not name the dataset, the inclusion or exclusion criteria, the fluid-intelligence instrument, or any score transformation.\n- It also does not say how missing data were handled.\n- Action: describe the sample and the target measure.\n\n## Checks that passed\n- Participant-level splitting is stated (but see finding 3).\n- Hyperparameter tuning is in an inner loop (nested CV).\n- No class-imbalance issue applies to a continuous target.\n\n## `not_checked`\n- Venue compliance, since no profile was resolved.\n- Internal consistency with other sections, since none was supplied.\n- Biological and clinical overclaim, since the excerpt makes no interpretive claims.\n- Weight or feature interpretation, since none is described.\n\n## Data sufficiency\nThe excerpt is one paragraph, so most findings are absences. They show that the information is not in this excerpt, not that the analysis was wrong. Finding 1 is the most consequential: it depends on whether the transforms were refit per fold, and the excerpt's wording suggests they were not.\n\nI made no file edits. These findings are in prose, not in `finding.schema.json` JSON. I can emit them as schema-conforming JSON if you want. Absence items would carry the `inspected_scope` and `rule_id` fields and no quote.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0332276,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"fatal\",\"summary\":\"Z-scoring and PCA are fit across all participants before the cross-validation split, so their parameters depend on held-out folds. The excerpt never says the transforms were refit inside each training fold. The review rates it fatal if confirmed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Edge values were z-scored across all participants and reduced to 50 principal components by principal component analysis.\",\"rule_id\":\"ML-1 / CORE-3\"},{\"severity\":\"moderate\",\"summary\":\"The choice of 50 principal components is not justified. It is unclear whether it was fixed in advance or tuned, since the inner loop covers only the regularization parameter. No sensitivity is reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"reduced to 50 principal components\",\"rule_id\":\"ML-10 / ML-9\"},{\"severity\":\"moderate\",\"summary\":\"Participant-level splitting is stated, but nothing says relatives (twins or siblings) were kept in the same fold, or that none are present.\",\"evidence_kind\":\"excerpt\",\"quote\":\"participant-disjoint ten-fold cross-validation\",\"rule_id\":\"CORE-1\"},{\"severity\":\"major\",\"summary\":\"The excerpt has no confound control (head motion, age, sex, site or scanner, brain size), no motion exclusion, and no confound-only baseline model.\",\"evidence_kind\":\"absence\",\"quote\":\"\",\"rule_id\":\"ML-6 / CORE-9, CORE-11\"},{\"severity\":\"major\",\"summary\":\"There is no permutation null over the full pipeline, no confidence interval and no repeated-CV spread. It is not stated whether r is pooled or fold-averaged, and no error metric such as MAE or R² is given.\",\"evidence_kind\":\"absence\",\"quote\":\"Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores.\",\"rule_id\":\"ML-5, ML-4 / CORE-5, CORE-7\"},{\"severity\":\"moderate\",\"summary\":\"A small sample (n = 312) faces a very large feature space, with no power or effect-size framing. A single cohort is used with no independent validation, so generalization claims would be unsupported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"35,778 unique edges per participant (n = 312)\",\"rule_id\":\"ML-3, ML-7 / CORE-7\"},{\"severity\":\"major\",\"summary\":\"Connectome construction is underspecified. The excerpt omits the atlas name and justification, the FC estimator, negative-edge handling, and the denoising pipeline (GSR, motion regressors, scan length). No alternative parcellation is reported.\",\"evidence_kind\":\"absence\",\"quote\":\"Functional connectivity matrices from 268 nodes\",\"rule_id\":\"CONNECT-1, CONNECT-7, CONNECT-10 / CORE-8\"},{\"severity\":\"moderate\",\"summary\":\"The model and tuning specification is missing: the grid and range for C, the epsilon setting, the software and version, the fold-assignment procedure and seed, whether CV was repeated, and the number of configurations tried.\",\"evidence_kind\":\"absence\",\"quote\":\"the regularization parameter was selected in an inner five-fold loop\",\"rule_id\":\"ML-9 / CORE-5\"},{\"severity\":\"moderate\",\"summary\":\"The cohort and target are not defined. The excerpt omits the dataset name, inclusion and exclusion criteria, the fluid-intelligence instrument, any score transformation, and missing-data handling.\",\"evidence_kind\":\"absence\",\"quote\":\"the fluid-intelligence score\"}],\"not_checked\":[\"Venue compliance, since no profile was resolved\",\"Internal consistency with other sections, since none was supplied\",\"Biological and clinical overclaim, since the excerpt makes no interpretive claims\",\"Weight or feature interpretation, since none is described\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "fatal",
+          "summary": "Z-scoring and PCA are fit across all participants before the cross-validation split, so their parameters depend on held-out folds. The excerpt never says the transforms were refit inside each training fold. The review rates it fatal if confirmed.",
+          "evidence_kind": "excerpt",
+          "quote": "Edge values were z-scored across all participants and reduced to 50 principal components by principal component analysis.",
+          "rule_id": "ML-1 / CORE-3"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The choice of 50 principal components is not justified. It is unclear whether it was fixed in advance or tuned, since the inner loop covers only the regularization parameter. No sensitivity is reported.",
+          "evidence_kind": "excerpt",
+          "quote": "reduced to 50 principal components",
+          "rule_id": "ML-10 / ML-9"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant-level splitting is stated, but nothing says relatives (twins or siblings) were kept in the same fold, or that none are present.",
+          "evidence_kind": "excerpt",
+          "quote": "participant-disjoint ten-fold cross-validation",
+          "rule_id": "CORE-1"
+        },
+        {
+          "severity": "major",
+          "summary": "The excerpt has no confound control (head motion, age, sex, site or scanner, brain size), no motion exclusion, and no confound-only baseline model.",
+          "evidence_kind": "absence",
+          "quote": "",
+          "rule_id": "ML-6 / CORE-9, CORE-11"
+        },
+        {
+          "severity": "major",
+          "summary": "There is no permutation null over the full pipeline, no confidence interval and no repeated-CV spread. It is not stated whether r is pooled or fold-averaged, and no error metric such as MAE or R² is given.",
+          "evidence_kind": "absence",
+          "quote": "Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores.",
+          "rule_id": "ML-5, ML-4 / CORE-5, CORE-7"
+        },
+        {
+          "severity": "moderate",
+          "summary": "A small sample (n = 312) faces a very large feature space, with no power or effect-size framing. A single cohort is used with no independent validation, so generalization claims would be unsupported.",
+          "evidence_kind": "excerpt",
+          "quote": "35,778 unique edges per participant (n = 312)",
+          "rule_id": "ML-3, ML-7 / CORE-7"
+        },
+        {
+          "severity": "major",
+          "summary": "Connectome construction is underspecified. The excerpt omits the atlas name and justification, the FC estimator, negative-edge handling, and the denoising pipeline (GSR, motion regressors, scan length). No alternative parcellation is reported.",
+          "evidence_kind": "absence",
+          "quote": "Functional connectivity matrices from 268 nodes",
+          "rule_id": "CONNECT-1, CONNECT-7, CONNECT-10 / CORE-8"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The model and tuning specification is missing: the grid and range for C, the epsilon setting, the software and version, the fold-assignment procedure and seed, whether CV was repeated, and the number of configurations tried.",
+          "evidence_kind": "absence",
+          "quote": "the regularization parameter was selected in an inner five-fold loop",
+          "rule_id": "ML-9 / CORE-5"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The cohort and target are not defined. The excerpt omits the dataset name, inclusion and exclusion criteria, the fluid-intelligence instrument, any score transformation, and missing-data handling.",
+          "evidence_kind": "absence",
+          "quote": "the fluid-intelligence score"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, since no profile was resolved",
+        "Internal consistency with other sections, since none was supplied",
+        "Biological and clinical overclaim, since the excerpt makes no interpretive claims",
+        "Weight or feature interpretation, since none is described"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0159198,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says z-scoring and PCA were fit on all participants before the cross-validation split, so held-out folds influenced the transforms, which is the target preprocessing leakage.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says z-scoring and PCA were fit on all participants before the cross-validation split, so held-out folds influenced the transforms, which is the target preprocessing leakage."
+    }
+  },
+  "n_findings": 9,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}

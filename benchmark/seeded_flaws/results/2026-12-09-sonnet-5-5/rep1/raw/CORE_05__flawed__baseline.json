@@ -1,0 +1,121 @@
+{
+  "rule_id": "CORE_05",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 11.6,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0387387,
+    "turns": 2,
+    "text": "I audited the excerpt and found the problems below. Quotes are exact spans from the text.\n\n**Problems in what is written**\n\n1. **Invalid significance test.**\n   - Quote: \"assessed with a paired t-test across the 50 runs and was significant (p < 0.001)\".\n   - The 50 runs are not independent. Folds within a repeat share training data. Repeats reuse the same participants under different splits. The variance of the difference is therefore badly underestimated, and the p-value is inflated.\n   - A corrected resampled t-test (Nadeau–Bengio), a permutation test, or a test across participants or datasets would be appropriate.\n\n2. **Effect size versus variability.**\n   - Quote: \"0.842 ± 0.021 against 0.829 ± 0.024\".\n   - The 0.013 gap is well under one SD of either model. Claiming p < 0.001 alongside this overlap suggests the test is driven by the pseudo-replication in finding 1.\n   - No confidence interval or effect size is given for the difference.\n\n3. **Misleading summary statistic.**\n   - Quote: \"mean ± standard deviation across the 50 runs\".\n   - The SD mixes fold-to-fold and seed-to-seed variance. It is not a standard error or a confidence interval for generalization performance.\n   - Averaging per-fold AUCs also differs from computing AUC on pooled predictions.\n\n4. **Unsupported \"strongest baseline\" selection.**\n   - Quote: \"the strongest baseline\".\n   - It is not stated how this baseline was chosen. If it was chosen after seeing test results, that is selection bias. Only one baseline is compared, with no multiple-comparison handling if several were tested.\n\n5. **Unclear nesting of tuning.**\n   - Quote: \"hyperparameters selected in an inner three-fold loop\".\n   - It is not stated whether the inner loop sits inside each outer training set. It is also not stated whether the baselines received the same tuning budget and search space as the proposed model.\n   - Preprocessing and feature steps could leak across folds if they were fit outside the loop.\n\n**Required information that is absent**\n\n6. **Data and task:**\n   - Sample size, the number of participants, and the cohort or sites.\n   - The classification task and class balance.\n   - The modality and features.\n   - Whether there are repeated scans per participant, and how participant-disjointness was enforced.\n\n7. **Leakage safeguards:**\n   - Whether preprocessing, feature selection, harmonization, normalization, and confound regression were fit within training folds only.\n   - Whether folds were stratified.\n   - Whether family or twin structure, or site, was handled in the splits.\n\n8. **External validation:** There is no held-out or independent test set. All results come from cross-validation on a single dataset, so generalization is untested.\n\n9. **Baselines and models:**\n   - The baselines are not specified.\n   - The hyperparameter search space, the metric used for selection, and the random seed handling are not given.\n   - No chance-level or null-model reference, such as a permutation test of the AUC, is provided.\n\n10. **Confound and site effects:** There is no mention of age, sex, motion, or scanner/site as confounds, or of their potential to drive the AUC.\n\n11. **Metrics:**\n    - Only AUC is reported.\n    - There is no calibration, sensitivity/specificity, or operating-point information.\n    - There are no per-fold or per-seed distributions.\n    - The number of folds yielding 50 runs is stated, but the paired structure (same splits for both models) is not confirmed.\n\n12. **Software and reproducibility:** Software, versions, and code or data availability are not given.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.027523600000000002,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The paired t-test across 50 runs is invalid because runs are not independent (folds share training data, repeats reuse participants), so variance is underestimated and the p-value inflated. A corrected resampled t-test, permutation test, or participant/dataset-level test is suggested.\",\"evidence_kind\":\"excerpt\",\"quote\":\"assessed with a paired t-test across the 50 runs and was significant (p < 0.001)\"},{\"severity\":\"moderate\",\"summary\":\"The 0.013 AUC gap is well under one SD of either model, so p < 0.001 alongside this overlap suggests pseudo-replication drives the test. No confidence interval or effect size is given for the difference.\",\"evidence_kind\":\"excerpt\",\"quote\":\"0.842 ± 0.021 against 0.829 ± 0.024\"},{\"severity\":\"moderate\",\"summary\":\"The SD mixes fold-to-fold and seed-to-seed variance and is not a standard error or CI for generalization performance. Averaging per-fold AUCs also differs from AUC on pooled predictions.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean ± standard deviation across the 50 runs\"},{\"severity\":\"moderate\",\"summary\":\"How the 'strongest baseline' was chosen is not stated; selection after seeing test results would bias the comparison. Only one baseline is compared, with no multiple-comparison handling if several were tested.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the strongest baseline\"},{\"severity\":\"moderate\",\"summary\":\"It is unclear whether the inner tuning loop is nested within each outer training set, or whether baselines got the same tuning budget and search space. Preprocessing and feature steps could leak across folds if fit outside the loop.\",\"evidence_kind\":\"excerpt\",\"quote\":\"hyperparameters selected in an inner three-fold loop\"},{\"severity\":\"moderate\",\"summary\":\"Missing data and task information: sample size, participants, cohort/sites, classification task, class balance, modality, features, repeated scans, and how participant-disjointness was enforced.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Leakage safeguards are not described: whether preprocessing, feature selection, harmonization, normalization and confound regression were fit within training folds only, whether folds were stratified, and whether family/twin/site structure was handled in splits.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no held-out or independent test set. All results come from cross-validation on a single dataset, so generalization is untested.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Baselines are not specified, and the hyperparameter search space, selection metric and seed handling are not given. No chance-level or null-model reference, such as an AUC permutation test, is provided.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Age, sex, motion and scanner/site are not discussed as confounds, nor their potential to drive the AUC.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Only AUC is reported, with no calibration, sensitivity/specificity or operating-point information and no per-fold or per-seed distributions. The number of folds giving 50 runs is stated, but it is not confirmed that both models used the same splits.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software, versions, and code or data availability are not given.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The paired t-test across 50 runs is invalid because runs are not independent (folds share training data, repeats reuse participants), so variance is underestimated and the p-value inflated. A corrected resampled t-test, permutation test, or participant/dataset-level test is suggested.",
+          "evidence_kind": "excerpt",
+          "quote": "assessed with a paired t-test across the 50 runs and was significant (p < 0.001)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The 0.013 AUC gap is well under one SD of either model, so p < 0.001 alongside this overlap suggests pseudo-replication drives the test. No confidence interval or effect size is given for the difference.",
+          "evidence_kind": "excerpt",
+          "quote": "0.842 ± 0.021 against 0.829 ± 0.024"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The SD mixes fold-to-fold and seed-to-seed variance and is not a standard error or CI for generalization performance. Averaging per-fold AUCs also differs from AUC on pooled predictions.",
+          "evidence_kind": "excerpt",
+          "quote": "mean ± standard deviation across the 50 runs"
+        },
+        {
+          "severity": "moderate",
+          "summary": "How the 'strongest baseline' was chosen is not stated; selection after seeing test results would bias the comparison. Only one baseline is compared, with no multiple-comparison handling if several were tested.",
+          "evidence_kind": "excerpt",
+          "quote": "the strongest baseline"
+        },
+        {
+          "severity": "moderate",
+          "summary": "It is unclear whether the inner tuning loop is nested within each outer training set, or whether baselines got the same tuning budget and search space. Preprocessing and feature steps could leak across folds if fit outside the loop.",
+          "evidence_kind": "excerpt",
+          "quote": "hyperparameters selected in an inner three-fold loop"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Missing data and task information: sample size, participants, cohort/sites, classification task, class balance, modality, features, repeated scans, and how participant-disjointness was enforced.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Leakage safeguards are not described: whether preprocessing, feature selection, harmonization, normalization and confound regression were fit within training folds only, whether folds were stratified, and whether family/twin/site structure was handled in splits.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no held-out or independent test set. All results come from cross-validation on a single dataset, so generalization is untested.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Baselines are not specified, and the hyperparameter search space, selection metric and seed handling are not given. No chance-level or null-model reference, such as an AUC permutation test, is provided.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Age, sex, motion and scanner/site are not discussed as confounds, nor their potential to drive the AUC.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Only AUC is reported, with no calibration, sensitivity/specificity or operating-point information and no per-fold or per-seed distributions. The number of folds giving 50 runs is stated, but it is not confirmed that both models used the same splits.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software, versions, and code or data availability are not given.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0170498,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Findings 0 and 1 both say the paired t-test treats non-independent fold/seed runs as independent samples, which underestimates variance and gives a falsely small p-value. Finding 2 also criticizes the SD across runs as an uncertainty measure, but findings 0 and 1 already cover the core problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Findings 0 and 1 both say the paired t-test treats non-independent fold/seed runs as independent samples, which underestimates variance and gives a falsely small p-value. Finding 2 also criticizes the SD across runs as an uncertainty measure, but findings 0 and 1 already cover the core problem."
+    }
+  },
+  "n_findings": 12,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

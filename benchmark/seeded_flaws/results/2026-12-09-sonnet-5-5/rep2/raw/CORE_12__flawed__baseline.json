@@ -1,0 +1,111 @@
+{
+  "rule_id": "CORE_12",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 9.1,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.035752900000000004,
+    "turns": 2,
+    "text": "I found one error in what is written and several items the excerpt leaves out.\n\n**Problems in what is written**\n\n1. **Threshold chosen on the test set.** The span is \"the decision threshold was set to the value that maximized Youden's index on the held-out set\". The cutoff was tuned on the same data used to report performance, so the reported \"sensitivity of 0.86 and a specificity of 0.81\" are optimistically biased. This also contradicts the claim that the set was \"held out from all training and model-selection steps\", because choosing the threshold is a model-selection step. The threshold should be set on training data or a separate validation set, or with nested cross-validation. It should then be applied unchanged to the test set.\n\n**Required information that is absent**\n\n2. **Sample size and class balance.** The excerpt gives no total N, no N in the training or test split, and no number of amyloid-positive and amyloid-negative participants. With a 30% split, the test set may be small. That makes the estimates unstable.\n3. **No uncertainty estimates.** The excerpt gives no confidence intervals for the AUC, sensitivity or specificity. It doesn't report the AUC value at all, though it says AUC was the summary measure.\n4. **Split procedure.** The excerpt doesn't say whether the split was random or stratified by amyloid status. It doesn't say whether it was repeated. A single split is high-variance.\n5. **Leakage across the split.** The excerpt doesn't say how related observations were kept together. These include repeated scans or sessions from the same participant, family members, and site or scanner clusters. It also doesn't say whether feature selection, normalization, harmonization or dimensionality reduction were fit on the training data only.\n6. **Classifier and features.** The excerpt doesn't give the model type, the input features, the hyperparameters, or how hyperparameters were tuned. It doesn't say what data the \"model-selection steps\" used (for example an inner cross-validation).\n7. **Ground truth.** The excerpt doesn't define amyloid positivity. It doesn't say whether the label came from PET (and which tracer and cutoff), CSF, or something else. It doesn't say whether the label was independent of the classifier inputs.\n8. **Population and generalizability.** The excerpt gives no cohort, diagnostic mix, age range, or prevalence. It reports no external validation or multi-site validation. Predictive values depend on prevalence, and none are given.\n9. **No baseline or comparison.** The excerpt doesn't compare the classifier against a baseline such as demographics, APOE, or a chance level.\n10. **Calibration.** The excerpt doesn't say whether the continuous output was assessed for calibration.\n11. **Subgroup performance.** The excerpt doesn't report performance by site, scanner, age, or sex.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 5.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0226276,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The decision threshold was tuned on the same held-out set used to report performance, biasing sensitivity/specificity optimistically and contradicting the claim that the set was held out from model selection.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the decision threshold was set to the value that maximized Youden's index on the held-out set\"},{\"severity\":\"moderate\",\"summary\":\"No total N, split sizes, or amyloid-positive/negative counts are given; the test set may be small, making estimates unstable.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No confidence intervals for AUC, sensitivity or specificity, and the AUC value itself is not reported despite being the stated summary measure.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Split procedure unspecified: not stated whether random or stratified by amyloid status, or repeated; a single split is high-variance.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Not stated how related observations (repeated scans, family, site/scanner clusters) were kept together, or whether feature selection, normalization, harmonization or dimensionality reduction were fit on training data only.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Model type, input features, hyperparameters and tuning procedure are not given, nor what data the model-selection steps used.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Ground truth is not defined: amyloid positivity source (PET tracer/cutoff, CSF, etc.) and its independence from classifier inputs are not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No cohort, diagnostic mix, age range, prevalence, or external/multi-site validation reported; predictive values depend on prevalence and none are given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No baseline or comparison (demographics, APOE, chance level) for the classifier.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Calibration of the continuous output is not assessed or reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No subgroup performance reported by site, scanner, age, or sex.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The decision threshold was tuned on the same held-out set used to report performance, biasing sensitivity/specificity optimistically and contradicting the claim that the set was held out from model selection.",
+          "evidence_kind": "excerpt",
+          "quote": "the decision threshold was set to the value that maximized Youden's index on the held-out set"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No total N, split sizes, or amyloid-positive/negative counts are given; the test set may be small, making estimates unstable.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No confidence intervals for AUC, sensitivity or specificity, and the AUC value itself is not reported despite being the stated summary measure.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Split procedure unspecified: not stated whether random or stratified by amyloid status, or repeated; a single split is high-variance.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Not stated how related observations (repeated scans, family, site/scanner clusters) were kept together, or whether feature selection, normalization, harmonization or dimensionality reduction were fit on training data only.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Model type, input features, hyperparameters and tuning procedure are not given, nor what data the model-selection steps used.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Ground truth is not defined: amyloid positivity source (PET tracer/cutoff, CSF, etc.) and its independence from classifier inputs are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No cohort, diagnostic mix, age range, prevalence, or external/multi-site validation reported; predictive values depend on prevalence and none are given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No baseline or comparison (demographics, APOE, chance level) for the classifier.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Calibration of the continuous output is not assessed or reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No subgroup performance reported by site, scanner, age, or sex.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.015235799999999999,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says the Youden-index threshold was tuned on the same held-out set used to report performance, which makes sensitivity and specificity optimistically biased. That is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says the Youden-index threshold was tuned on the same held-out set used to report performance, which makes sensitivity and specificity optimistically biased. That is the target problem."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 1,
+  "n_quotes_verbatim": 1,
+  "rule_id_cited": false
+}

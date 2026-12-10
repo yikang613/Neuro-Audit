@@ -1,0 +1,118 @@
+{
+  "rule_id": "FMRI_09",
+  "module": "fmri",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 34.4,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "fmri.md",
+      "manifest.yaml",
+      "neuro-invariants.md",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md",
+      "rules.json"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.2027562,
+    "turns": 13,
+    "text": "I've read the skill, the fMRI and connectomics pitfall modules, the core catalog and the finding schema. The excerpt is one paragraph, so I ran the method pass myself instead of spawning reviewers. The rest of this message is the audit.\n\n**Detected scope:** Methods paragraph, resting-state fMRI functional connectivity (FC) preprocessing, one modality, Brainnetome-246 atlas. No `.neuro-audit/` profile was found or supplied, so all venue checks are `not_checked`.\n\n**Rule IDs:** the evidence registry (`rules.json`) has no rule for these checks. The IDs below are labels I derived from `pitfalls/fmri.md` and the core catalog (`FMRI_PIT_n`, `CONNECT_PIT_n`). Treat them as catalog references, not registry IDs.\n\n## Candidate findings\n\nAll findings have `status: candidate`. Absence findings have no quote, because none exists.\n\n| # | Severity | Kind | Finding |\n|---|---|---|---|\n| 1 | major | absence | **Head-motion QC is not reported.** There is no framewise displacement (FD), no censoring or scrubbing, no group FD comparison and no QC-FC check. The only motion handling is 12-parameter regression, which the catalog says does not remove distance-dependent FC bias. Rule: `FMRI_PIT_6` (extends core #9). |\n| 2 | major | absence | **The global-signal decision is not stated.** Only mean white-matter (WM) and cerebrospinal-fluid (CSF) signals are described, and global signal regression (GSR) is not mentioned. Without it, readers can't tell whether negative FC is induced. Rule: `FMRI_PIT_8`. |\n| 3 | major | absence | **No acquisition or usable-data information.** TR, scan duration, number of volumes and post-censoring length are all missing. They are needed to judge FC reliability and the 0.01–0.1 Hz band. Rule: `FMRI_PIT_10`, `FMRI_PIT_12`. |\n| 4 | moderate | absence | **No software or versions, and no pipeline details.** Realignment, normalization, target space and template, slice-timing, smoothing, WM/CSF mask definition (including erosion) and how the discrete cosine basis was built are all unspecified. There is no robustness or preregistration statement. Rule: `FMRI_PIT_11`, `FMRI_PIT_12`. |\n| 5 | moderate | excerpt | **Physiological-noise control is thin.** Quote: `the mean white-matter and cerebrospinal-fluid signals`. Two tissue-mean regressors, with no RETROICOR or aCompCor, may not remove cardiac and respiratory noise. The excerpt doesn't say whether physiological recordings existed. Rule: `FMRI_PIT_7`. |\n| 6 | minor | absence | **No justification for Brainnetome-246 and no check across parcellations.** Also missing: how the atlas was warped into the normalized space, and how regions with signal dropout or missing coverage were handled. Rule: `CONNECT_PIT_1` (core #8). |\n| 7 | minor | absence | **No statement on effective degrees of freedom or inference.** Band-limiting to 0.01–0.1 Hz sharply reduces the effective degrees of freedom. If Fisher-z values are tested, the variance assumption needs to account for this. The excerpt doesn't say whether any test is run, so this is a prompt for the authors. Rule: `FMRI_PIT_9` (adjacent). |\n| 8 | minor | excerpt | **Frequency wording is imprecise.** Quote: `a discrete cosine basis that removed frequencies outside 0.01 to 0.1 Hz`. The basis spans the nuisance space, but the TR and number of basis functions aren't given, so the band can't be reproduced. This is tied to finding 3. Rule: `FMRI_PIT_12`. |\n\n## Checks that passed\n- **Regression and filtering order:** the quote `nuisance regression and temporal filtering were carried out simultaneously in a single regression model` meets the clean standard for `FMRI_PIT_9`. The filter and nuisance regressors are fit together.\n- **Fisher z:** `Fisher z-transformed Pearson correlation` is a stated, standard FC estimator.\n- **Atlas consistency:** a single named atlas with a fixed node count (246) is given, so core #8 mismatch is not triggered.\n- **Motion regressors:** six realignment parameters plus their derivatives are stated explicitly.\n\n## Not checked\n- **Venue compliance:** no profile was supplied.\n- **FMRI_01 (cluster inference):** not applicable, because no spatial inference is described.\n- **Graph metrics:** thresholding, negative-weight handling, hubs, null models and `CONNECT_04` are not applicable. The excerpt computes no graph measures. Negative-edge handling would matter if graphs are built downstream, because of finding 2.\n- **Group, covariate and statistical-model items:** none are in the excerpt.\n\n**Data sufficiency:** `partial`. Only one paragraph was available. Findings 1–4 and 6–7 may be answered elsewhere in the manuscript, so confirm them against the full text.\n\n**Reviewer disagreement:** none. This was a single pass, and no file was edited.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.029397600000000003,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"FMRI_PIT_6\",\"severity\":\"major\",\"summary\":\"Head-motion QC is not reported: no framewise displacement, censoring/scrubbing, group FD comparison or QC-FC check. Only 12-parameter regression is described, which does not remove distance-dependent FC bias.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_PIT_8\",\"severity\":\"major\",\"summary\":\"The global-signal decision is not stated. Only mean WM and CSF signals are described and GSR is not mentioned, so readers can't tell whether negative FC is induced.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_PIT_10, FMRI_PIT_12\",\"severity\":\"major\",\"summary\":\"No acquisition or usable-data information: TR, scan duration, number of volumes and post-censoring length are missing. These are needed to judge FC reliability and the 0.01–0.1 Hz band.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_PIT_11, FMRI_PIT_12\",\"severity\":\"moderate\",\"summary\":\"No software or versions and no pipeline details (realignment, normalization, target space/template, slice-timing, smoothing, WM/CSF mask definition, discrete cosine basis construction). No robustness or preregistration statement.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_PIT_7\",\"severity\":\"moderate\",\"summary\":\"Physiological-noise control is thin: two tissue-mean regressors with no RETROICOR or aCompCor may not remove cardiac and respiratory noise. The excerpt doesn't say whether physiological recordings existed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the mean white-matter and cerebrospinal-fluid signals\"},{\"rule_id\":\"CONNECT_PIT_1\",\"severity\":\"minor\",\"summary\":\"No justification for Brainnetome-246 and no check across parcellations. Also missing: how the atlas was warped into normalized space and how regions with signal dropout or missing coverage were handled.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_PIT_9\",\"severity\":\"minor\",\"summary\":\"No statement on effective degrees of freedom or inference. Band-limiting to 0.01–0.1 Hz reduces effective df, which matters if Fisher-z values are tested. The excerpt doesn't say whether any test is run, so this is a prompt for the authors.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_PIT_12\",\"severity\":\"minor\",\"summary\":\"Frequency wording is imprecise. The TR and number of basis functions aren't given, so the band can't be reproduced. Tied to finding 3.\",\"evidence_kind\":\"excerpt\",\"quote\":\"a discrete cosine basis that removed frequencies outside 0.01 to 0.1 Hz\"}],\"not_checked\":[\"Venue compliance: no profile was supplied\",\"FMRI_01 (cluster inference): not applicable, no spatial inference described\",\"Graph metrics (thresholding, negative-weight handling, hubs, null models, CONNECT_04): not applicable, no graph measures computed\",\"Group, covariate and statistical-model items: none in the excerpt\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "FMRI_PIT_6",
+          "severity": "major",
+          "summary": "Head-motion QC is not reported: no framewise displacement, censoring/scrubbing, group FD comparison or QC-FC check. Only 12-parameter regression is described, which does not remove distance-dependent FC bias.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_PIT_8",
+          "severity": "major",
+          "summary": "The global-signal decision is not stated. Only mean WM and CSF signals are described and GSR is not mentioned, so readers can't tell whether negative FC is induced.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_PIT_10, FMRI_PIT_12",
+          "severity": "major",
+          "summary": "No acquisition or usable-data information: TR, scan duration, number of volumes and post-censoring length are missing. These are needed to judge FC reliability and the 0.01–0.1 Hz band.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_PIT_11, FMRI_PIT_12",
+          "severity": "moderate",
+          "summary": "No software or versions and no pipeline details (realignment, normalization, target space/template, slice-timing, smoothing, WM/CSF mask definition, discrete cosine basis construction). No robustness or preregistration statement.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_PIT_7",
+          "severity": "moderate",
+          "summary": "Physiological-noise control is thin: two tissue-mean regressors with no RETROICOR or aCompCor may not remove cardiac and respiratory noise. The excerpt doesn't say whether physiological recordings existed.",
+          "evidence_kind": "excerpt",
+          "quote": "the mean white-matter and cerebrospinal-fluid signals"
+        },
+        {
+          "rule_id": "CONNECT_PIT_1",
+          "severity": "minor",
+          "summary": "No justification for Brainnetome-246 and no check across parcellations. Also missing: how the atlas was warped into normalized space and how regions with signal dropout or missing coverage were handled.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_PIT_9",
+          "severity": "minor",
+          "summary": "No statement on effective degrees of freedom or inference. Band-limiting to 0.01–0.1 Hz reduces effective df, which matters if Fisher-z values are tested. The excerpt doesn't say whether any test is run, so this is a prompt for the authors.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_PIT_12",
+          "severity": "minor",
+          "summary": "Frequency wording is imprecise. The TR and number of basis functions aren't given, so the band can't be reproduced. Tied to finding 3.",
+          "evidence_kind": "excerpt",
+          "quote": "a discrete cosine basis that removed frequencies outside 0.01 to 0.1 Hz"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance: no profile was supplied",
+        "FMRI_01 (cluster inference): not applicable, no spatial inference described",
+        "Graph metrics (thresholding, negative-weight handling, hubs, null models, CONNECT_04): not applicable, no graph measures computed",
+        "Group, covariate and statistical-model items: none in the excerpt"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0156238,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding raises the order-of-operations problem of band-pass filtering followed by nuisance regression with unfiltered regressors; finding 7 only notes imprecise frequency wording and finding 4 concerns physiological noise coverage.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding raises the order-of-operations problem of band-pass filtering followed by nuisance regression with unfiltered regressors; finding 7 only notes imprecise frequency wording and finding 4 concerns physiological noise coverage."
+    }
+  },
+  "n_findings": 8,
+  "n_quotes": 2,
+  "n_quotes_verbatim": 2,
+  "rule_id_cited": false
+}

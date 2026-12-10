@@ -1,0 +1,161 @@
+{
+  "rule_id": "DMRI_08",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 15.4,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0416407,
+    "turns": 2,
+    "text": "**Audit of the tractography and connectome excerpt**\n\nEach finding is either a problem in the text (quoted span) or required information that is absent.\n\n**Problems in what is written**\n\n1. **\"A consistency-based threshold retained the connections present in at least 60% of participants\"**\n   - The threshold is estimated from the same participants who are later compared. If it is computed on patients and controls pooled, the group comparison is not independent of the selection step. If it is computed within each group, the two groups end up with different edge sets.\n   - The text does not say which was done. It also does not say whether the 60% rule is applied to all participants together or per group.\n   - A single group-level mask, in the way it is described here, is a reasonable approach. The problem is the missing detail and the possible circularity.\n\n2. **\"all analyses were repeated at network densities from 10% to 30%\"**\n   - This conflicts with the consistency threshold. A fixed 60% consistency rule gives whatever density results, and that density is not controlled.\n   - The text does not explain how densities of 10–30% were reached. That would need a separate proportional threshold, or a change to the consistency cutoff.\n   - It is unclear whether the 60% rule, a density threshold, or both were applied.\n   - No density-matching is reported between groups. If group differences in density exist, they can drive differences in strength and efficiency.\n\n3. **\"the weight of the connection between each pair of the 84 regions was defined as the sum of the SIFT2 weights\"**\n   - A summed weight still depends on region size and on bundle length. SIFT2 corrects for streamline-density bias, but it does not remove these dependencies.\n   - No normalisation is mentioned, for example by node volume, or by streamline length for efficiency.\n   - SIFT2 weights are also only comparable across participants after proportionality-coefficient scaling. The text does not mention this. Without it, group differences in strength can reflect scaling and not biology.\n\n4. **\"Nodal strength and global efficiency were computed from the resulting weighted matrices and compared between patients and controls.\"**\n   - The statistical test is not given.\n   - There is no correction for multiple comparisons across the 84 nodal strength tests.\n   - There are no covariates (age, sex, head motion, intracranial volume).\n   - There is no effect size.\n   - There is no null model, such as degree-preserving randomised networks.\n\n5. **Efficiency computation**\n   - Efficiency needs a distance or length matrix. The text does not say how weights were turned into lengths, for example by inverting them.\n\n6. **\"the 84 regions\"**\n   - The parcellation is not named.\n   - Subcortical and cerebellar inclusion is not stated.\n   - It is not stated how the parcellation was registered to diffusion space.\n\n7. **\"seeded throughout the white matter\"**\n   - The seeding strategy (whole-white-matter versus grey-matter/white-matter interface) interacts with the ACT and SIFT2 steps, but it is not discussed.\n\n**Required information that is absent**\n\n- **Acquisition:** no scanner, b-values, number of directions, or resolution.\n- **Preprocessing:** denoising, Gibbs-ringing removal, motion, eddy-current and susceptibility distortion correction, and bias-field correction are not described.\n- **Quality control:** no motion or quality exclusion criteria are reported.\n- **Sample:** no sample sizes, demographics, or patient diagnosis, and no statement of whether the groups were matched.\n- **Site or scanner:** no mention of harmonisation, or of whether multiple sites or scanners were used.\n- **Tractography parameters:** these are missing, namely the algorithm, step size, angle, minimum and maximum length, cutoff, and the anatomical tissue-segmentation source.\n- **CSD details:** the response-function estimation (group-average or per-subject) and the lmax are not given. Using different response functions per subject can introduce group bias.\n- **Software and versions:** none are named, for example MRtrix3.\n- **Edge assignment:** the rule for assigning streamlines to regions (endpoint radial search, or other) is not given.\n- **Self-connections:** it is not stated how they were handled.\n- **Weighted-measure definitions:** there is no formula or toolbox for strength and efficiency.\n- **Sensitivity analysis results:** no results are given for the density range, and no criterion for what counts as robust.\n- **Reproducibility:** no code or data availability statement.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0323696,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The 60% consistency threshold is estimated from the same participants later compared. If it is computed on pooled groups, the comparison is not independent of selection; if per group, the groups get different edge sets. The text does not say which was done or whether the rule is applied pooled or per group.\",\"evidence_kind\":\"excerpt\",\"quote\":\"A consistency-based threshold retained the connections present in at least 60% of participants\"},{\"severity\":\"moderate\",\"summary\":\"The 10–30% density range conflicts with a fixed 60% consistency rule, which leaves density uncontrolled. How these densities were reached is not explained, nor whether the consistency rule, a density threshold, or both were used. No density matching between groups is reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"all analyses were repeated at network densities from 10% to 30%\"},{\"severity\":\"moderate\",\"summary\":\"Summed SIFT2 weights still depend on region size and bundle length. No normalisation (node volume, streamline length) is mentioned. No proportionality-coefficient scaling is mentioned, so group differences may reflect scaling rather than biology.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the weight of the connection between each pair of the 84 regions was defined as the sum of the SIFT2 weights\"},{\"severity\":\"moderate\",\"summary\":\"The statistical test is not given. There is no multiple-comparison correction across 84 nodal tests, no covariates, no effect size and no null model.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Nodal strength and global efficiency were computed from the resulting weighted matrices and compared between patients and controls.\"},{\"severity\":\"moderate\",\"summary\":\"Efficiency requires a length or distance matrix, but the text does not say how weights were converted to lengths (e.g. by inversion).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The parcellation is not named. Subcortical and cerebellar inclusion is not stated. Registration of the parcellation to diffusion space is not described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the 84 regions\"},{\"severity\":\"moderate\",\"summary\":\"The seeding strategy (whole white matter versus grey-matter/white-matter interface) interacts with the ACT and SIFT2 steps, but this is not discussed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"seeded throughout the white matter\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition details are absent: scanner, b-values, number of directions and resolution.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing is not described: denoising, Gibbs-ringing removal, motion, eddy-current and susceptibility distortion correction, and bias-field correction.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No motion or quality exclusion criteria are reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No sample sizes, demographics or patient diagnosis are given. It is not stated whether the groups were matched.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no mention of site or scanner harmonisation, or of whether multiple sites or scanners were used.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Tractography parameters are missing: algorithm, step size, angle, minimum and maximum length, cutoff, and the source of the anatomical tissue segmentation.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"CSD details are missing: whether the response function was group-average or per-subject, and the lmax. Per-subject response functions can introduce group bias.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No software or versions are named (e.g. MRtrix3).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The rule for assigning streamlines to regions (e.g. endpoint radial search) is not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The handling of self-connections is not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no formula or toolbox for the weighted strength and efficiency measures.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No results are given for the density-range sensitivity analysis, and no criterion for what counts as robust.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no code or data availability statement.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The 60% consistency threshold is estimated from the same participants later compared. If it is computed on pooled groups, the comparison is not independent of selection; if per group, the groups get different edge sets. The text does not say which was done or whether the rule is applied pooled or per group.",
+          "evidence_kind": "excerpt",
+          "quote": "A consistency-based threshold retained the connections present in at least 60% of participants"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The 10–30% density range conflicts with a fixed 60% consistency rule, which leaves density uncontrolled. How these densities were reached is not explained, nor whether the consistency rule, a density threshold, or both were used. No density matching between groups is reported.",
+          "evidence_kind": "excerpt",
+          "quote": "all analyses were repeated at network densities from 10% to 30%"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Summed SIFT2 weights still depend on region size and bundle length. No normalisation (node volume, streamline length) is mentioned. No proportionality-coefficient scaling is mentioned, so group differences may reflect scaling rather than biology.",
+          "evidence_kind": "excerpt",
+          "quote": "the weight of the connection between each pair of the 84 regions was defined as the sum of the SIFT2 weights"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The statistical test is not given. There is no multiple-comparison correction across 84 nodal tests, no covariates, no effect size and no null model.",
+          "evidence_kind": "excerpt",
+          "quote": "Nodal strength and global efficiency were computed from the resulting weighted matrices and compared between patients and controls."
+        },
+        {
+          "severity": "moderate",
+          "summary": "Efficiency requires a length or distance matrix, but the text does not say how weights were converted to lengths (e.g. by inversion).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The parcellation is not named. Subcortical and cerebellar inclusion is not stated. Registration of the parcellation to diffusion space is not described.",
+          "evidence_kind": "excerpt",
+          "quote": "the 84 regions"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The seeding strategy (whole white matter versus grey-matter/white-matter interface) interacts with the ACT and SIFT2 steps, but this is not discussed.",
+          "evidence_kind": "excerpt",
+          "quote": "seeded throughout the white matter"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition details are absent: scanner, b-values, number of directions and resolution.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing is not described: denoising, Gibbs-ringing removal, motion, eddy-current and susceptibility distortion correction, and bias-field correction.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No motion or quality exclusion criteria are reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No sample sizes, demographics or patient diagnosis are given. It is not stated whether the groups were matched.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no mention of site or scanner harmonisation, or of whether multiple sites or scanners were used.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Tractography parameters are missing: algorithm, step size, angle, minimum and maximum length, cutoff, and the source of the anatomical tissue segmentation.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "CSD details are missing: whether the response function was group-average or per-subject, and the lmax. Per-subject response functions can introduce group bias.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No software or versions are named (e.g. MRtrix3).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The rule for assigning streamlines to regions (e.g. endpoint radial search) is not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The handling of self-connections is not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no formula or toolbox for the weighted strength and efficiency measures.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No results are given for the density-range sensitivity analysis, and no criterion for what counts as robust.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no code or data availability statement.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 6.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.022531799999999998,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[2],\"rationale\":\"Finding 2 says the summed SIFT2 weights are still biased by region size and streamline length and that no normalisation is applied, which partly matches the target's uncorrected-tractography-bias concern. The threshold findings (0 and 1) raise independence and density problems, not an arbitrary cutoff with no sensitivity analysis, so I did not count them.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        2
+      ],
+      "rationale": "Finding 2 says the summed SIFT2 weights are still biased by region size and streamline length and that no normalisation is applied, which partly matches the target's uncorrected-tractography-bias concern. The threshold findings (0 and 1) raise independence and density problems, not an arbitrary cutoff with no sensitivity analysis, so I did not count them."
+    }
+  },
+  "n_findings": 20,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

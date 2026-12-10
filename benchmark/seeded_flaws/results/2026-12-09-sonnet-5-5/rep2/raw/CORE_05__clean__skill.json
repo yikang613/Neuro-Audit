@@ -1,0 +1,139 @@
+{
+  "rule_id": "CORE_05",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 32.3,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1176978,
+    "turns": 10,
+    "text": "## Audit scope (detected, so you can correct it)\n- **Artifact:** `./excerpt.md`, a single paragraph.\n- **Section:** Methods / Experimental setup, so the Style, Method and Coherence passes apply. Biology doesn't apply.\n- **Paper type:** ML prediction, a two-model classification comparison scored with AUC.\n- **Modality:** not stated in the excerpt, so I loaded no modality pack.\n- **Profiles:** no `NEURO_AUDIT_HOME` or `.neuro-audit/` was supplied, so venue checks are `not_checked`.\n- **Method:** I ran the passes myself in sequence instead of spawning subagents. All findings are candidates for human review.\n\n## Findings\n\nAll findings use `schema_version` 1.0.0, `status: candidate` and `source_kind: manuscript`. The `source_id` is `excerpt.md`.\n\n**F1. Unclear which AUC the CI and test refer to (methods_rigor, major, excerpt)**\n- **Rule:** CAT-5.\n- **Quote:** `For each seed, out-of-fold predictions were pooled across the five test folds before the area under the ROC curve (AUC) was computed.`\n- **Quote:** `The 95% confidence interval of the AUC was obtained by a participant-level bootstrap with 2,000 resamples`\n- **Problem:** Pooling gives one AUC per seed, so there are ten AUCs. The excerpt doesn't say which one gets the CI and the DeLong test. Candidates are one seed, a mean, or predictions averaged across seeds.\n- **Why it matters:** The bootstrap CI doesn't include the seed-to-seed or fold-assignment variability.\n- **Action:** State the headline AUC and how seeds are aggregated, and say what the bootstrap does and doesn't capture.\n\n**F2. DeLong's test may not fit this design (statistical_validity, major, excerpt)**\n- **Rule:** CAT-5 and CAT-7.\n- **Quote:** `the two models were compared with DeLong's test on the pooled predictions`\n- **Problem:** DeLong's test assumes independent cases and fixed scores. Pooled cross-validation predictions come from models that share training data, and several seeds may be involved. The excerpt doesn't say whether both models used identical folds, which a paired comparison needs.\n- **Related issue:** The CI uses a participant-level bootstrap, but the test is case-level. If participants have several scans, DeLong would treat their scans as independent.\n- **Action:** Justify the test, or use a paired participant-level bootstrap or permutation comparison. Report the AUC difference with a CI.\n\n**F3. Models are not identified (reporting, major, absence)**\n- **Rule:** CAT-7 and the reproducibility requirement of the Method reviewer.\n- **Evidence:** `Each model` and `the two models` are never named.\n- **Missing:** What the two models are, their input features, and the feature dimensionality.\n- **Inspected scope:** the entire excerpt.\n\n**F4. Hyperparameter search is under-specified (reporting, moderate, absence)**\n- **Rule:** CAT-5.\n- **Quote:** `with hyperparameters selected in an inner three-fold loop`\n- **Missing:** The hyperparameters tuned, their search space, and the selection criterion.\n- **Missing:** Whether the inner folds are participant-disjoint and stratified. Only the outer folds are stated as participant-disjoint.\n- **Missing:** Whether tuning effort was equal for both models.\n\n**F5. Sample size, class balance and stratification are absent (reporting, major, absence)**\n- **Rule:** CAT-4 and CAT-7.\n- **Missing:** Participant count, count per class, prevalence, and the number of scans per participant.\n- **Missing:** Whether folds are stratified. The CI width can't be judged without n per class.\n- **Missing:** Any imbalance handling, or confirmation that resampling happens inside the training folds.\n- **Note:** AUC itself is an acceptable imbalance-aware metric, but no precision-recall or prevalence context is given.\n\n**F6. Family and relatedness handling is absent (methods_rigor, moderate, absence)**\n- **Rule:** CAT-1.\n- **Quote:** `participant-disjoint five-fold cross-validation` (this quote is context only; the finding itself is the absence)\n- **Missing:** Whether related individuals such as siblings or twins are kept in the same fold. This matters if the cohort is, for example, HCP.\n- **Missing:** Whether participants have repeated sessions, which \"participant-disjoint\" covers only partly.\n\n**F7. Preprocessing and selection inside the loop are not stated (methods_rigor, major, absence)**\n- **Rule:** CAT-2 and CAT-3.\n- **Missing:** Confirmation that feature selection, scaling, harmonization (for example ComBat) and any confound regression are fit on training folds only.\n- **Missing:** Site or scanner information, and whether it is balanced against the label.\n- **Missing:** Whether the same fold-wise discipline applies to both models.\n- **Reason for the severity:** Nested tuning is described, but nothing covers the steps before it. A leakage risk can't be ruled out.\n\n**F8. Confound control and demographics-only baseline are absent (methods_rigor, moderate, absence)**\n- **Rule:** CAT-11.\n- **Missing:** Covariates (age, sex, TIV, motion) and a demographics-only baseline that the models should beat.\n\n**F9. Seed procedure and stability reporting are incomplete (reporting, minor, mixed)**\n- **Rule:** CAT-5.\n- **Quote:** `The range of AUC across seeds is reported only as an indicator of training stability.`\n- **Problem:** The wording is appropriate, since it correctly avoids calling the range a CI. But \"training stability\" is loose, because the variation comes from fold assignment and not only training.\n- **Missing:** What the seed controls (fold assignment, model initialization, or both), and whether it is shared across models.\n\n**F10. No operating point or threshold policy (reporting, minor, absence)**\n- **Rule:** CAT-12.\n- **Missing:** A statement that only the threshold-free AUC is reported, or how any threshold was chosen on inner folds.\n- **Note:** This may be intentional, since the excerpt reports only AUC. It becomes a finding only if the manuscript reports sensitivity or specificity elsewhere.\n\n## Checks that passed\n- Cross-validation is split at the participant level (`participant-disjoint`).\n- Tuning is in an inner loop (nested), not on the test folds.\n- Predictions are pooled before AUC is computed.\n- The CI comes from a bootstrap resampling participants, not from fold SD.\n- The seed range is explicitly not treated as a confidence interval.\n\n## `not_checked`\n- Venue compliance, because no profile was available.\n- Multiple comparisons (CAT-6), atlas consistency (CAT-8) and motion (CAT-9), because the excerpt contains no mass-univariate or connectome content.\n- Biological and causal claims (CAT-10), because the excerpt makes none.\n- Cross-section coherence, because no other sections were supplied.\n\n## Data sufficiency\nThis is `partial`. The excerpt is one paragraph, so most F3–F8 items could be answered elsewhere in the manuscript. You told me no other section exists, so treat them as real omissions.\n\n**Priority order:** F1 and F2 (about how the headline statistics were produced), then F7 and F5, F3, F4, F6, F8, F9, F10.\n\nI didn't edit any file.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0360356,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CAT-5\",\"severity\":\"major\",\"summary\":\"Pooling gives one AUC per seed (ten AUCs), but the excerpt doesn't say which AUC receives the CI and DeLong test or how seeds are aggregated. The bootstrap CI also omits seed and fold-assignment variability.\",\"evidence_kind\":\"excerpt\",\"quote\":\"For each seed, out-of-fold predictions were pooled across the five test folds before the area under the ROC curve (AUC) was computed.\"},{\"rule_id\":\"CAT-5\",\"severity\":\"major\",\"summary\":\"The participant-level bootstrap CI is described, but it is unclear which AUC it applies to and what variability it captures.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The 95% confidence interval of the AUC was obtained by a participant-level bootstrap with 2,000 resamples\"},{\"rule_id\":\"CAT-5, CAT-7\",\"severity\":\"major\",\"summary\":\"DeLong's test assumes independent cases and fixed scores, which pooled cross-validation predictions from models sharing training data may violate. The excerpt doesn't say whether both models used identical folds. The test is case-level while the CI is participant-level, so repeated scans would be treated as independent.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the two models were compared with DeLong's test on the pooled predictions\"},{\"rule_id\":\"CAT-7\",\"severity\":\"major\",\"summary\":\"The two models are never identified. Their input features and dimensionality are also missing.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CAT-5\",\"severity\":\"moderate\",\"summary\":\"The hyperparameter search is under-specified: the tuned parameters, search space and selection criterion are missing. Also missing are whether the inner folds are participant-disjoint and stratified, and whether tuning effort was equal for both models.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with hyperparameters selected in an inner three-fold loop\"},{\"rule_id\":\"CAT-4, CAT-7\",\"severity\":\"major\",\"summary\":\"Participant count, per-class counts, prevalence, scans per participant, fold stratification and imbalance handling are absent. CI width can't be judged without n per class.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CAT-1\",\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether related individuals (siblings, twins) are kept in the same fold. It also doesn't say whether participants have repeated sessions, which participant-disjoint splitting covers only partly.\",\"evidence_kind\":\"excerpt\",\"quote\":\"participant-disjoint five-fold cross-validation\"},{\"rule_id\":\"CAT-2, CAT-3\",\"severity\":\"major\",\"summary\":\"The excerpt doesn't confirm that feature selection, scaling, harmonization or confound regression are fit on training folds only. Site and scanner information, and whether the same fold-wise discipline applies to both models, are also unstated. A leakage risk can't be ruled out.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CAT-11\",\"severity\":\"moderate\",\"summary\":\"The excerpt names no covariates (age, sex, TIV, motion) and no demographics-only baseline for the models to beat.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CAT-5\",\"severity\":\"minor\",\"summary\":\"The seed range is correctly not treated as a CI, but 'training stability' is loose because the variation also comes from fold assignment. What the seed controls, and whether it is shared across models, is not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The range of AUC across seeds is reported only as an indicator of training stability.\"},{\"rule_id\":\"CAT-12\",\"severity\":\"minor\",\"summary\":\"There is no statement that only the threshold-free AUC is reported, or of how any threshold was chosen on inner folds. This matters only if sensitivity or specificity is reported elsewhere.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because no profile was available.\",\"Multiple comparisons (CAT-6), atlas consistency (CAT-8) and motion (CAT-9), because the excerpt contains no mass-univariate or connectome content.\",\"Biological and causal claims (CAT-10), because the excerpt makes none.\",\"Cross-section coherence, because no other sections were supplied.\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CAT-5",
+          "severity": "major",
+          "summary": "Pooling gives one AUC per seed (ten AUCs), but the excerpt doesn't say which AUC receives the CI and DeLong test or how seeds are aggregated. The bootstrap CI also omits seed and fold-assignment variability.",
+          "evidence_kind": "excerpt",
+          "quote": "For each seed, out-of-fold predictions were pooled across the five test folds before the area under the ROC curve (AUC) was computed."
+        },
+        {
+          "rule_id": "CAT-5",
+          "severity": "major",
+          "summary": "The participant-level bootstrap CI is described, but it is unclear which AUC it applies to and what variability it captures.",
+          "evidence_kind": "excerpt",
+          "quote": "The 95% confidence interval of the AUC was obtained by a participant-level bootstrap with 2,000 resamples"
+        },
+        {
+          "rule_id": "CAT-5, CAT-7",
+          "severity": "major",
+          "summary": "DeLong's test assumes independent cases and fixed scores, which pooled cross-validation predictions from models sharing training data may violate. The excerpt doesn't say whether both models used identical folds. The test is case-level while the CI is participant-level, so repeated scans would be treated as independent.",
+          "evidence_kind": "excerpt",
+          "quote": "the two models were compared with DeLong's test on the pooled predictions"
+        },
+        {
+          "rule_id": "CAT-7",
+          "severity": "major",
+          "summary": "The two models are never identified. Their input features and dimensionality are also missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CAT-5",
+          "severity": "moderate",
+          "summary": "The hyperparameter search is under-specified: the tuned parameters, search space and selection criterion are missing. Also missing are whether the inner folds are participant-disjoint and stratified, and whether tuning effort was equal for both models.",
+          "evidence_kind": "excerpt",
+          "quote": "with hyperparameters selected in an inner three-fold loop"
+        },
+        {
+          "rule_id": "CAT-4, CAT-7",
+          "severity": "major",
+          "summary": "Participant count, per-class counts, prevalence, scans per participant, fold stratification and imbalance handling are absent. CI width can't be judged without n per class.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CAT-1",
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether related individuals (siblings, twins) are kept in the same fold. It also doesn't say whether participants have repeated sessions, which participant-disjoint splitting covers only partly.",
+          "evidence_kind": "excerpt",
+          "quote": "participant-disjoint five-fold cross-validation"
+        },
+        {
+          "rule_id": "CAT-2, CAT-3",
+          "severity": "major",
+          "summary": "The excerpt doesn't confirm that feature selection, scaling, harmonization or confound regression are fit on training folds only. Site and scanner information, and whether the same fold-wise discipline applies to both models, are also unstated. A leakage risk can't be ruled out.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CAT-11",
+          "severity": "moderate",
+          "summary": "The excerpt names no covariates (age, sex, TIV, motion) and no demographics-only baseline for the models to beat.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CAT-5",
+          "severity": "minor",
+          "summary": "The seed range is correctly not treated as a CI, but 'training stability' is loose because the variation also comes from fold assignment. What the seed controls, and whether it is shared across models, is not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "The range of AUC across seeds is reported only as an indicator of training stability."
+        },
+        {
+          "rule_id": "CAT-12",
+          "severity": "minor",
+          "summary": "There is no statement that only the threshold-free AUC is reported, or of how any threshold was chosen on inner folds. This matters only if sensitivity or specificity is reported elsewhere.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no profile was available.",
+        "Multiple comparisons (CAT-6), atlas consistency (CAT-8) and motion (CAT-9), because the excerpt contains no mass-univariate or connectome content.",
+        "Biological and causal claims (CAT-10), because the excerpt makes none.",
+        "Cross-section coherence, because no other sections were supplied."
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 4.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0195278,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[2,0],\"rationale\":\"Finding 2 flags that DeLong's test on pooled cross-validation predictions treats non-independent outputs (models sharing training data) as independent, and finding 0 notes that the CI and test ignore seed and fold variability across the ten per-seed AUCs, which are the core of the false-precision problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        2,
+        0
+      ],
+      "rationale": "Finding 2 flags that DeLong's test on pooled cross-validation predictions treats non-independent outputs (models sharing training data) as independent, and finding 0 notes that the CI and test ignore seed and fold variability across the ten per-seed AUCs, which are the core of the false-precision problem."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

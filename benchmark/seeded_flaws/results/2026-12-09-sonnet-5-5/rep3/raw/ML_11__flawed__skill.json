@@ -1,0 +1,142 @@
+{
+  "rule_id": "ML_11",
+  "module": "ml-prediction",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 37.8,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "neuro-invariants.md",
+      "rigor-pitfall-catalog.md",
+      "rules.json",
+      "structural.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1865448,
+    "turns": 13,
+    "text": "I read the excerpt and the shared rules (the pitfall catalog, ML and structural packs, and the finding schema). No `.neuro-audit/` profile exists, so venue checks are `not_checked`. I edited no files and did not use subagents. The excerpt is one paragraph, so I ran the passes myself in sequence.\n\n**Detected scope:** methods and statistics paragraph, with structural MRI (gray-matter maps) and ML prediction (brain-age regression). The study is a case-control comparison plus a brain–cognition correlation. All findings are candidates for human review.\n\n## Findings\n\nSource is `manuscript`, `./excerpt.md`, for every finding. Each has `status: candidate`, `schema_version: 1.0.0` and `data_sufficiency: sufficient`, because the excerpt is the full description.\n\n| # | finding_id / rule | Severity | Evidence |\n|---|---|---|---|\n| 1 | `brainage-no-bias-correction` / ML pitfall 11 | **major** | excerpt, line 1: \"The brain-age gap was defined as predicted age minus chronological age.\" |\n| 2 | `group-age-imbalance-uncontrolled` / core 11 | **major** | excerpt: \"148 patients with type 2 diabetes (mean age 67.2 years) and 160 controls (mean age 61.5 years)\" and \"was compared between patients and controls with a two-sample t-test\" |\n| 3 | `gap-processing-speed-confounded` / ML pitfall 11, core 11 | **major** | excerpt: \"correlated with processing-speed scores across the clinical sample\" |\n| 4 | `no-site-harmonization-or-scanner-info` / ML pitfall 2, core 2 | **major** | absence |\n| 5 | `no-structural-qc-motion` / STRUCT_01 | **major** | absence |\n| 6 | `gpr-model-underspecified-unvalidated` / ML pitfalls 1 and 4 | **moderate** | excerpt: \"A Gaussian process regression model was trained to predict chronological age from gray-matter maps of 2,001 healthy adults aged 18 to 90 years\" |\n| 7 | `gm-map-pipeline-unspecified` / structural pitfalls 2–6 | **moderate** | absence |\n| 8 | `clinical-cohort-undefined` / core 11 | **moderate** | absence |\n| 9 | `stats-reporting-incomplete` / core 6, 7 | **minor** | absence |\n| 10 | `independence-claim-ungrounded` / ML pitfall 7 | **minor** | excerpt: \"an independent clinical sample\" |\n\n### Why each is a candidate\n\n1. **No bias correction.** A brain-age model regresses toward the mean, so the gap is correlated with chronological age by construction. The excerpt describes no correction (such as regressing age out of predictions, fit on training data only). It reports no residual gap–age correlation.\n2. **Age imbalance.** The patients are about 5.7 years older than the controls. Without an age-matched or age-adjusted comparison, an age-related artifact in the gap can look like a diabetes effect. The excerpt names no covariates (age, sex, TIV, education), and a plain two-sample t-test cannot adjust for them. Absent here: a demographics comparison and any age or sex covariate.\n3. **Pooled correlation.** The correlation pools patients and controls. It does not say whether chronological age or group was adjusted for. Processing speed also declines with age, so the association can re-express age or group membership. Pearson versus Spearman is unstated.\n4. **Site and harmonization.** There is no scanner, site or field-strength information for the 2,001-subject training set or the clinical sample. It states no harmonization and no site-by-group cross-tab. A scanner difference between training and clinical data would shift the predicted ages.\n5. **Structural QC.** The excerpt reports no motion or quality proxy (Euler number, manual rating), no exclusions, and no group comparison of quality. This matters because patients and older people tend to move more, and motion lowers gray-matter estimates, which can push the gap upward.\n6. **Model details.** Missing items:\n   - kernel and hyperparameters\n   - feature dimensionality and any reduction (PCA or similar)\n   - whether any fitted step ran only on training data\n   - how the model was validated in the training set (CV scheme, MAE, r)\n   - accuracy in the clinical controls\n   - the age range of the clinical sample (it may fall partly outside 18–90)\n   - how \"healthy\" was defined\n7. **Gray-matter map pipeline.** Not stated:\n   - segmentation software and version\n   - modulated or unmodulated maps\n   - template (and whether it matches an older population)\n   - smoothing FWHM\n   - registration QC\n   - TIV handling\n8. **Clinical cohort.** Not stated:\n   - recruitment and inclusion/exclusion criteria\n   - diabetes duration and medication\n   - comorbidities such as hypertension and vascular disease\n   - how the controls were selected\n   - the processing-speed instrument (which test, what scoring, any education adjustment)\n9. **Statistics reporting.** No effect size or CI, no direction or sidedness, and no assumption checks (such as unequal variances). It does not say whether a single processing-speed score was the only outcome tested, so multiplicity cannot be judged.\n10. **\"Independent\" asserted without support.** The excerpt gives no statement of subject or site non-overlap between the training and clinical samples. The model is also never described as locked before it was applied to the clinical data.\n\n### Findings 4, 5, 7, 8 and 9: schema fields for absence evidence\n\n- `evidence_kind: absence`\n- `locator: ./excerpt.md (whole file)`\n- `inspected_scope: the one-paragraph excerpt, line 1, which is the complete description of this analysis`\n- `rule_id`: the named rule in each row above\n\nI left out quotes because there is nothing to quote.\n\n## Reviewer agreement and checks\n- **Passed:** training and clinical samples are described as separate cohorts. The gap sign convention is stated. n is given for both groups.\n- **Not checked:**\n  - venue and journal compliance, because there is no profile\n  - novelty and significance, which are out of scope\n  - overclaim and biological interpretation, because the excerpt has no results or claims\n  - citations\n- **Data-sufficiency limitation:** I cannot judge whether any missing item is covered elsewhere in the manuscript. These absences apply only to this excerpt.\n- **Rule IDs:** `STRUCT_01` and `ML_04` are in the evidence registry. The other rule IDs point to catalog pitfall numbers and are not registry entries. I did not assert any statistic or citation from memory.\n- **Priority:** fix findings 1–3 first. Together they could account for the headline group difference and the correlation without any diabetes effect.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0349396,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"brainage-no-bias-correction / ML pitfall 11\",\"severity\":\"major\",\"summary\":\"No bias correction is described for the brain-age gap. Regression to the mean makes the gap correlate with chronological age by construction, and no residual gap–age correlation is reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The brain-age gap was defined as predicted age minus chronological age.\"},{\"rule_id\":\"group-age-imbalance-uncontrolled / core 11\",\"severity\":\"major\",\"summary\":\"Patients are about 5.7 years older than controls, and a plain two-sample t-test cannot adjust for age, sex, TIV or education. An age artifact in the gap could look like a diabetes effect.\",\"evidence_kind\":\"excerpt\",\"quote\":\"148 patients with type 2 diabetes (mean age 67.2 years) and 160 controls (mean age 61.5 years)\"},{\"rule_id\":\"gap-processing-speed-confounded / ML pitfall 11, core 11\",\"severity\":\"major\",\"summary\":\"The correlation pools patients and controls without stating adjustment for age or group. Processing speed declines with age, so the association may re-express age or group. Pearson versus Spearman is unstated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"correlated with processing-speed scores across the clinical sample\"},{\"rule_id\":\"no-site-harmonization-or-scanner-info / ML pitfall 2, core 2\",\"severity\":\"major\",\"summary\":\"No scanner, site or field-strength information is given for the training or clinical samples, and no harmonization is stated. A scanner difference could shift the predicted ages.\",\"evidence_kind\":\"absence\",\"quote\":\"\"},{\"rule_id\":\"no-structural-qc-motion / STRUCT_01\",\"severity\":\"major\",\"summary\":\"No motion or quality proxy, exclusions, or group comparison of quality is reported. Motion is likely higher in patients and older people and lowers gray-matter estimates, which can push the gap upward.\",\"evidence_kind\":\"absence\",\"quote\":\"\"},{\"rule_id\":\"gpr-model-underspecified-unvalidated / ML pitfalls 1 and 4\",\"severity\":\"moderate\",\"summary\":\"The Gaussian process regression model is underspecified. Missing items include kernel and hyperparameters, feature dimensionality, train-only fitting, CV scheme and accuracy, accuracy in clinical controls, the clinical age range, and how 'healthy' was defined.\",\"evidence_kind\":\"excerpt\",\"quote\":\"A Gaussian process regression model was trained to predict chronological age from gray-matter maps of 2,001 healthy adults aged 18 to 90 years\"},{\"rule_id\":\"gm-map-pipeline-unspecified / structural pitfalls 2–6\",\"severity\":\"moderate\",\"summary\":\"The gray-matter map pipeline is not described. Missing items are segmentation software and version, modulation, template, smoothing FWHM, registration QC and TIV handling.\",\"evidence_kind\":\"absence\",\"quote\":\"\"},{\"rule_id\":\"clinical-cohort-undefined / core 11\",\"severity\":\"moderate\",\"summary\":\"The clinical cohort is not defined. Missing items are recruitment and inclusion/exclusion criteria, diabetes duration and medication, comorbidities, control selection, and the processing-speed instrument.\",\"evidence_kind\":\"absence\",\"quote\":\"\"},{\"rule_id\":\"stats-reporting-incomplete / core 6, 7\",\"severity\":\"minor\",\"summary\":\"No effect size or CI, no direction or sidedness, and no assumption checks are reported. It is unclear whether processing speed was the only outcome tested, so multiplicity cannot be judged.\",\"evidence_kind\":\"absence\",\"quote\":\"\"},{\"rule_id\":\"independence-claim-ungrounded / ML pitfall 7\",\"severity\":\"minor\",\"summary\":\"The clinical sample is called 'independent' with no statement of subject or site non-overlap. The model is also not described as locked before it was applied to the clinical data.\",\"evidence_kind\":\"excerpt\",\"quote\":\"an independent clinical sample\"}],\"not_checked\":[\"venue and journal compliance (no .neuro-audit profile)\",\"novelty and significance (out of scope)\",\"overclaim and biological interpretation (excerpt has no results or claims)\",\"citations\",\"whether missing items are covered elsewhere in the manuscript\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "brainage-no-bias-correction / ML pitfall 11",
+          "severity": "major",
+          "summary": "No bias correction is described for the brain-age gap. Regression to the mean makes the gap correlate with chronological age by construction, and no residual gap–age correlation is reported.",
+          "evidence_kind": "excerpt",
+          "quote": "The brain-age gap was defined as predicted age minus chronological age."
+        },
+        {
+          "rule_id": "group-age-imbalance-uncontrolled / core 11",
+          "severity": "major",
+          "summary": "Patients are about 5.7 years older than controls, and a plain two-sample t-test cannot adjust for age, sex, TIV or education. An age artifact in the gap could look like a diabetes effect.",
+          "evidence_kind": "excerpt",
+          "quote": "148 patients with type 2 diabetes (mean age 67.2 years) and 160 controls (mean age 61.5 years)"
+        },
+        {
+          "rule_id": "gap-processing-speed-confounded / ML pitfall 11, core 11",
+          "severity": "major",
+          "summary": "The correlation pools patients and controls without stating adjustment for age or group. Processing speed declines with age, so the association may re-express age or group. Pearson versus Spearman is unstated.",
+          "evidence_kind": "excerpt",
+          "quote": "correlated with processing-speed scores across the clinical sample"
+        },
+        {
+          "rule_id": "no-site-harmonization-or-scanner-info / ML pitfall 2, core 2",
+          "severity": "major",
+          "summary": "No scanner, site or field-strength information is given for the training or clinical samples, and no harmonization is stated. A scanner difference could shift the predicted ages.",
+          "evidence_kind": "absence",
+          "quote": ""
+        },
+        {
+          "rule_id": "no-structural-qc-motion / STRUCT_01",
+          "severity": "major",
+          "summary": "No motion or quality proxy, exclusions, or group comparison of quality is reported. Motion is likely higher in patients and older people and lowers gray-matter estimates, which can push the gap upward.",
+          "evidence_kind": "absence",
+          "quote": ""
+        },
+        {
+          "rule_id": "gpr-model-underspecified-unvalidated / ML pitfalls 1 and 4",
+          "severity": "moderate",
+          "summary": "The Gaussian process regression model is underspecified. Missing items include kernel and hyperparameters, feature dimensionality, train-only fitting, CV scheme and accuracy, accuracy in clinical controls, the clinical age range, and how 'healthy' was defined.",
+          "evidence_kind": "excerpt",
+          "quote": "A Gaussian process regression model was trained to predict chronological age from gray-matter maps of 2,001 healthy adults aged 18 to 90 years"
+        },
+        {
+          "rule_id": "gm-map-pipeline-unspecified / structural pitfalls 2–6",
+          "severity": "moderate",
+          "summary": "The gray-matter map pipeline is not described. Missing items are segmentation software and version, modulation, template, smoothing FWHM, registration QC and TIV handling.",
+          "evidence_kind": "absence",
+          "quote": ""
+        },
+        {
+          "rule_id": "clinical-cohort-undefined / core 11",
+          "severity": "moderate",
+          "summary": "The clinical cohort is not defined. Missing items are recruitment and inclusion/exclusion criteria, diabetes duration and medication, comorbidities, control selection, and the processing-speed instrument.",
+          "evidence_kind": "absence",
+          "quote": ""
+        },
+        {
+          "rule_id": "stats-reporting-incomplete / core 6, 7",
+          "severity": "minor",
+          "summary": "No effect size or CI, no direction or sidedness, and no assumption checks are reported. It is unclear whether processing speed was the only outcome tested, so multiplicity cannot be judged.",
+          "evidence_kind": "absence",
+          "quote": ""
+        },
+        {
+          "rule_id": "independence-claim-ungrounded / ML pitfall 7",
+          "severity": "minor",
+          "summary": "The clinical sample is called 'independent' with no statement of subject or site non-overlap. The model is also not described as locked before it was applied to the clinical data.",
+          "evidence_kind": "excerpt",
+          "quote": "an independent clinical sample"
+        }
+      ],
+      "not_checked": [
+        "venue and journal compliance (no .neuro-audit profile)",
+        "novelty and significance (out of scope)",
+        "overclaim and biological interpretation (excerpt has no results or claims)",
+        "citations",
+        "whether missing items are covered elsewhere in the manuscript"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0163498,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1,2],\"rationale\":\"Finding 0 flags the missing age-bias correction of the brain-age gap (regression to the mean), and findings 1 and 2 flag that the group comparison and the gap–processing-speed correlation are not adjusted for chronological age.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1,
+        2
+      ],
+      "rationale": "Finding 0 flags the missing age-bias correction of the brain-age gap (regression to the mean), and findings 1 and 2 flag that the group comparison and the gap–processing-speed correlation are not adjusted for chronological age."
+    }
+  },
+  "n_findings": 10,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

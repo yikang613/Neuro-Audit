@@ -1,0 +1,123 @@
+{
+  "rule_id": "STRUCT_05",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 13.1,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.040498900000000004,
+    "turns": 2,
+    "text": "**Audit of the VBM excerpt (`excerpt.md`)**\n\nI read the file and made no edits.\n\n**Problems in what is written**\n\n1. **\"using a familywise-error-corrected voxel threshold of p < 0.05\"**\n   - The excerpt doesn't say how FWE correction was done: random field theory or permutation, as in SPM or TFCE.\n   - It doesn't say whether the threshold was applied at voxel level or cluster level, or what cluster-forming threshold was used.\n   - It doesn't say whether the correction covered the whole brain or a restricted mask.\n   - It doesn't say whether the test was one-tailed or two-tailed. With two directions tested (patients lower, patients higher), p < 0.05 needs a further correction.\n\n2. **\"Patients showed significantly lower gray-matter volume in the bilateral hippocampus and the left insula.\"**\n   - The claim has no effect sizes, peak coordinates, cluster extents, t or z values, or exact p-values.\n   - It also doesn't say how the regions were labeled (which atlas).\n   - \"Left insula\" versus bilateral hippocampus implies a laterality difference. No direct test of that difference is reported, so it may only reflect one side crossing the threshold.\n\n3. **\"smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel\"**\n   - The kernel is a reasonable choice, but no rationale is given.\n   - Smoothness-dependent (random field) correction needs a stated smoothness estimate.\n   - Modulated data, with small structures like the hippocampus, are sensitive to this choice.\n\n4. **\"modulated by the Jacobian determinants of the deformation so that regional volume was preserved\"**\n   - The text doesn't say whether modulation was nonlinear-only. Linear plus nonlinear modulation changes the interpretation of the total-intracranial-volume covariate.\n   - With total intracranial volume as a covariate, the text should state whether the modulation was already correcting for head size.\n\n5. **\"with age, sex, and total intracranial volume as covariates\"**\n   - Site or scanner is not included as a covariate, although the excerpt gives no information on whether data came from one scanner or several.\n   - Other likely confounds are absent: handedness, education, medication, illness duration, and motion or image quality.\n   - Age effects may be nonlinear, and the text doesn't say whether age-squared was considered.\n   - The text doesn't say how total intracranial volume was computed.\n\n**Required information that is absent**\n\n- **Sample:** no sample sizes, no patient diagnosis or inclusion criteria, no control recruitment, and no group demographics showing age and sex matching. No power or sample-size justification.\n- **Acquisition:** no scanner, field strength, sequence, or voxel size.\n- **Preprocessing details:**\n  - The SPM12 segmentation version or settings (such as the \"New Segment\" or CAT12 option) aren't given.\n  - The DARTEL template is not described, nor whether it was built from the study sample (and both groups) or taken from a standard source.\n  - The text doesn't say how MNI registration was done after DARTEL.\n- **Quality control:** no visual or automated check of segmentation or normalization, and no stated exclusion criteria.\n- **Masking:** no explicit mask or absolute/relative gray-matter threshold. Edge effects in a smoothed modulated map are a known issue.\n- **Software and statistics:** no software versions and no model specification (design matrix, contrast definition). No mention of whether the covariates were mean-centered.\n- **Sensitivity and robustness:** no check that the findings survive different smoothing kernels, covariate sets, or an uncorrected-versus-corrected comparison. No assessment of the normality assumption for the two-sample t-tests or of unequal variance between groups.\n- **Interpretation:** no analysis relating the findings to clinical variables, which limits what can be said beyond group differences. The causal wording of \"lower gray-matter volume\" is fine as description, but the text lacks any caveat about cross-sectional design.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0277456,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The FWE correction is underspecified: method (RFT/permutation/TFCE), voxel vs cluster level, cluster-forming threshold, whole-brain vs mask, and one- vs two-tailed testing are not stated; testing both directions needs further correction.\",\"evidence_kind\":\"excerpt\",\"quote\":\"using a familywise-error-corrected voxel threshold of p < 0.05\"},{\"severity\":\"moderate\",\"summary\":\"The result claim lacks effect sizes, peak coordinates, cluster extents, statistics, exact p-values and atlas labeling. The bilateral vs left difference implies laterality without a direct test.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed significantly lower gray-matter volume in the bilateral hippocampus and the left insula.\"},{\"severity\":\"moderate\",\"summary\":\"The 8 mm smoothing kernel is given without rationale or smoothness estimate. Results for small structures like the hippocampus are sensitive to it.\",\"evidence_kind\":\"excerpt\",\"quote\":\"smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel\"},{\"severity\":\"moderate\",\"summary\":\"It is unclear whether modulation was nonlinear-only or linear plus nonlinear. This affects interpretation of the total intracranial volume covariate and whether head size was already corrected.\",\"evidence_kind\":\"excerpt\",\"quote\":\"modulated by the Jacobian determinants of the deformation so that regional volume was preserved\"},{\"severity\":\"moderate\",\"summary\":\"The covariate set omits site/scanner, handedness, education, medication, illness duration and motion/quality. Nonlinear age effects and how TIV was computed are not addressed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age, sex, and total intracranial volume as covariates\"},{\"severity\":\"moderate\",\"summary\":\"Sample information is absent: sample sizes, diagnosis and inclusion criteria, control recruitment, demographic matching, and power justification.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition details are absent: scanner, field strength, sequence and voxel size.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing details are missing: segmentation version/settings, DARTEL template origin, and MNI registration method.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No quality control of segmentation or normalization, and no exclusion criteria, are reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No explicit mask or gray-matter threshold is described, leaving edge effects in smoothed modulated maps unaddressed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software versions and model specification (design matrix, contrasts, covariate centering) are not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No sensitivity or robustness checks (other kernels, covariate sets, corrected vs uncorrected) and no assessment of normality or unequal variance for the t-tests.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No relation of findings to clinical variables, and no caveat about the cross-sectional design.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The FWE correction is underspecified: method (RFT/permutation/TFCE), voxel vs cluster level, cluster-forming threshold, whole-brain vs mask, and one- vs two-tailed testing are not stated; testing both directions needs further correction.",
+          "evidence_kind": "excerpt",
+          "quote": "using a familywise-error-corrected voxel threshold of p < 0.05"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The result claim lacks effect sizes, peak coordinates, cluster extents, statistics, exact p-values and atlas labeling. The bilateral vs left difference implies laterality without a direct test.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed significantly lower gray-matter volume in the bilateral hippocampus and the left insula."
+        },
+        {
+          "severity": "moderate",
+          "summary": "The 8 mm smoothing kernel is given without rationale or smoothness estimate. Results for small structures like the hippocampus are sensitive to it.",
+          "evidence_kind": "excerpt",
+          "quote": "smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel"
+        },
+        {
+          "severity": "moderate",
+          "summary": "It is unclear whether modulation was nonlinear-only or linear plus nonlinear. This affects interpretation of the total intracranial volume covariate and whether head size was already corrected.",
+          "evidence_kind": "excerpt",
+          "quote": "modulated by the Jacobian determinants of the deformation so that regional volume was preserved"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The covariate set omits site/scanner, handedness, education, medication, illness duration and motion/quality. Nonlinear age effects and how TIV was computed are not addressed.",
+          "evidence_kind": "excerpt",
+          "quote": "with age, sex, and total intracranial volume as covariates"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample information is absent: sample sizes, diagnosis and inclusion criteria, control recruitment, demographic matching, and power justification.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition details are absent: scanner, field strength, sequence and voxel size.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing details are missing: segmentation version/settings, DARTEL template origin, and MNI registration method.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No quality control of segmentation or normalization, and no exclusion criteria, are reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No explicit mask or gray-matter threshold is described, leaving edge effects in smoothed modulated maps unaddressed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software versions and model specification (design matrix, contrasts, covariate centering) are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No sensitivity or robustness checks (other kernels, covariate sets, corrected vs uncorrected) and no assessment of normality or unequal variance for the t-tests.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No relation of findings to clinical variables, and no caveat about the cross-sectional design.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 4.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0190038,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding says the maps are unmodulated or that they measure gray-matter concentration rather than volume; finding 3 accepts that the maps were modulated and only questions the type of modulation.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding says the maps are unmodulated or that they measure gray-matter concentration rather than volume; finding 3 accepts that the maps were modulated and only questions the type of modulation."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

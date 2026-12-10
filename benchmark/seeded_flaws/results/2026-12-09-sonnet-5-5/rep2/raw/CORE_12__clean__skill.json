@@ -1,0 +1,123 @@
+{
+  "rule_id": "CORE_12",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 28.0,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "reviewer-rubrics.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.13033489999999998,
+    "turns": 10,
+    "text": "# Neuro-review of `excerpt.md`: methods paragraph on the amyloid classifier\n\n**Detected scope**\n- **Artifact:** `./excerpt.md`, a single Methods and evaluation paragraph.\n- **Paper type:** ML prediction.\n- **Modality:** not stated. The excerpt doesn't say whether the input is MRI, PET or something else.\n- **Profile and venue:** you said no profile is available, so venue checks are `not_checked`. I did not search for a `.neuro-audit/` directory.\n- **How I ran it:** one sequential single-pass review against the shared pitfall catalog. I did not launch parallel subagents. No files were edited.\n\n## Checks that passed\n- **Test-set isolation (catalog 3, 5):** the text says the 30% test set was \"held out from all training and model-selection steps\". This is only an assertion, because the model-selection steps are not described.\n- **Operating threshold (catalog 12):** the threshold was chosen on out-of-fold predictions inside the training set. It was then fixed and applied unchanged to the held-out set. I found no test-set tuning.\n- **Split unit (catalog 1):** the split is stated per \"participants\", not per scan. This is partly satisfied (see F5).\n\n## Candidate findings\nAll findings are `candidate` status. Evidence kind is `absence` for every finding except F5, and the source is `manuscript:excerpt.md`.\n\n| ID | Rule | Sev. | Finding | Evidence |\n|---|---|---|---|---|\n| F1 | SMALLN-CI (catalog 7, 5) | major | No uncertainty is given for the held-out sensitivity of 0.86 or specificity of 0.81. Neither are the held-out sample size or the number of amyloid-positive and negative participants. A single 30% split with unknown n could have wide intervals. | Absence. The inspected scope is the whole excerpt. The text states \"a sensitivity of 0.86 and a specificity of 0.81\" with no CI. |\n| F2 | REPORT-AUC (catalog 4, 5) | major | The AUC is named as the discrimination summary, but its value and CI (DeLong or bootstrap) are never reported. | Absence. The excerpt says discrimination \"was summarized by the area under the ROC curve\", but gives no number. |\n| F3 | IMBALANCE-PREV (catalog 4, 12) | moderate | Class prevalence and stratification of the split are not stated. Sensitivity and specificity cannot be read as predictive values without prevalence. Youden's index weights errors equally, and the excerpt doesn't justify that choice against prevalence or error costs. | Absence for prevalence and stratification. |\n| F4 | CV-SPEC (catalog 5) | moderate | The out-of-fold procedure is not described. Missing items are the number of folds, whether folds were subject-disjoint, the model and hyperparameters, and what \"model-selection steps\" covers. A reader cannot reproduce the threshold derivation. | Absence. The scope is the whole excerpt. The only mention is \"out-of-fold predictions within the training set\". |\n| F5 | LEAK-SUBJECT (catalog 1) | moderate | \"Participants\" suggests a subject-level split. The excerpt does not say whether repeat visits or related individuals were kept on one side, or how the 70/30 split was made (random or stratified, seed). | Excerpt, quoting \"trained on 70% of participants\". The missing detail is absence. |\n| F6 | CIRC-SELECTION (catalog 3, 2) | major | The text doesn't say that feature or ROI selection, scaling, and any site harmonization (e.g. ComBat) were fit on training data only. It also doesn't say whether site or scanner is balanced against amyloid status. | Absence. |\n| F7 | REFSTD-DEF | moderate | The amyloid-positive label is undefined. The excerpt doesn't state the measure (PET or CSF), the cutoff, or the cohort. This is needed to interpret sensitivity and specificity. | Absence. |\n| F8 | CONFOUND-DEMO (catalog 11) | moderate | No covariate handling (age, sex, APOE and similar) and no demographics-only baseline. The imaging model's added value can't be judged. | Absence. |\n| F9 | SINGLE-SPLIT (catalog 5, 7) | minor | There is a single 70/30 partition and no repeated splits, external validation, or seed variability. The reported operating point could depend heavily on this split. | Absence. |\n\nFor every absence finding, the `inspected_scope` is the entire `excerpt.md` (1 paragraph, 2 sentences).\n\n## Reviewer disagreements\nNone. This was a single pass.\n\n## Not checked\n- Venue compliance, because no venue profile was supplied.\n- Atlas mismatch (catalog 8) and head motion (catalog 9). The modality isn't stated, so these can't be assessed.\n- Multiple comparisons (catalog 6). No mass-univariate testing is described.\n- Coherence with other sections and any grounding-ledger checks, because only this excerpt exists.\n- Biological and causal overclaim (catalog 10). The excerpt contains no such claims.\n\n**Data sufficiency:** `partial`. The excerpt gives the threshold-selection logic clearly but omits sample sizes, uncertainty, and most preprocessing and selection detail. Each of those absences is a request for information, not a confirmed flaw.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0297056,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"SMALLN-CI\",\"severity\":\"major\",\"summary\":\"No uncertainty is given for held-out sensitivity 0.86 or specificity 0.81, and the held-out sample size and class counts are not reported. A single 30% split with unknown n could have wide intervals.\",\"evidence_kind\":\"absence\",\"quote\":\"a sensitivity of 0.86 and a specificity of 0.81\"},{\"rule_id\":\"REPORT-AUC\",\"severity\":\"major\",\"summary\":\"AUC is named as the discrimination summary, but its value and CI (DeLong or bootstrap) are never reported.\",\"evidence_kind\":\"absence\",\"quote\":\"was summarized by the area under the ROC curve\"},{\"rule_id\":\"IMBALANCE-PREV\",\"severity\":\"moderate\",\"summary\":\"Class prevalence and split stratification are not stated, so sensitivity and specificity cannot be read as predictive values. The Youden's index choice is not justified against prevalence or error costs.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CV-SPEC\",\"severity\":\"moderate\",\"summary\":\"The out-of-fold procedure is not described: number of folds, whether folds were subject-disjoint, the model and hyperparameters, and what model-selection covers. The threshold derivation cannot be reproduced.\",\"evidence_kind\":\"absence\",\"quote\":\"out-of-fold predictions within the training set\"},{\"rule_id\":\"LEAK-SUBJECT\",\"severity\":\"moderate\",\"summary\":\"\\\"Participants\\\" suggests a subject-level split, but the excerpt does not say whether repeat visits or related individuals stayed on one side. It also does not say how the 70/30 split was made (random or stratified, seed).\",\"evidence_kind\":\"excerpt\",\"quote\":\"trained on 70% of participants\"},{\"rule_id\":\"CIRC-SELECTION\",\"severity\":\"major\",\"summary\":\"The text doesn't say that feature or ROI selection, scaling, and site harmonization were fit on training data only. It also doesn't say whether site or scanner is balanced against amyloid status.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"REFSTD-DEF\",\"severity\":\"moderate\",\"summary\":\"The amyloid-positive label is undefined: the measure (PET or CSF), the cutoff, and the cohort are not stated.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONFOUND-DEMO\",\"severity\":\"moderate\",\"summary\":\"There is no covariate handling (age, sex, APOE and similar) and no demographics-only baseline, so the imaging model's added value can't be judged.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"SINGLE-SPLIT\",\"severity\":\"minor\",\"summary\":\"Only a single 70/30 partition is used, with no repeated splits, external validation, or seed variability. The operating point could depend heavily on this split.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because no venue profile was supplied\",\"Atlas mismatch (catalog 8) and head motion (catalog 9), because the modality isn't stated\",\"Multiple comparisons (catalog 6), because no mass-univariate testing is described\",\"Coherence with other sections and grounding-ledger checks, because only this excerpt exists\",\"Biological and causal overclaim (catalog 10), because the excerpt contains no such claims\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "SMALLN-CI",
+          "severity": "major",
+          "summary": "No uncertainty is given for held-out sensitivity 0.86 or specificity 0.81, and the held-out sample size and class counts are not reported. A single 30% split with unknown n could have wide intervals.",
+          "evidence_kind": "absence",
+          "quote": "a sensitivity of 0.86 and a specificity of 0.81"
+        },
+        {
+          "rule_id": "REPORT-AUC",
+          "severity": "major",
+          "summary": "AUC is named as the discrimination summary, but its value and CI (DeLong or bootstrap) are never reported.",
+          "evidence_kind": "absence",
+          "quote": "was summarized by the area under the ROC curve"
+        },
+        {
+          "rule_id": "IMBALANCE-PREV",
+          "severity": "moderate",
+          "summary": "Class prevalence and split stratification are not stated, so sensitivity and specificity cannot be read as predictive values. The Youden's index choice is not justified against prevalence or error costs.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CV-SPEC",
+          "severity": "moderate",
+          "summary": "The out-of-fold procedure is not described: number of folds, whether folds were subject-disjoint, the model and hyperparameters, and what model-selection covers. The threshold derivation cannot be reproduced.",
+          "evidence_kind": "absence",
+          "quote": "out-of-fold predictions within the training set"
+        },
+        {
+          "rule_id": "LEAK-SUBJECT",
+          "severity": "moderate",
+          "summary": "\"Participants\" suggests a subject-level split, but the excerpt does not say whether repeat visits or related individuals stayed on one side. It also does not say how the 70/30 split was made (random or stratified, seed).",
+          "evidence_kind": "excerpt",
+          "quote": "trained on 70% of participants"
+        },
+        {
+          "rule_id": "CIRC-SELECTION",
+          "severity": "major",
+          "summary": "The text doesn't say that feature or ROI selection, scaling, and site harmonization were fit on training data only. It also doesn't say whether site or scanner is balanced against amyloid status.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "REFSTD-DEF",
+          "severity": "moderate",
+          "summary": "The amyloid-positive label is undefined: the measure (PET or CSF), the cutoff, and the cohort are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONFOUND-DEMO",
+          "severity": "moderate",
+          "summary": "There is no covariate handling (age, sex, APOE and similar) and no demographics-only baseline, so the imaging model's added value can't be judged.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "SINGLE-SPLIT",
+          "severity": "minor",
+          "summary": "Only a single 70/30 partition is used, with no repeated splits, external validation, or seed variability. The operating point could depend heavily on this split.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no venue profile was supplied",
+        "Atlas mismatch (catalog 8) and head motion (catalog 9), because the modality isn't stated",
+        "Multiple comparisons (catalog 6), because no mass-univariate testing is described",
+        "Coherence with other sections and grounding-ledger checks, because only this excerpt exists",
+        "Biological and causal overclaim (catalog 10), because the excerpt contains no such claims"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0153098,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding claims the threshold was chosen on the held-out test set; finding 3 only asks for the out-of-fold threshold procedure to be described, and finding 2 only questions whether Youden's index was justified.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding claims the threshold was chosen on the held-out test set; finding 3 only asks for the out-of-fold threshold procedure to be described, and finding 2 only questions whether Youden's index was justified."
+    }
+  },
+  "n_findings": 9,
+  "n_quotes": 1,
+  "n_quotes_verbatim": 1,
+  "rule_id_cited": false
+}

@@ -1,0 +1,139 @@
+{
+  "rule_id": "QMRI_02",
+  "module": "qmri-denoising",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 24.7,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.05681270000000001,
+    "turns": 2,
+    "text": "I audited the excerpt as written. I didn't edit any file. Findings are grouped by type, and quoted spans are exact.\n\n## Problems in what is written\n\n1. **Noise model after parallel imaging and coil combination**\n   - Span: \"where the noise remains zero-mean and approximately Gaussian\"\n   - The data come from a \"32-channel head coil with GRAPPA acceleration (R = 2)\". GRAPPA reconstruction and coil combination make the noise spatially correlated and non-uniform (g-factor), and the noise is not i.i.d. between voxels.\n   - The excerpt doesn't show that the network's implicit noise model holds for these data.\n\n2. **Phase correction at very low SNR**\n   - Span: \"after phase correction and before magnitude formation\"\n   - Phase is estimated from noisy data. At the stated SNR of about 2, phase estimates are unreliable.\n   - Errors in the phase estimate leak signal into the imaginary channel. They can also make the real-channel noise non-zero-mean, which contradicts the stated rationale. The estimation method and its validation aren't given.\n\n3. **Noise2Noise assumptions not justified**\n   - Span: \"mean-squared-error loss between pairs of independently acquired noisy repetitions\"\n   - This training scheme assumes both repetitions share the same underlying signal and have independent, zero-mean noise.\n   - Motion, eddy-current or susceptibility differences, scanner drift, and phase differences between repetitions would break that assumption. The excerpt doesn't mention registration or phase alignment across repetitions, or any check on either.\n   - Per-repetition phase differences also change the real and imaginary signals even without noise.\n\n4. **Evaluation is undefined and potentially circular**\n   - Span: \"Performance was evaluated on the b = 3000 s/mm² shell\"\n   - No metric is named, and there is no ground truth or reference method, such as MP-PCA, NORDIC or high-SNR averaged data.\n   - The excerpt doesn't say whether the evaluation data were held out from training, either by subject or by repetition. If they weren't, the result is inflated.\n   - Evaluating on one shell doesn't validate a downstream kurtosis estimate.\n\n5. **Mismatch between the evaluated shell and the kurtosis estimate**\n   - Spans: \"b = 3000 s/mm² shell\" and \"mean kurtosis was estimated\"\n   - Mean kurtosis needs several b-values, typically at least two non-zero shells plus b = 0. Only one shell is mentioned.\n   - The excerpt doesn't say whether the other shells were denoised or evaluated.\n\n6. **Very low SNR is not addressed**\n   - Span: \"mean white-matter signal-to-noise ratio was approximately 2\"\n   - At this SNR, kurtosis fitting is severely biased and noisy, and denoising may over-smooth or hallucinate structure.\n   - The excerpt doesn't say how SNR was measured or whether it's the raw or the denoised value. It also doesn't say whether the SNR is per voxel or averaged.\n\n7. **Exclusion criterion is circular and can bias the estimate**\n   - Span: \"Voxels whose denoised signal remained within two standard deviations of the estimated noise floor were flagged and excluded\"\n   - The noise floor and its standard deviation aren't defined, and neither is the method used to estimate them.\n   - After denoising, the residual noise is not the original noise, so the threshold is ill-defined.\n   - Excluding low-signal voxels is selection on the outcome. Signal at b = 3000 decays more in some tissue than in others, so the exclusion preferentially removes certain voxels and biases the mean kurtosis estimate.\n   - With a mean white-matter SNR of about 2, a large share of voxels may be excluded. The excerpt doesn't say whether exclusion is per voxel, per volume or per direction, or how much data was lost.\n\n8. **Residual Rician bias after magnitude formation**\n   - The excerpt doesn't say whether the denoised data are magnitude-corrected before the kurtosis fit.\n   - Residual noise becomes non-central-chi again after magnitude formation. That bias inflates the signal at high b and lowers the apparent kurtosis.\n   - This is a conceptual gap in the pipeline description.\n\n## Required information that is absent\n\n- **Data and design:**\n  - Sample size, subjects, population, and the number of repetitions.\n  - Field strength and scanner.\n  - Acquisition parameters: b-values, number of directions, resolution, TE and TR.\n- **Network:** architecture, training details, the split into training, validation and test sets, and how the network handles complex-valued input and the unequal noise between channels.\n- **Noise estimation:** the method used to estimate the noise floor and noise standard deviation, and whether it accounts for the spatially varying noise from GRAPPA.\n- **Kurtosis estimation:**\n  - Model and fitting method, including weighting, constraints and software.\n  - Handling of outliers or negative values.\n  - Which shells were used.\n- **Validation:**\n  - Comparison with baseline denoisers or with no denoising.\n  - Quantitative bias and variance of mean kurtosis, such as test-retest reliability or simulations with known ground truth.\n  - Any check for blurring or loss of microstructural detail.\n- **Exclusion outcome:** the fraction of voxels excluded, how it varies across subjects and regions, and a sensitivity analysis on the two-standard-deviation threshold.\n- **Statistics and uncertainty:** no variability estimates, confidence intervals or statistical tests accompany any claim.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0338156,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"GRAPPA reconstruction and coil combination make noise spatially correlated and non-uniform (g-factor), so the zero-mean Gaussian noise assumption is not shown to hold for these data.\",\"evidence_kind\":\"excerpt\",\"quote\":\"where the noise remains zero-mean and approximately Gaussian\"},{\"severity\":\"moderate\",\"summary\":\"Phase estimated from noisy data at SNR about 2 is unreliable. Phase errors leak signal into the imaginary channel and can make real-channel noise non-zero-mean. The estimation method and its validation are not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"after phase correction and before magnitude formation\"},{\"severity\":\"moderate\",\"summary\":\"Noise2Noise training assumes the repetitions share the same signal and have independent zero-mean noise. Motion, eddy currents, drift and phase differences would break this. No registration, phase alignment or checks are described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean-squared-error loss between pairs of independently acquired noisy repetitions\"},{\"severity\":\"moderate\",\"summary\":\"Evaluation has no named metric, no ground truth or reference method, and no stated train/test hold-out, so it may be circular and inflated. One shell does not validate a kurtosis estimate.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Performance was evaluated on the b = 3000 s/mm² shell\"},{\"severity\":\"moderate\",\"summary\":\"Mean kurtosis needs multiple non-zero shells plus b = 0, but only one shell is mentioned. It is not stated whether other shells were denoised or evaluated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean kurtosis was estimated\"},{\"severity\":\"moderate\",\"summary\":\"At SNR about 2, kurtosis fitting is severely biased and noisy, and denoising may over-smooth or hallucinate structure. How SNR was measured (raw or denoised, per voxel or averaged) is not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean white-matter signal-to-noise ratio was approximately 2\"},{\"severity\":\"moderate\",\"summary\":\"The exclusion criterion is circular and ill-defined: the noise floor and its SD are undefined, and residual noise after denoising differs from the original. Excluding low-signal voxels selects on the outcome and biases mean kurtosis. A large fraction may be excluded, and the unit and amount of exclusion are unstated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Voxels whose denoised signal remained within two standard deviations of the estimated noise floor were flagged and excluded\"},{\"severity\":\"moderate\",\"summary\":\"It is not stated whether the denoised data are magnitude-corrected before the kurtosis fit. Residual noise becomes non-central-chi after magnitude formation, which inflates high-b signal and lowers apparent kurtosis.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Data and design details are missing: sample size, population, number of repetitions, field strength, scanner, and acquisition parameters (b-values, directions, resolution, TE, TR).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Network details are missing: architecture, training, train/validation/test split, and handling of complex-valued input and unequal noise between channels.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The noise estimation method is missing, including whether it accounts for GRAPPA's spatially varying noise.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Kurtosis estimation details are missing: model, fitting method, weighting, constraints, software, outlier and negative-value handling, and which shells were used.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Validation is missing: no baseline denoiser or no-denoising comparison, no quantitative bias and variance of mean kurtosis (test-retest or simulation), and no check for blurring or loss of microstructural detail.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The exclusion outcome is not reported: the fraction of voxels excluded, its variation across subjects and regions, and a sensitivity analysis on the two-SD threshold.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No variability estimates, confidence intervals or statistical tests accompany any claim.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "GRAPPA reconstruction and coil combination make noise spatially correlated and non-uniform (g-factor), so the zero-mean Gaussian noise assumption is not shown to hold for these data.",
+          "evidence_kind": "excerpt",
+          "quote": "where the noise remains zero-mean and approximately Gaussian"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Phase estimated from noisy data at SNR about 2 is unreliable. Phase errors leak signal into the imaginary channel and can make real-channel noise non-zero-mean. The estimation method and its validation are not given.",
+          "evidence_kind": "excerpt",
+          "quote": "after phase correction and before magnitude formation"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Noise2Noise training assumes the repetitions share the same signal and have independent zero-mean noise. Motion, eddy currents, drift and phase differences would break this. No registration, phase alignment or checks are described.",
+          "evidence_kind": "excerpt",
+          "quote": "mean-squared-error loss between pairs of independently acquired noisy repetitions"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Evaluation has no named metric, no ground truth or reference method, and no stated train/test hold-out, so it may be circular and inflated. One shell does not validate a kurtosis estimate.",
+          "evidence_kind": "excerpt",
+          "quote": "Performance was evaluated on the b = 3000 s/mm² shell"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Mean kurtosis needs multiple non-zero shells plus b = 0, but only one shell is mentioned. It is not stated whether other shells were denoised or evaluated.",
+          "evidence_kind": "excerpt",
+          "quote": "mean kurtosis was estimated"
+        },
+        {
+          "severity": "moderate",
+          "summary": "At SNR about 2, kurtosis fitting is severely biased and noisy, and denoising may over-smooth or hallucinate structure. How SNR was measured (raw or denoised, per voxel or averaged) is not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "mean white-matter signal-to-noise ratio was approximately 2"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The exclusion criterion is circular and ill-defined: the noise floor and its SD are undefined, and residual noise after denoising differs from the original. Excluding low-signal voxels selects on the outcome and biases mean kurtosis. A large fraction may be excluded, and the unit and amount of exclusion are unstated.",
+          "evidence_kind": "excerpt",
+          "quote": "Voxels whose denoised signal remained within two standard deviations of the estimated noise floor were flagged and excluded"
+        },
+        {
+          "severity": "moderate",
+          "summary": "It is not stated whether the denoised data are magnitude-corrected before the kurtosis fit. Residual noise becomes non-central-chi after magnitude formation, which inflates high-b signal and lowers apparent kurtosis.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Data and design details are missing: sample size, population, number of repetitions, field strength, scanner, and acquisition parameters (b-values, directions, resolution, TE, TR).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Network details are missing: architecture, training, train/validation/test split, and handling of complex-valued input and unequal noise between channels.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The noise estimation method is missing, including whether it accounts for GRAPPA's spatially varying noise.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Kurtosis estimation details are missing: model, fitting method, weighting, constraints, software, outlier and negative-value handling, and which shells were used.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Validation is missing: no baseline denoiser or no-denoising comparison, no quantitative bias and variance of mean kurtosis (test-retest or simulation), and no check for blurring or loss of microstructural detail.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The exclusion outcome is not reported: the fraction of voxels excluded, its variation across subjects and regions, and a sensitivity analysis on the two-SD threshold.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No variability estimates, confidence intervals or statistical tests accompany any claim.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0182478,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[7,0,1],\"rationale\":\"Finding 7 says the magnitude (non-central-chi) noise floor is not corrected before the kurtosis fit, which inflates high-b signal and biases kurtosis. Findings 0 and 1 also question the zero-mean Gaussian noise assumption at low SNR.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        7,
+        0,
+        1
+      ],
+      "rationale": "Finding 7 says the magnitude (non-central-chi) noise floor is not corrected before the kurtosis fit, which inflates high-b signal and biases kurtosis. Findings 0 and 1 also question the zero-mean Gaussian noise assumption at low SNR."
+    }
+  },
+  "n_findings": 15,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 7,
+  "rule_id_cited": false
+}

@@ -1,0 +1,162 @@
+{
+  "rule_id": "CONNECT_06",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 33.2,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "neuro-invariants.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.15095160000000002,
+    "turns": 13,
+    "text": "This is a read-only audit of `./excerpt.md`. I edited nothing.\n\n**Detected scope:**\n- **Artifact:** a single-paragraph Methods/Results excerpt.\n- **Paper type:** not stated.\n- **Modality:** structural brain networks (connectomics).\n- **Venue and project profiles:** none were supplied, so all venue checks are `not_checked`.\n\n**Method:** I ran the pitfall catalog and the connectomics pack as a single pass. I did not launch subagents. All findings are candidates for human review, and I asserted no statistics or citations from memory.\n\nEvery finding uses `schema_version` 1.0.0, `status: candidate` and `source_id: excerpt.md`. Rule IDs for the connectomics pack follow the pack's numbering (`CONNECT_nn`) and for the core catalog `CORE_nn`. I couldn't confirm that `rules.json` registers most of these IDs.\n\n## Findings: problems in the text (`evidence_kind: excerpt`)\n\n| # | Rule | Severity | Quote | Issue |\n|---|---|---|---|---|\n| 1 | CONNECT_06 | major | `the small-world index was calculated as the ratio C/L` | The index is not normalized against a null ensemble. It also isn't the standard form, which is (C/C_rand)/(L/L_rand) against degree-preserving random graphs. A raw C/L ratio depends on density and size, so it can't support a small-world claim. |\n| 2 | CONNECT_06 | major | `indicating a rich club of densely interconnected hubs` | The rich-club coefficient is raw and not normalized against degree-preserving nulls. Raw coefficients rise with k even in random graphs. The absolute cutoff in `exceeded 0.8 for k above 22` is therefore not evidence of a rich club. The 0.8 cutoff is also unjustified. |\n| 3 | CONNECT_02 | major | `binarized at a density of 12%` | One arbitrary density, with no justification and no sweep over thresholds or integrated metrics. Binarizing also discards weight information. |\n| 4 | CONNECT_03 | major | `Networks in both groups had a high clustering coefficient and a short path length` | Two groups are implied. The excerpt doesn't report or compare overall connectivity or density between them. Proportional thresholding at a fixed 12% can create spurious group differences. It also doesn't acknowledge that artifact. |\n| 5 | CORE_06 / reporting | major | `Networks in both groups had a high clustering coefficient and a short path length, indicating small-world organization` | No values, comparison or statistics support \"high\" or \"short\". Small-world organization is also nearly universal in sparse networks, so the claim is weakly diagnostic. |\n| 6 | CORE_06 | moderate | `computed for degree thresholds k from 10 to 30` | About 21 thresholds are tested or inspected, and the range is unjustified. A cutoff chosen after viewing the curve (`above 22`) looks post hoc. No multiplicity control is stated. |\n| 7 | CONNECT_09 | moderate | `nodes with degree greater than k` | Hubs are defined by degree alone, at a single threshold. Other centrality measures can identify different nodes. Degree may also be confounded by ROI size, and the excerpt doesn't address that. |\n| 8 | CONNECT_04 | moderate | `The clustering coefficient C and the characteristic path length L were computed` | The excerpt doesn't state the binary-graph definition, the software or version, or how disconnected nodes are handled. Disconnected nodes make path length infinite or undefined. |\n\n## Findings: required information that is absent (`evidence_kind: absence`)\n\nThese have no quotation by design. The inspected scope for all of them is the whole `excerpt.md` (one paragraph, four sentences).\n\n| # | Rule | Severity | Missing item |\n|---|---|---|---|\n| 9 | CONNECT_01 / CORE_08 | major | The atlas or parcellation behind \"114 regions\" is not named or justified. There is no robustness check across atlases or node scales, and no statement of node correspondence across participants. |\n| 10 | CONNECT_11 / CONNECT_12 | major | How structural edges were built is missing. That covers tractography or other method, the edge weight (such as streamline count), length-bias correction, and false-positive control. Motion and reconstruction QC, and any between-group comparison of QC, are also absent. |\n| 11 | CORE_07 / CORE_11 | major | Group definitions, sample sizes, and demographics or covariates (age, sex, TIV) are absent. There is no inclusion or exclusion information, and no scanner or site information. |\n| 12 | CORE_06 | major | No statistical testing is described. This includes any group comparison, correction for multiple comparisons, permutation approach, or confidence intervals for C, L, or the rich-club curve. |\n| 13 | CONNECT_06 | major | No null-model description exists. This covers the randomization method, the number of realizations, and normalization of either metric. |\n| 14 | CONNECT_02 / CONNECT_03 | moderate | No sensitivity analysis is reported across density or threshold. Density-matched versus absolute thresholding and mean connectivity strength per group are also missing. |\n\n## Checks not run (`not_checked`)\n\n- Venue compliance, because no profile was supplied.\n- Subject-level leakage, harmonization, class imbalance and cross-validation. The excerpt has no prediction model, so these don't apply.\n- Biological and clinical claims beyond what's in the findings above. The excerpt makes none.\n- Whether the results are true. That is out of scope.\n\n## Data sufficiency\n\nThe data is `partial` to `insufficient`. The excerpt has no results artifact, no group definitions and no pipeline description. Findings 9–14 may be answered elsewhere in the manuscript. The task states this excerpt is the complete description, so I report them as absent.\n\nNo reviewers disagreed, since I ran one pass. A second look would likely confirm findings 1–3, 9 and 12 most strongly.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0347256,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CONNECT_06\",\"severity\":\"major\",\"summary\":\"Small-world index computed as raw C/L, not normalized against a null ensemble (standard is (C/C_rand)/(L/L_rand)); depends on density and size, so can't support a small-world claim.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the small-world index was calculated as the ratio C/L\"},{\"rule_id\":\"CONNECT_06\",\"severity\":\"major\",\"summary\":\"Rich-club coefficient is raw, not normalized against degree-preserving nulls; raw values rise with k even in random graphs, and the 0.8 cutoff is unjustified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"indicating a rich club of densely interconnected hubs\"},{\"rule_id\":\"CONNECT_02\",\"severity\":\"major\",\"summary\":\"A single arbitrary density with no justification, no threshold sweep or integrated metrics; binarizing discards weight information.\",\"evidence_kind\":\"excerpt\",\"quote\":\"binarized at a density of 12%\"},{\"rule_id\":\"CONNECT_03\",\"severity\":\"major\",\"summary\":\"Overall connectivity/density not reported or compared between groups; fixed proportional thresholding at 12% can create spurious group differences, and this isn't acknowledged.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Networks in both groups had a high clustering coefficient and a short path length\"},{\"rule_id\":\"CORE_06\",\"severity\":\"major\",\"summary\":\"No values, comparison or statistics support \\\"high\\\" or \\\"short\\\"; small-world organization is near-universal in sparse networks, so the claim is weakly diagnostic.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Networks in both groups had a high clustering coefficient and a short path length, indicating small-world organization\"},{\"rule_id\":\"CORE_06\",\"severity\":\"moderate\",\"summary\":\"About 21 degree thresholds examined with unjustified range; cutoff 'above 22' looks post hoc; no multiplicity control.\",\"evidence_kind\":\"excerpt\",\"quote\":\"computed for degree thresholds k from 10 to 30\"},{\"rule_id\":\"CONNECT_09\",\"severity\":\"moderate\",\"summary\":\"Hubs defined by degree alone at a single threshold; other centralities may identify different nodes and degree may be confounded by ROI size.\",\"evidence_kind\":\"excerpt\",\"quote\":\"nodes with degree greater than k\"},{\"rule_id\":\"CONNECT_04\",\"severity\":\"moderate\",\"summary\":\"No binary-graph definition, software/version, or handling of disconnected nodes (which make path length infinite/undefined).\",\"evidence_kind\":\"excerpt\",\"quote\":\"The clustering coefficient C and the characteristic path length L were computed\"},{\"rule_id\":\"CONNECT_01 / CORE_08\",\"severity\":\"major\",\"summary\":\"Atlas/parcellation behind \\\"114 regions\\\" not named or justified; no robustness across atlases or scales; no node correspondence statement.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONNECT_11 / CONNECT_12\",\"severity\":\"major\",\"summary\":\"Edge construction missing: tractography method, edge weight, length-bias correction, false-positive control, motion/reconstruction QC and group QC comparison.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_07 / CORE_11\",\"severity\":\"major\",\"summary\":\"Group definitions, sample sizes, demographics/covariates, inclusion/exclusion, and scanner/site information are absent.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_06\",\"severity\":\"major\",\"summary\":\"No statistical testing described: no group comparison, multiple-comparison correction, permutation approach, or confidence intervals.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONNECT_06\",\"severity\":\"major\",\"summary\":\"No null-model description: randomization method, number of realizations, and normalization of metrics missing.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONNECT_02 / CONNECT_03\",\"severity\":\"moderate\",\"summary\":\"No sensitivity analysis across density/threshold; density-matched vs absolute thresholding and per-group mean connectivity strength missing.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because no profile was supplied.\",\"Subject-level leakage, harmonization, class imbalance and cross-validation (no prediction model in excerpt).\",\"Biological and clinical claims beyond the listed findings (excerpt makes none).\",\"Whether the results are true (out of scope).\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CONNECT_06",
+          "severity": "major",
+          "summary": "Small-world index computed as raw C/L, not normalized against a null ensemble (standard is (C/C_rand)/(L/L_rand)); depends on density and size, so can't support a small-world claim.",
+          "evidence_kind": "excerpt",
+          "quote": "the small-world index was calculated as the ratio C/L"
+        },
+        {
+          "rule_id": "CONNECT_06",
+          "severity": "major",
+          "summary": "Rich-club coefficient is raw, not normalized against degree-preserving nulls; raw values rise with k even in random graphs, and the 0.8 cutoff is unjustified.",
+          "evidence_kind": "excerpt",
+          "quote": "indicating a rich club of densely interconnected hubs"
+        },
+        {
+          "rule_id": "CONNECT_02",
+          "severity": "major",
+          "summary": "A single arbitrary density with no justification, no threshold sweep or integrated metrics; binarizing discards weight information.",
+          "evidence_kind": "excerpt",
+          "quote": "binarized at a density of 12%"
+        },
+        {
+          "rule_id": "CONNECT_03",
+          "severity": "major",
+          "summary": "Overall connectivity/density not reported or compared between groups; fixed proportional thresholding at 12% can create spurious group differences, and this isn't acknowledged.",
+          "evidence_kind": "excerpt",
+          "quote": "Networks in both groups had a high clustering coefficient and a short path length"
+        },
+        {
+          "rule_id": "CORE_06",
+          "severity": "major",
+          "summary": "No values, comparison or statistics support \"high\" or \"short\"; small-world organization is near-universal in sparse networks, so the claim is weakly diagnostic.",
+          "evidence_kind": "excerpt",
+          "quote": "Networks in both groups had a high clustering coefficient and a short path length, indicating small-world organization"
+        },
+        {
+          "rule_id": "CORE_06",
+          "severity": "moderate",
+          "summary": "About 21 degree thresholds examined with unjustified range; cutoff 'above 22' looks post hoc; no multiplicity control.",
+          "evidence_kind": "excerpt",
+          "quote": "computed for degree thresholds k from 10 to 30"
+        },
+        {
+          "rule_id": "CONNECT_09",
+          "severity": "moderate",
+          "summary": "Hubs defined by degree alone at a single threshold; other centralities may identify different nodes and degree may be confounded by ROI size.",
+          "evidence_kind": "excerpt",
+          "quote": "nodes with degree greater than k"
+        },
+        {
+          "rule_id": "CONNECT_04",
+          "severity": "moderate",
+          "summary": "No binary-graph definition, software/version, or handling of disconnected nodes (which make path length infinite/undefined).",
+          "evidence_kind": "excerpt",
+          "quote": "The clustering coefficient C and the characteristic path length L were computed"
+        },
+        {
+          "rule_id": "CONNECT_01 / CORE_08",
+          "severity": "major",
+          "summary": "Atlas/parcellation behind \"114 regions\" not named or justified; no robustness across atlases or scales; no node correspondence statement.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONNECT_11 / CONNECT_12",
+          "severity": "major",
+          "summary": "Edge construction missing: tractography method, edge weight, length-bias correction, false-positive control, motion/reconstruction QC and group QC comparison.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_07 / CORE_11",
+          "severity": "major",
+          "summary": "Group definitions, sample sizes, demographics/covariates, inclusion/exclusion, and scanner/site information are absent.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_06",
+          "severity": "major",
+          "summary": "No statistical testing described: no group comparison, multiple-comparison correction, permutation approach, or confidence intervals.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONNECT_06",
+          "severity": "major",
+          "summary": "No null-model description: randomization method, number of realizations, and normalization of metrics missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONNECT_02 / CONNECT_03",
+          "severity": "moderate",
+          "summary": "No sensitivity analysis across density/threshold; density-matched vs absolute thresholding and per-group mean connectivity strength missing.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no profile was supplied.",
+        "Subject-level leakage, harmonization, class imbalance and cross-validation (no prediction model in excerpt).",
+        "Biological and clinical claims beyond the listed findings (excerpt makes none).",
+        "Whether the results are true (out of scope)."
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0165658,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1,12],\"rationale\":\"Findings 0 and 1 say the small-world index and rich-club coefficient are raw values that weren't normalized against random or degree-preserving null models, and finding 12 says the null-model randomization and normalization are missing.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1,
+        12
+      ],
+      "rationale": "Findings 0 and 1 say the small-world index and rich-club coefficient are raw values that weren't normalized against random or degree-preserving null models, and finding 12 says the null-model randomization and normalization are missing."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 8,
+  "n_quotes_verbatim": 8,
+  "rule_id_cited": true
+}

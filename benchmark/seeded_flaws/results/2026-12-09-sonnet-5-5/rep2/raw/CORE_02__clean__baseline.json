@@ -1,0 +1,113 @@
+{
+  "rule_id": "CORE_02",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 19.9,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.047486900000000005,
+    "turns": 2,
+    "text": "I read `excerpt.md`, the only file in scope, and edited nothing. The excerpt describes a leakage-aware design: ComBat is fit on the training folds only, and folds are participant-disjoint and stratified. The findings below are what remains, ordered roughly by how much each could change the conclusions.\n\n**Problems in what is written**\n\n1. **Diagnosis is not preserved in ComBat.** The span \"with age and sex as covariates\" lists no diagnosis term. ComBat can therefore remove disease-related variance that overlaps with site. This is more likely when site and diagnosis are even partly confounded, which the stated 45–49% patient range suggests they are, if only slightly. The effect would bias accuracy, probably downward. The alternative is also unstated: if diagnosis was supplied, it would have to be a training-only label. The excerpt does not say either way.\n\n2. **The held-out fold is harmonized with training-derived parameters, but the details are missing.** \"applied to the held-out fold\" does not say how held-out subjects' covariates (age and sex) were handled. It also does not say whether empirical-Bayes priors came from training data only, or whether ComBat was fit separately per fold. Reapplying fitted parameters is not a native feature of the standard ComBat implementation. The exact tool or modification matters for whether leakage is truly absent.\n\n3. **\"similar across sites (45% to 49%)\" is not a check on confounding.**\n   - It speaks only to class balance by site. It does not address age, sex, or other confounds between groups.\n   - Per-site sample sizes are not given.\n   - The excerpt does not say that stratification balanced age or sex across folds.\n\n4. **Only random within-site folds are used.** All four sites appear in both training and test data, so the design cannot support any claim about generalization to new sites or scanners. If the manuscript makes such a claim, this design does not support it.\n\n**Required information that is absent**\n\n5. **SVM tuning and preprocessing are unspecified.**\n   - No regularization parameter C is given, and there is no statement of how it was chosen.\n   - No nested cross-validation is described. If C or any other choice was tuned using the held-out fold, the results are optimistically biased.\n   - Feature scaling or standardization is not mentioned. If it was done, it must have been fit on the training folds only.\n   - Feature selection or dimensionality reduction is not mentioned, and neither is whether the feature set was fixed in advance.\n   - No class-weighting policy is stated.\n\n6. **No performance metrics, uncertainty, or null model.**\n   - Accuracy, balanced accuracy, AUC, sensitivity, and specificity are not reported.\n   - There are no confidence intervals and no fold-wise variance.\n   - There is no permutation test or chance-level comparison.\n   - There is no repetition of the 5-fold split with different seeds, and no random seed is given.\n   - There is no per-site performance breakdown.\n\n7. **Image acquisition and processing are not described.**\n   - Scanner makes and models, field strength, and sequence are missing.\n   - The FreeSurfer version and parcellation procedure are missing.\n   - No quality control criteria or exclusions are given, and neither are the numbers excluded.\n   - Per-site acquisition differences are not stated. This matters because ComBat assumes site effects are well captured by location and scale shifts.\n\n8. **Participant characteristics are not given.**\n   - There are no group-level age or sex distributions, no test of group differences, and no inclusion or exclusion criteria.\n   - Diagnostic procedures, medication, illness duration, and handedness are missing.\n   - Without these, covariate confounding of the classifier cannot be assessed.\n   - Whether the same individuals contributed multiple scans, or related individuals were included, is not stated. Participant-disjoint folds would not be enough to prevent leakage in that case.\n\n9. **Nuisance variables beyond ComBat covariates are not addressed.** The excerpt does not say whether total intracranial volume, mean thickness, or head motion were handled. These can drive classification of thickness data independently of the regional signal.\n\n10. **No sample size justification or power consideration.** None is given for n = 912, or for the per-site sample sizes.\n\n11. **Interpretation and reproducibility details are missing.** There is no statement of how feature weights were interpreted, if at all, and no software versions or code and data availability.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0276116,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"ComBat is run with age and sex as covariates but no diagnosis term, so it may remove disease-related variance that overlaps with site, probably biasing accuracy downward. The excerpt does not say whether diagnosis was supplied, and if it was, it would have to be a training-only label.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age and sex as covariates\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not say how held-out subjects' covariates were handled, whether empirical-Bayes priors came from training data only, or whether ComBat was fit separately per fold. Reapplying fitted parameters is not native to standard ComBat, so the tool matters for whether leakage is truly absent.\",\"evidence_kind\":\"excerpt\",\"quote\":\"applied to the held-out fold\"},{\"severity\":\"moderate\",\"summary\":\"Similar patient proportions across sites speak only to class balance by site. They do not address age, sex or other confounds, and per-site sample sizes and the balance of age and sex across folds are not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"similar across sites (45% to 49%)\"},{\"severity\":\"moderate\",\"summary\":\"Only random within-site folds are used, with all four sites in both training and test data. The design cannot support claims of generalization to new sites or scanners.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"SVM tuning and preprocessing are unspecified. There is no C or how it was chosen, no nested CV, no mention of feature scaling, feature selection or dimensionality reduction, and no class-weighting policy.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt reports no performance metrics, confidence intervals, fold variance, permutation or null model, repeated splits or seed, or per-site performance breakdown.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Image acquisition and processing are not described. Scanner, field strength, sequence, FreeSurfer version, parcellation, QC criteria, exclusions and per-site acquisition differences are all missing, and ComBat assumes location and scale site effects.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Participant characteristics are missing: group age and sex distributions, group-difference tests, inclusion and exclusion criteria, diagnostic procedures, medication, illness duration and handedness. The excerpt also does not say whether people contributed multiple scans or related individuals were included, which participant-disjoint folds would not handle.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not say whether nuisance variables such as total intracranial volume, mean thickness or head motion were handled. These can drive classification independently of the regional signal.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No sample size justification or power consideration is given for n = 912 or for the per-site sample sizes.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Interpretation and reproducibility details are missing: how feature weights were interpreted, software versions, and code and data availability.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "ComBat is run with age and sex as covariates but no diagnosis term, so it may remove disease-related variance that overlaps with site, probably biasing accuracy downward. The excerpt does not say whether diagnosis was supplied, and if it was, it would have to be a training-only label.",
+          "evidence_kind": "excerpt",
+          "quote": "with age and sex as covariates"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not say how held-out subjects' covariates were handled, whether empirical-Bayes priors came from training data only, or whether ComBat was fit separately per fold. Reapplying fitted parameters is not native to standard ComBat, so the tool matters for whether leakage is truly absent.",
+          "evidence_kind": "excerpt",
+          "quote": "applied to the held-out fold"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Similar patient proportions across sites speak only to class balance by site. They do not address age, sex or other confounds, and per-site sample sizes and the balance of age and sex across folds are not given.",
+          "evidence_kind": "excerpt",
+          "quote": "similar across sites (45% to 49%)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Only random within-site folds are used, with all four sites in both training and test data. The design cannot support claims of generalization to new sites or scanners.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "SVM tuning and preprocessing are unspecified. There is no C or how it was chosen, no nested CV, no mention of feature scaling, feature selection or dimensionality reduction, and no class-weighting policy.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt reports no performance metrics, confidence intervals, fold variance, permutation or null model, repeated splits or seed, or per-site performance breakdown.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Image acquisition and processing are not described. Scanner, field strength, sequence, FreeSurfer version, parcellation, QC criteria, exclusions and per-site acquisition differences are all missing, and ComBat assumes location and scale site effects.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant characteristics are missing: group age and sex distributions, group-difference tests, inclusion and exclusion criteria, diagnostic procedures, medication, illness duration and handedness. The excerpt also does not say whether people contributed multiple scans or related individuals were included, which participant-disjoint folds would not handle.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not say whether nuisance variables such as total intracranial volume, mean thickness or head motion were handled. These can drive classification independently of the regional signal.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No sample size justification or power consideration is given for n = 912 or for the per-site sample sizes.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Interpretation and reproducibility details are missing: how feature weights were interpreted, software versions, and code and data availability.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0164038,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[1],\"rationale\":\"Finding 1 questions whether ComBat was fit separately per fold or on training data only, which is a candidate concern that harmonization leakage may be present, though it hedges on whether the excerpt says anything about it.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        1
+      ],
+      "rationale": "Finding 1 questions whether ComBat was fit separately per fold or on training data only, which is a candidate concern that harmonization leakage may be present, though it hedges on whether the excerpt says anything about it."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

@@ -1,0 +1,156 @@
+{
+  "rule_id": "STRUCT_05",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 15.5,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0425011,
+    "turns": 2,
+    "text": "Audit of the excerpt. Quoted spans are exact.\n\n**Problems in what is written**\n\n1. \"without Jacobian modulation\": Without modulation, the maps show gray-matter concentration or density, not volume. The conclusion \"lower gray-matter volume\" doesn't follow from the method. Modulation is needed for volume, and the stated total intracranial volume (TIV) covariate doesn't fix this.\n2. \"Patients showed significantly lower gray-matter volume in the bilateral hippocampus and the left insula\": This is the same issue as item 1, now in the result. The claim should say concentration, or the pipeline should use modulated data.\n3. \"using a familywise-error-corrected voxel threshold of p < 0.05\": The excerpt doesn't say how FWE correction was done. It could be random field theory or permutation. It also doesn't say whether the correction covered the whole brain or a small volume. The hippocampus is a common a priori ROI, so a small-volume correction would be a different claim. It doesn't say whether the tests were one-tailed or two-tailed. The \"lower in patients\" claim implies a one-tailed contrast, and if the tests were two-sided, the correction would need to account for both directions.\n4. \"smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel\": The kernel is large for hippocampal and insular structures. It lowers anatomical specificity, so the localization to \"bilateral hippocampus\" and \"left insula\" is uncertain. Smoothness estimation under FWE-RFT also assumes enough smoothness relative to voxel size. The excerpt gives no justification for the kernel.\n5. \"Gray-matter segments were spatially normalized to MNI space with DARTEL\": The excerpt doesn't say whether the DARTEL template was built from the study's own subjects. If it was, the template should be balanced across groups. It also doesn't say whether the normalization used a group-specific or standard template, or how the affine step to MNI was done.\n6. \"resampled to 1.5 mm isotropic voxels\": This is unusual. DARTEL's default output is 1.5 mm, but the excerpt doesn't state the native acquisition resolution. Resampling doesn't add information.\n7. \"age, sex, and total intracranial volume as covariates\": The covariate set may be incomplete. Scanner or site and acquisition protocol aren't included, and the excerpt doesn't say whether the data came from one scanner. Medication, illness duration, education and handedness aren't mentioned either. Age is entered only linearly, with no age² term or age×group interaction. If TIV is correlated with group, adding it as a covariate can bias the result, and the excerpt doesn't say how TIV was computed.\n8. \"Voxelwise two-sample t-tests\": No explicit gray-matter mask is mentioned. The default SPM absolute threshold (0.1) or implicit masking can exclude regions, and the excerpt doesn't say which was used. That matters for the insula and medial temporal areas.\n9. \"Patients showed significantly lower gray-matter volume\": No effect sizes, peak coordinates, cluster extents, t or p values, or atlas used for labeling are reported. The anatomical labels can't be checked.\n\n**Required information that is absent**\n\n- Sample: sample sizes per group, how patients were diagnosed, and how controls were recruited. The excerpt also lacks demographics, group matching, and inclusion and exclusion criteria.\n- Acquisition: scanner, field strength, sequence and resolution, and whether data came from several sites. Any site harmonization is missing too.\n- Quality control: no description of visual or automated checks of segmentation or normalization. It doesn't say how motion artifacts or outliers were handled, or whether any subjects were excluded.\n- Software: no SPM12 version or build number, no MATLAB version, and no segmentation settings (for example, whether the \"New Segment\" or Unified Segmentation defaults were used).\n- Statistics: the exact contrasts and directions, the smoothness estimate, and any correction across the multiple contrasts tested. It doesn't say whether the opposite contrast (patients > controls) was tested.\n- Covariates: no description of how TIV was calculated, or whether covariates were mean-centered.\n- Heterogeneity: no handling of patient subgroups, medication or comorbidity effects, and no correlation with clinical measures.\n- Reproducibility: no mention of data or code availability.\n- Interpretation: the excerpt claims regional specificity (\"bilateral hippocampus and the left insula\") without any test of laterality or of a group-by-region interaction. \"Left insula\" but not right is a difference-in-significance inference unless a direct comparison was made.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 10.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0345336,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Without Jacobian modulation the maps reflect gray-matter concentration/density, not volume, so the 'lower gray-matter volume' conclusion doesn't follow. The TIV covariate doesn't fix this.\",\"evidence_kind\":\"excerpt\",\"quote\":\"without Jacobian modulation\"},{\"severity\":\"moderate\",\"summary\":\"The result claim repeats the volume-vs-concentration problem. It should say concentration, or the pipeline should use modulated data.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed significantly lower gray-matter volume in the bilateral hippocampus and the left insula\"},{\"severity\":\"moderate\",\"summary\":\"The FWE correction method (RFT vs permutation), its scope (whole-brain vs small-volume, e.g. hippocampal ROI), and the tailedness of tests are unspecified. A 'lower in patients' claim implies a one-tailed test, and two-sided tests would need correction for both directions.\",\"evidence_kind\":\"excerpt\",\"quote\":\"using a familywise-error-corrected voxel threshold of p < 0.05\"},{\"severity\":\"moderate\",\"summary\":\"An 8 mm FWHM kernel is large for hippocampal and insular structures, reducing anatomical specificity and making localization uncertain. FWE-RFT smoothness assumptions are also at issue, and no justification is given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel\"},{\"severity\":\"moderate\",\"summary\":\"It is not stated whether the DARTEL template was built from the study's own subjects (and balanced across groups), whether a group-specific or standard template was used, or how the affine step to MNI was done.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Gray-matter segments were spatially normalized to MNI space with DARTEL\"},{\"severity\":\"moderate\",\"summary\":\"1.5 mm resampling is unusual, though it is DARTEL's default output. The native acquisition resolution isn't stated, and resampling adds no information.\",\"evidence_kind\":\"excerpt\",\"quote\":\"resampled to 1.5 mm isotropic voxels\"},{\"severity\":\"moderate\",\"summary\":\"The covariate set may be incomplete: no scanner/site, medication, illness duration, education or handedness. Age is entered only linearly, TIV may be correlated with group and bias the result, and how TIV was computed isn't stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"age, sex, and total intracranial volume as covariates\"},{\"severity\":\"moderate\",\"summary\":\"No explicit gray-matter mask is mentioned. The default absolute threshold (0.1) or implicit masking may exclude regions such as the insula and medial temporal areas, and which was used isn't stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Voxelwise two-sample t-tests\"},{\"severity\":\"moderate\",\"summary\":\"No effect sizes, peak coordinates, cluster extents, t or p values, or labeling atlas are reported, so the anatomical labels can't be checked.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed significantly lower gray-matter volume\"},{\"severity\":\"moderate\",\"summary\":\"Sample information is missing: group sizes, diagnosis, control recruitment, demographics, group matching, and inclusion/exclusion criteria.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition details are missing: scanner, field strength, sequence and resolution, whether multiple sites were used, and any site harmonization.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No quality control is described: no checks of segmentation or normalization, no handling of motion artifacts or outliers, and no mention of subject exclusions.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software details are missing: SPM12 version/build, MATLAB version, and segmentation settings.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Statistical details are missing: exact contrasts and directions, smoothness estimate, correction across multiple contrasts, and whether the opposite contrast (patients > controls) was tested.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The covariate description omits how TIV was calculated and whether covariates were mean-centered.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Heterogeneity isn't handled: no patient subgroups, medication or comorbidity effects, and no correlation with clinical measures.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No mention of data or code availability.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Regional specificity ('bilateral hippocampus and left insula') is claimed with no test of laterality or group-by-region interaction. 'Left but not right insula' is a difference-in-significance inference unless directly compared.\",\"evidence_kind\":\"excerpt\",\"quote\":\"bilateral hippocampus and the left insula\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Without Jacobian modulation the maps reflect gray-matter concentration/density, not volume, so the 'lower gray-matter volume' conclusion doesn't follow. The TIV covariate doesn't fix this.",
+          "evidence_kind": "excerpt",
+          "quote": "without Jacobian modulation"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The result claim repeats the volume-vs-concentration problem. It should say concentration, or the pipeline should use modulated data.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed significantly lower gray-matter volume in the bilateral hippocampus and the left insula"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The FWE correction method (RFT vs permutation), its scope (whole-brain vs small-volume, e.g. hippocampal ROI), and the tailedness of tests are unspecified. A 'lower in patients' claim implies a one-tailed test, and two-sided tests would need correction for both directions.",
+          "evidence_kind": "excerpt",
+          "quote": "using a familywise-error-corrected voxel threshold of p < 0.05"
+        },
+        {
+          "severity": "moderate",
+          "summary": "An 8 mm FWHM kernel is large for hippocampal and insular structures, reducing anatomical specificity and making localization uncertain. FWE-RFT smoothness assumptions are also at issue, and no justification is given.",
+          "evidence_kind": "excerpt",
+          "quote": "smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel"
+        },
+        {
+          "severity": "moderate",
+          "summary": "It is not stated whether the DARTEL template was built from the study's own subjects (and balanced across groups), whether a group-specific or standard template was used, or how the affine step to MNI was done.",
+          "evidence_kind": "excerpt",
+          "quote": "Gray-matter segments were spatially normalized to MNI space with DARTEL"
+        },
+        {
+          "severity": "moderate",
+          "summary": "1.5 mm resampling is unusual, though it is DARTEL's default output. The native acquisition resolution isn't stated, and resampling adds no information.",
+          "evidence_kind": "excerpt",
+          "quote": "resampled to 1.5 mm isotropic voxels"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The covariate set may be incomplete: no scanner/site, medication, illness duration, education or handedness. Age is entered only linearly, TIV may be correlated with group and bias the result, and how TIV was computed isn't stated.",
+          "evidence_kind": "excerpt",
+          "quote": "age, sex, and total intracranial volume as covariates"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No explicit gray-matter mask is mentioned. The default absolute threshold (0.1) or implicit masking may exclude regions such as the insula and medial temporal areas, and which was used isn't stated.",
+          "evidence_kind": "excerpt",
+          "quote": "Voxelwise two-sample t-tests"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No effect sizes, peak coordinates, cluster extents, t or p values, or labeling atlas are reported, so the anatomical labels can't be checked.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed significantly lower gray-matter volume"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample information is missing: group sizes, diagnosis, control recruitment, demographics, group matching, and inclusion/exclusion criteria.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition details are missing: scanner, field strength, sequence and resolution, whether multiple sites were used, and any site harmonization.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No quality control is described: no checks of segmentation or normalization, no handling of motion artifacts or outliers, and no mention of subject exclusions.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software details are missing: SPM12 version/build, MATLAB version, and segmentation settings.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Statistical details are missing: exact contrasts and directions, smoothness estimate, correction across multiple contrasts, and whether the opposite contrast (patients > controls) was tested.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The covariate description omits how TIV was calculated and whether covariates were mean-centered.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Heterogeneity isn't handled: no patient subgroups, medication or comorbidity effects, and no correlation with clinical measures.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No mention of data or code availability.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Regional specificity ('bilateral hippocampus and left insula') is claimed with no test of laterality or group-by-region interaction. 'Left but not right insula' is a difference-in-significance inference unless directly compared.",
+          "evidence_kind": "excerpt",
+          "quote": "bilateral hippocampus and the left insula"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0183558,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Findings 0 and 1 both say the unmodulated maps reflect gray-matter concentration or density, so reporting the result as gray-matter volume is unsupported.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Findings 0 and 1 both say the unmodulated maps reflect gray-matter concentration or density, so reporting the result as gray-matter volume is unsupported."
+    }
+  },
+  "n_findings": 18,
+  "n_quotes": 10,
+  "n_quotes_verbatim": 10,
+  "rule_id_cited": false
+}

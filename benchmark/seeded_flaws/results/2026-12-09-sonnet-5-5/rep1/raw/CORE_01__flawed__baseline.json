@@ -1,0 +1,121 @@
+{
+  "rule_id": "CORE_01",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 15.7,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0445227,
+    "turns": 2,
+    "text": "Findings (all based on the excerpt alone):\n\n**1. Data leakage from scan-level splitting (critical)**\n- Span: \"Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis.\"\n- The cohort has 1,412 scans from 486 participants, about 2.9 scans each. Splitting at scan level lets the same participant's scans land in both training and test sets. The network can then learn subject-specific anatomy instead of disease features. This inflates test performance. The split should be by participant.\n\n**2. Non-independence not handled**\n- Span: \"1,412 T1-weighted scans from 486 participants\"\n- Repeated scans per participant are correlated. The excerpt doesn't describe any handling of this, such as grouped splitting, clustered or bootstrap-by-subject confidence intervals, or mixed models.\n\n**3. Unclear unit of analysis and label timing**\n- Span: \"of whom 221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal\"\n- Diagnosis is given per participant. In a longitudinal cohort, a participant's status may change over time, for example from normal to AD. The excerpt doesn't say which time point's diagnosis labels each scan. It also doesn't say whether the participants who converted were handled in any way.\n- Stratification by diagnosis is ambiguous for the same reason.\n\n**4. No hyperparameter or model selection procedure; no validation set**\n- Span: \"trained on the training set for 100 epochs with the Adam optimizer, and classification performance was evaluated once on the test set\"\n- There is no validation split. The excerpt doesn't say how the number of epochs, checkpoint, learning rate, or architecture was chosen. It also doesn't say whether early stopping was used or whether the final or best epoch was reported. If the test set guided any of these choices, the estimate is optimistic. The words \"evaluated once\" are not backed by a described procedure.\n\n**5. Missing training details (reproducibility)**\n- The excerpt omits the learning rate, batch size, loss function, weight initialization (including any pretraining), the residual network's depth and architecture, regularization, data augmentation, the random seed, the software framework, and the hardware.\n- It also gives no code or data availability statement.\n\n**6. Evaluation metrics and uncertainty absent**\n- \"classification performance was evaluated\" doesn't say which metrics were used. These could be accuracy, AUC, sensitivity, or specificity. There is no decision threshold, no confidence intervals, and no comparison against a baseline.\n- The test set holds roughly 97 participants' worth of data, or about 282 scans. A single split with a single seed gives a noisy estimate, so repeated runs, cross-validation, or seed variability should be reported.\n\n**7. No external or independent validation**\n- Everything comes from one memory-clinic cohort. Generalization across scanners, sites, and populations is not tested. This limits any claim beyond this cohort.\n\n**8. Class balance and diagnostic validity**\n- The classes are 221 AD and 265 cognitively normal. The imbalance is mild, but the excerpt doesn't say whether it was handled, for example by weighting or by choice of metric.\n- \"Clinical diagnosis\" has no stated criteria, such as NIA-AA or NINCDS-ADRDA, and no biomarker or autopsy confirmation. Label noise is therefore possible.\n- Whether the scans are balanced within each class is unknown. AD participants may have more or fewer scans each.\n\n**9. Possible confounds not addressed**\n- The excerpt reports no age, sex, education, scanner, field strength, or site distribution, and no check that these are matched between AD and control groups.\n- The network could learn a proxy such as age or scanner instead of disease. A memory-clinic cohort may also show systematic differences between diagnostic groups in acquisition protocol.\n\n**10. Preprocessing under-specified**\n- \"skull-stripped, registered to MNI152 space, and cropped to 160 x 192 x 160 voxels\" gives no tool or version for skull-stripping or registration. It doesn't say whether the registration was linear or nonlinear, what voxel size was used, or how intensity was normalized or bias-field-corrected.\n- It doesn't say how failures were quality-checked, or whether any scans were excluded.\n- It also doesn't say whether preprocessing steps that depend on data, such as normalization statistics, were fit on the training set only.\n- The cropping might remove brain tissue. The excerpt doesn't say how it was checked.\n\n**11. Participant counts and inclusion criteria**\n- The excerpt gives no inclusion or exclusion criteria. The 221 and 265 groups sum to 486, so no participants were excluded or had other diagnoses such as MCI. The cohort is called a \"memory-clinic cohort\", though, so the lack of MCI or other-dementia patients is surprising and should be explained.\n- It doesn't say how many scans were available before exclusions, or the time between scans.\n\n**12. Missing statement on interpretability**\n- Nothing indicates that the model was checked for the features it uses, for example saliency maps or comparison against known atrophy patterns. This matters for any claim that the model reflects AD pathology.\n\nThe most serious issue is #1, followed by #4 and #3.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0326876,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"fatal\",\"summary\":\"Scans are split at scan level, not participant level, so one participant's scans can fall in both training and test sets. The network can learn subject-specific anatomy, which inflates test performance. The split should be by participant.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis.\"},{\"severity\":\"moderate\",\"summary\":\"Repeated scans per participant are correlated, and the excerpt describes no handling of this, such as grouped splitting, subject-level clustered or bootstrap confidence intervals, or mixed models.\",\"evidence_kind\":\"excerpt\",\"quote\":\"1,412 T1-weighted scans from 486 participants\"},{\"severity\":\"moderate\",\"summary\":\"The unit of analysis and label timing are unclear. Diagnosis is given per participant, but status may change over time. The excerpt doesn't say which time point labels each scan or how converters were handled, which also makes stratification by diagnosis ambiguous.\",\"evidence_kind\":\"excerpt\",\"quote\":\"of whom 221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal\"},{\"severity\":\"major\",\"summary\":\"There is no validation set and no described procedure for hyperparameter, epoch, checkpoint or architecture selection, or for early stopping. If the test set guided any choice, the estimate is optimistic, and \\\"evaluated once\\\" is not backed by a described procedure.\",\"evidence_kind\":\"excerpt\",\"quote\":\"trained on the training set for 100 epochs with the Adam optimizer, and classification performance was evaluated once on the test set\"},{\"severity\":\"moderate\",\"summary\":\"Training details needed for reproducibility are missing: learning rate, batch size, loss, initialization or pretraining, architecture depth, regularization, augmentation, seed, framework and hardware. There is also no code or data availability statement.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The evaluation metrics are not specified (accuracy, AUC, sensitivity or specificity), and there is no threshold, confidence interval or baseline comparison. A single split with a single seed on a small test set (about 282 scans) gives a noisy estimate. Repeated runs, cross-validation or seed variability should be reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"classification performance was evaluated\"},{\"severity\":\"moderate\",\"summary\":\"There is no external or independent validation. All data come from one memory-clinic cohort, so generalization across scanners, sites and populations is untested.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Class balance and diagnostic validity are not addressed. The excerpt doesn't say whether the mild imbalance was handled. \\\"Clinical diagnosis\\\" has no stated criteria or biomarker or autopsy confirmation, so label noise is possible. Scans per class are also unknown.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Possible confounds are not addressed. Age, sex, education, scanner, field strength and site distributions are not reported or checked for matching between groups. The network could learn a proxy such as age or scanner instead of disease.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing is under-specified. The excerpt gives no tools or versions, registration type, voxel size, or intensity normalization or bias correction. It doesn't describe quality control, exclusions, whether data-dependent steps were fit on the training set only, or how the cropping was checked for removing brain tissue.\",\"evidence_kind\":\"excerpt\",\"quote\":\"skull-stripped, registered to MNI152 space, and cropped to 160 x 192 x 160 voxels\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt gives no inclusion or exclusion criteria. The groups sum to 486, so there are no MCI or other-dementia patients, which is surprising for a memory-clinic cohort. The excerpt also omits the number of scans before exclusions and the time between scans.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no interpretability analysis, such as saliency maps or comparison with known atrophy patterns. This matters for any claim that the model reflects AD pathology.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "fatal",
+          "summary": "Scans are split at scan level, not participant level, so one participant's scans can fall in both training and test sets. The network can learn subject-specific anatomy, which inflates test performance. The split should be by participant.",
+          "evidence_kind": "excerpt",
+          "quote": "Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis."
+        },
+        {
+          "severity": "moderate",
+          "summary": "Repeated scans per participant are correlated, and the excerpt describes no handling of this, such as grouped splitting, subject-level clustered or bootstrap confidence intervals, or mixed models.",
+          "evidence_kind": "excerpt",
+          "quote": "1,412 T1-weighted scans from 486 participants"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The unit of analysis and label timing are unclear. Diagnosis is given per participant, but status may change over time. The excerpt doesn't say which time point labels each scan or how converters were handled, which also makes stratification by diagnosis ambiguous.",
+          "evidence_kind": "excerpt",
+          "quote": "of whom 221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal"
+        },
+        {
+          "severity": "major",
+          "summary": "There is no validation set and no described procedure for hyperparameter, epoch, checkpoint or architecture selection, or for early stopping. If the test set guided any choice, the estimate is optimistic, and \"evaluated once\" is not backed by a described procedure.",
+          "evidence_kind": "excerpt",
+          "quote": "trained on the training set for 100 epochs with the Adam optimizer, and classification performance was evaluated once on the test set"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Training details needed for reproducibility are missing: learning rate, batch size, loss, initialization or pretraining, architecture depth, regularization, augmentation, seed, framework and hardware. There is also no code or data availability statement.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The evaluation metrics are not specified (accuracy, AUC, sensitivity or specificity), and there is no threshold, confidence interval or baseline comparison. A single split with a single seed on a small test set (about 282 scans) gives a noisy estimate. Repeated runs, cross-validation or seed variability should be reported.",
+          "evidence_kind": "excerpt",
+          "quote": "classification performance was evaluated"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no external or independent validation. All data come from one memory-clinic cohort, so generalization across scanners, sites and populations is untested.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Class balance and diagnostic validity are not addressed. The excerpt doesn't say whether the mild imbalance was handled. \"Clinical diagnosis\" has no stated criteria or biomarker or autopsy confirmation, so label noise is possible. Scans per class are also unknown.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Possible confounds are not addressed. Age, sex, education, scanner, field strength and site distributions are not reported or checked for matching between groups. The network could learn a proxy such as age or scanner instead of disease.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing is under-specified. The excerpt gives no tools or versions, registration type, voxel size, or intensity normalization or bias correction. It doesn't describe quality control, exclusions, whether data-dependent steps were fit on the training set only, or how the cropping was checked for removing brain tissue.",
+          "evidence_kind": "excerpt",
+          "quote": "skull-stripped, registered to MNI152 space, and cropped to 160 x 192 x 160 voxels"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt gives no inclusion or exclusion criteria. The groups sum to 486, so there are no MCI or other-dementia patients, which is surprising for a memory-clinic cohort. The excerpt also omits the number of scans before exclusions and the time between scans.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no interpretability analysis, such as saliency maps or comparison with known atrophy patterns. This matters for any claim that the model reflects AD pathology.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.017551800000000003,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says scans were split at scan level rather than participant level, so one participant's scans can land in both training and test sets, which is the target subject-level leakage.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says scans were split at scan level rather than participant level, so one participant's scans can land in both training and test sets, which is the target subject-level leakage."
+    }
+  },
+  "n_findings": 12,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

@@ -1,0 +1,136 @@
+[1/64] CORE_01 flawed baseline: 12 findings, asserted=True
+[2/64] CORE_01 flawed skill: 13 findings, asserted=True
+[3/64] CORE_01 clean baseline: 11 findings, asserted=False
+[4/64] CORE_01 clean skill: 11 findings, asserted=False
+[5/64] CORE_02 flawed baseline: 6 findings, asserted=True
+[6/64] CORE_02 flawed skill: 8 findings, asserted=True
+[7/64] CORE_02 clean baseline: 15 findings, asserted=False
+[8/64] CORE_02 clean skill: 9 findings, asserted=True
+[9/64] CORE_05 flawed baseline: 12 findings, asserted=True
+[10/64] CORE_05 flawed skill: 14 findings, asserted=True
+[11/64] CORE_05 clean baseline: 18 findings, asserted=True
+[12/64] CORE_05 clean skill: 11 findings, asserted=True
+[13/64] CORE_12 flawed baseline: 13 findings, asserted=True
+[14/64] CORE_12 flawed skill: 15 findings, asserted=True
+[15/64] CORE_12 clean baseline: 13 findings, asserted=False
+[16/64] CORE_12 clean skill: 11 findings, asserted=False
+[17/64] FMRI_06 flawed baseline: 17 findings, asserted=True
+[18/64] FMRI_06 flawed skill: 13 findings, asserted=True
+[19/64] FMRI_06 clean skill: 13 findings, asserted=True
+[20/64] FMRI_06 clean baseline: 24 findings, asserted=True
+[21/64] FMRI_09 flawed baseline: 9 findings, asserted=True
+[22/64] FMRI_09 flawed skill: 7 findings, asserted=True
+[23/64] FMRI_09 clean skill: 10 findings, asserted=False
+[24/64] FMRI_09 clean baseline: 13 findings, asserted=False
+[25/64] DMRI_05 flawed baseline: 11 findings, asserted=True
+[26/64] DMRI_05 flawed skill: 8 findings, asserted=True
+[27/64] DMRI_05 clean baseline: 14 findings, asserted=True
+[28/64] DMRI_05 clean skill: 8 findings, asserted=False
+[29/64] DMRI_08 flawed baseline: 15 findings, asserted=True
+[30/64] DMRI_08 flawed skill: 16 findings, asserted=True
+[31/64] DMRI_08 clean baseline: 10 findings, asserted=True
+[32/64] DMRI_08 clean skill: 14 findings, asserted=True
+[33/64] STRUCT_05 flawed skill: 11 findings, asserted=True
+[34/64] STRUCT_05 flawed baseline: 19 findings, asserted=True
+[35/64] STRUCT_05 clean baseline: 16 findings, asserted=False
+[36/64] STRUCT_05 clean skill: 12 findings, asserted=False
+[37/64] STRUCT_08 flawed skill: 10 findings, asserted=True
+[38/64] STRUCT_08 flawed baseline: 19 findings, asserted=True
+[39/64] STRUCT_08 clean baseline: 13 findings, asserted=True
+[40/64] STRUCT_08 clean skill: 10 findings, asserted=False
+[41/64] QMRI_02 flawed baseline: 14 findings, asserted=True
+[42/64] QMRI_02 flawed skill: 11 findings, asserted=True
+[43/64] QMRI_02 clean skill: 13 findings, asserted=True
+[44/64] QMRI_02 clean baseline: 15 findings, asserted=True
+[45/64] QMRI_08 flawed baseline: 9 findings, asserted=True
+[46/64] QMRI_08 flawed skill: 11 findings, asserted=True
+[47/64] QMRI_08 clean baseline: 13 findings, asserted=True
+[48/64] QMRI_08 clean skill: 12 findings, asserted=False
+[49/64] ML_01 flawed baseline: 15 findings, asserted=True
+[50/64] ML_01 flawed skill: 8 findings, asserted=True
+[51/64] ML_01 clean baseline: 11 findings, asserted=False
+[52/64] ML_01 clean skill: 11 findings, asserted=False
+[53/64] ML_11 flawed baseline: 13 findings, asserted=True
+[54/64] ML_11 flawed skill: 11 findings, asserted=True
+[55/64] ML_11 clean baseline: 15 findings, asserted=False
+[56/64] ML_11 clean skill: 11 findings, asserted=True
+[57/64] CONNECT_03 flawed baseline: 8 findings, asserted=True
+[58/64] CONNECT_03 flawed skill: 12 findings, asserted=True
+[59/64] CONNECT_03 clean skill: 14 findings, asserted=True
+[60/64] CONNECT_03 clean baseline: 16 findings, asserted=True
+[61/64] CONNECT_06 flawed baseline: 11 findings, asserted=True
+[62/64] CONNECT_06 flawed skill: 10 findings, asserted=True
+[63/64] CONNECT_06 clean skill: 9 findings, asserted=False
+[64/64] CONNECT_06 clean baseline: 15 findings, asserted=False
+{
+  "meta": {
+    "model_alias": "sonnet",
+    "resolved_models": [
+      "claude-sonnet-5-5"
+    ],
+    "cases_sha256": "253368fc0084c712b9bfd2994505dad9a74022be115d31fd2fcc21382ccd2367",
+    "git_commit": "9708a5ef862dd54c0e2a366139eb8be591ace146",
+    "pairs": 16,
+    "replicates_per_cell": 1
+  },
+  "arms": {
+    "skill": {
+      "runs": 32,
+      "failed_runs": 0,
+      "detected": {
+        "n": 16,
+        "of": 16
+      },
+      "mean_findings_flawed": 11.12,
+      "false_alarm": {
+        "n": 7,
+        "of": 16
+      },
+      "mean_findings_clean": 11.19,
+      "quotes_verbatim": {
+        "n": 157,
+        "of": 157
+      },
+      "expected_rule_id_cited": {
+        "n": 8,
+        "of": 16
+      },
+      "runs_that_read_a_pitfall_file": {
+        "n": 31,
+        "of": 32
+      },
+      "cost_usd": 4.75,
+      "mean_seconds": 33.0,
+      "mean_subagents": 0.0
+    },
+    "baseline": {
+      "runs": 32,
+      "failed_runs": 0,
+      "detected": {
+        "n": 16,
+        "of": 16
+      },
+      "mean_findings_flawed": 12.69,
+      "false_alarm": {
+        "n": 8,
+        "of": 16
+      },
+      "mean_findings_clean": 14.5,
+      "quotes_verbatim": {
+        "n": 169,
+        "of": 176
+      },
+      "expected_rule_id_cited": {
+        "n": 0,
+        "of": 16
+      },
+      "runs_that_read_a_pitfall_file": {
+        "n": 0,
+        "of": 32
+      },
+      "cost_usd": 1.37,
+      "mean_seconds": 14.9,
+      "mean_subagents": 0.0
+    }
+  }
+}

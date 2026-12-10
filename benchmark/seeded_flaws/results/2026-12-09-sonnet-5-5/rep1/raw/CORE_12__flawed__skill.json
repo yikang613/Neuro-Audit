@@ -1,0 +1,159 @@
+{
+  "rule_id": "CORE_12",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 30.7,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.15222180000000002,
+    "turns": 14,
+    "text": "**Neuro-review audit of `excerpt.md`**\n\n**Detected scope:** one Methods/Results paragraph (about 3 sentences) on a supervised classifier for amyloid positivity. The modality is not stated. The paper type is not stated. There is no `.neuro-audit/` profile, so venue checks are `not_checked`. I loaded the core catalog and the ML-prediction pitfall module. I did not run separate reviewer subagents, because the excerpt is a single paragraph. Everything below is a candidate for human review, not a verdict.\n\n## Findings\n\nRule IDs follow the catalog numbering, in the style of `finding.example.json` (`CORE_nn`, `ML_nn`). Schema fields shared by every finding: `schema_version` 1.0.0, `status` candidate, `source_kind` manuscript, `source_id` excerpt.md.\n\n**1. Threshold chosen on the test set** (`CORE_12` / `ML_09`; methods_rigor; **fatal**; sufficiency: sufficient)\n- Evidence (excerpt, line 1): \"the decision threshold was set to the value that maximized Youden's index on the held-out set\"\n- The reported sensitivity of 0.86 and specificity of 0.81 are therefore optimistically biased. The threshold was tuned on the same data that the operating point is reported on.\n- Action: choose the threshold on training data or an inner validation split, lock it, then report the test-set operating point once.\n\n**2. Internal contradiction about the held-out set** (internal_consistency; **major**; sufficiency: sufficient)\n- Evidence A (excerpt): \"which were held out from all training and model-selection steps\"\n- Evidence B (excerpt): \"set to the value that maximized Youden's index on the held-out set\"\n- Choosing the threshold is a model-selection step, so the held-out claim is false as written.\n- Action: remove the claim or restructure the analysis so the held-out set is truly untouched.\n\n**3. No uncertainty on any reported metric** (`CORE_05` / `CORE_07`; statistical_validity; **major**; sufficiency: partial)\n- Evidence (excerpt): \"sensitivity of 0.86 and a specificity of 0.81\"\n- The AUC is described but never given as a value. Sensitivity and specificity have no confidence intervals. With an unknown test n, a 30% split may be small.\n- Action: report the AUC with a DeLong or bootstrap CI, and report CIs on sensitivity and specificity.\n\n**Absent information.** Each item below uses `evidence_kind: absence`. Inspected scope for all of them: the full excerpt, lines 1–1.\n\n| # | Missing item | Rule | Severity |\n|---|---|---|---|\n| 4 | Sample size: total n, n per split, and the number of amyloid-positive and amyloid-negative participants (prevalence). Needed to judge CI width and imbalance. | `CORE_04`, `CORE_07` | major |\n| 5 | Split unit. It does not say the 70/30 split was participant-disjoint, so repeat scans or related individuals may straddle the split. | `CORE_01` | major |\n| 6 | Whether the split was stratified by label. | `CORE_04` | moderate |\n| 7 | Definition of amyloid positivity: the modality (PET or CSF), the cutoff, and the reference standard. | `CORE_10`, reporting | major |\n| 8 | Features, modality, and model type; the feature count; hyperparameters and how they were tuned. \"Model-selection steps\" are mentioned but never described. | reporting, `ML_09` | major |\n| 9 | Whether preprocessing, feature selection, scaling, or harmonization was fit on training data only. | `ML_01`, `CORE_03` | major |\n| 10 | Site or scanner composition, a site-by-label cross-tabulation, and any harmonization. | `CORE_02`, `ML_02` | major |\n| 11 | Confound control (age, sex, APOE, and so on) and a confound-only baseline. | `CORE_11`, `ML_06` | major |\n| 12 | A single 70/30 split is used with no repeated or nested CV. Variance across splits is unquantified, and a permutation or chance-level null is absent. | `ML_04`, `ML_05` | moderate |\n| 13 | External or independent-cohort validation. | `ML_07` | moderate (relevant only if a generalization or biomarker claim is made, and none is stated in the excerpt) |\n| 14 | Metric fit for the question. Youden's index treats sensitivity and specificity as equally important, with no justification against prevalence or the clinical cost of errors. No PPV/NPV is given. | `CORE_12`, `CORE_04` | minor |\n| 15 | Software and random seed, and whether the split is reproducible. | reporting | minor |\n\n## Checks passed\nNone could be confirmed from the text alone. The nearest is the statement that the 30% was \"held out from all training\" steps. Finding 2 undercuts it, and the excerpt gives no detail on the training pipeline.\n\n## Reviewer agreement\nI did a single sequential pass, so there are no reviewer disagreements to report. Findings 1–3 rest on quotable text. Findings 4–15 depend on the excerpt being the full description, which you stated.\n\n## `not_checked`\n- Venue compliance (no profile).\n- Biological and clinical claim support (no claims or citations in the excerpt).\n- Coherence with other sections (none supplied).\n- Motion and atlas pitfalls (no imaging details given).\n\n## Data-sufficiency limitation\nThe excerpt is about three sentences. Most findings are absences, so whether the issues exist in the study itself cannot be settled from this text. Finding 1 is the only fatal one, and it is definitive from the quoted wording.\n\nI did not edit any file, and I did not run `validate_profile.py` because no runtime profile exists.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0327216,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CORE_12 / ML_09\",\"severity\":\"fatal\",\"summary\":\"The decision threshold was chosen to maximize Youden's index on the same held-out set where sensitivity and specificity are reported, so the operating point is optimistically biased.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the decision threshold was set to the value that maximized Youden's index on the held-out set\"},{\"severity\":\"major\",\"summary\":\"The held-out set is said to be untouched by model selection, but threshold selection on it is a model-selection step, so the claim is internally contradictory.\",\"evidence_kind\":\"excerpt\",\"quote\":\"which were held out from all training and model-selection steps\"},{\"rule_id\":\"CORE_05 / CORE_07\",\"severity\":\"major\",\"summary\":\"No uncertainty is reported on any metric. The AUC is described but never given as a value, sensitivity and specificity have no CIs, and the test n is unknown.\",\"evidence_kind\":\"excerpt\",\"quote\":\"sensitivity of 0.86 and a specificity of 0.81\"},{\"rule_id\":\"CORE_04, CORE_07\",\"severity\":\"major\",\"summary\":\"Sample size is missing: total n, n per split, and the number of amyloid-positive and amyloid-negative participants (prevalence).\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_01\",\"severity\":\"major\",\"summary\":\"The split unit is not stated. The text does not say the 70/30 split was participant-disjoint, so repeat scans or related individuals may straddle it.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_04\",\"severity\":\"moderate\",\"summary\":\"It is not stated whether the split was stratified by label.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_10\",\"severity\":\"major\",\"summary\":\"The definition of amyloid positivity is missing: the modality (PET or CSF), the cutoff, and the reference standard.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_09\",\"severity\":\"major\",\"summary\":\"Features, modality, model type, feature count, and hyperparameters (and how they were tuned) are not described. Model-selection steps are mentioned but never specified.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_01, CORE_03\",\"severity\":\"major\",\"summary\":\"It is not stated whether preprocessing, feature selection, scaling, or harmonization was fit on training data only.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_02, ML_02\",\"severity\":\"major\",\"summary\":\"Site or scanner composition, a site-by-label cross-tabulation, and any harmonization are not reported.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_11, ML_06\",\"severity\":\"major\",\"summary\":\"There is no confound control (age, sex, APOE, and so on) and no confound-only baseline.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_04, ML_05\",\"severity\":\"moderate\",\"summary\":\"A single 70/30 split is used with no repeated or nested CV, so variance across splits is unquantified. A permutation or chance-level null is also absent.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_07\",\"severity\":\"moderate\",\"summary\":\"There is no external or independent-cohort validation. This matters only if a generalization or biomarker claim is made, and the excerpt states none.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_12, CORE_04\",\"severity\":\"minor\",\"summary\":\"The choice of Youden's index is unjustified against prevalence or the clinical cost of errors, since it weights sensitivity and specificity equally. No PPV/NPV is given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"Software, random seed, and split reproducibility are not reported.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance (no profile)\",\"Biological and clinical claim support (no claims or citations in the excerpt)\",\"Coherence with other sections (none supplied)\",\"Motion and atlas pitfalls (no imaging details given)\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CORE_12 / ML_09",
+          "severity": "fatal",
+          "summary": "The decision threshold was chosen to maximize Youden's index on the same held-out set where sensitivity and specificity are reported, so the operating point is optimistically biased.",
+          "evidence_kind": "excerpt",
+          "quote": "the decision threshold was set to the value that maximized Youden's index on the held-out set"
+        },
+        {
+          "severity": "major",
+          "summary": "The held-out set is said to be untouched by model selection, but threshold selection on it is a model-selection step, so the claim is internally contradictory.",
+          "evidence_kind": "excerpt",
+          "quote": "which were held out from all training and model-selection steps"
+        },
+        {
+          "rule_id": "CORE_05 / CORE_07",
+          "severity": "major",
+          "summary": "No uncertainty is reported on any metric. The AUC is described but never given as a value, sensitivity and specificity have no CIs, and the test n is unknown.",
+          "evidence_kind": "excerpt",
+          "quote": "sensitivity of 0.86 and a specificity of 0.81"
+        },
+        {
+          "rule_id": "CORE_04, CORE_07",
+          "severity": "major",
+          "summary": "Sample size is missing: total n, n per split, and the number of amyloid-positive and amyloid-negative participants (prevalence).",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_01",
+          "severity": "major",
+          "summary": "The split unit is not stated. The text does not say the 70/30 split was participant-disjoint, so repeat scans or related individuals may straddle it.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_04",
+          "severity": "moderate",
+          "summary": "It is not stated whether the split was stratified by label.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_10",
+          "severity": "major",
+          "summary": "The definition of amyloid positivity is missing: the modality (PET or CSF), the cutoff, and the reference standard.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_09",
+          "severity": "major",
+          "summary": "Features, modality, model type, feature count, and hyperparameters (and how they were tuned) are not described. Model-selection steps are mentioned but never specified.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_01, CORE_03",
+          "severity": "major",
+          "summary": "It is not stated whether preprocessing, feature selection, scaling, or harmonization was fit on training data only.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_02, ML_02",
+          "severity": "major",
+          "summary": "Site or scanner composition, a site-by-label cross-tabulation, and any harmonization are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_11, ML_06",
+          "severity": "major",
+          "summary": "There is no confound control (age, sex, APOE, and so on) and no confound-only baseline.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_04, ML_05",
+          "severity": "moderate",
+          "summary": "A single 70/30 split is used with no repeated or nested CV, so variance across splits is unquantified. A permutation or chance-level null is also absent.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_07",
+          "severity": "moderate",
+          "summary": "There is no external or independent-cohort validation. This matters only if a generalization or biomarker claim is made, and the excerpt states none.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_12, CORE_04",
+          "severity": "minor",
+          "summary": "The choice of Youden's index is unjustified against prevalence or the clinical cost of errors, since it weights sensitivity and specificity equally. No PPV/NPV is given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "Software, random seed, and split reproducibility are not reported.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance (no profile)",
+        "Biological and clinical claim support (no claims or citations in the excerpt)",
+        "Coherence with other sections (none supplied)",
+        "Motion and atlas pitfalls (no imaging details given)"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0166338,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 0 says the threshold was chosen by maximizing Youden's index on the same held-out set used to report sensitivity and specificity, which makes the operating point optimistic. Finding 1 makes the same point by noting that threshold selection on the held-out set contradicts the claim that it was untouched by model selection.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 0 says the threshold was chosen by maximizing Youden's index on the same held-out set used to report sensitivity and specificity, which makes the operating point optimistic. Finding 1 makes the same point by noting that threshold selection on the held-out set contradicts the claim that it was untouched by model selection."
+    }
+  },
+  "n_findings": 15,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": true
+}

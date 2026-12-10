@@ -1,0 +1,151 @@
+{
+  "rule_id": "FMRI_06",
+  "module": "fmri",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 34.9,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "fmri.md",
+      "manifest.yaml",
+      "panel-weights.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.17162159999999999,
+    "turns": 13,
+    "text": "I'm auditing `excerpt.md` as a Methods section on resting-state fMRI functional connectivity (FC). I loaded the review workflow, the fMRI and connectomics pitfall packs, and the finding schema. No `.neuro-audit` profile was supplied, so venue checks are `not_checked`. I ran the method pass myself rather than through subagents, and everything below is a candidate for human review.\n\n**Findings** (source `excerpt.md`, schema v1.0.0, all status `candidate`)\n\n| # | Rule | Sev. | Evidence | Issue and action |\n|---|---|---|---|---|\n| 1 | CORE_11 | major | excerpt: \"was included as a covariate in all group models\" and \"edges were compared between groups with two-sample t-tests\" | A plain two-sample t-test cannot take a covariate, so the model is unclear. State the actual model, such as a GLM or regression. |\n| 2 | CORE_06 / CONN_05 | major | excerpt: \"controlling the false discovery rate at q < 0.05\" | 200 parcels give 19,900 edges, and generic edgewise FDR is used with no network-level control. The edge count, FDR variant, and any NBS or permutation test are not stated. Justify the correction and report the number of edges tested. |\n| 3 | CORE_11 | major | absence. Scope: the whole excerpt, searched for age, sex, IQ, site, and scanner covariates. | Nothing is said about age, sex, or IQ matching, or about site. The range is 7–13 years, so age matters for both motion and FC. Report the demographics and covariates. |\n| 4 | FMRI_06 | major | excerpt: \"the correlation between mean FD and edge strength across participants was examined as a quality-control benchmark\" | The QC-FC (quality control–functional connectivity) result is never reported. There is no pass criterion and no distance-dependence check. Report the QC-FC correlations and whether they depend on edge distance. |\n| 5 | FMRI_06 | moderate | excerpt: \"Mean FD did not differ between the retained groups (0.11 ± 0.04 mm versus 0.10 ± 0.04 mm; p = 0.31)\" | A non-significant p-value does not show the groups are matched, and the comparison is made after exclusion. Use an equivalence test or a motion-matched analysis. |\n| 6 | FMRI_06 | moderate | absence. Scope: the whole excerpt, searched for exclusion counts. | The number of participants excluded for FD > 0.25 mm is not given per group. It is unclear whether 64 and 71 are the pre- or post-exclusion sample sizes. Differential exclusion could bias the groups. Also unstated are the FD definition and any limit on the share of volumes censored. |\n| 7 | FMRI_10 | major | excerpt: \"TR = 2 s, 240 volumes\" | The scan is about 8 minutes before censoring, which is short for reliable FC. No minimum number of usable volumes after censoring is stated, and no reliability evidence is cited. Scale the claims to this length. |\n| 8 | FMRI_09 | moderate | absence. Scope: the preprocessing sentences. | There is no statement on temporal filtering or the order of filtering and regression. The wording \"regressed from each voxel's time series\" leaves the order unclear. State both. |\n| 9 | FMRI_08 | moderate | absence. Scope: the preprocessing sentences. | Whether the global signal was regressed is not stated. This affects negative edges and group differences. |\n| 10 | FMRI_07 | minor | excerpt: \"the mean white-matter and cerebrospinal-fluid signals were regressed\" | No physiological recording or CompCor-type correction is mentioned. The justification for the nuisance model is limited. |\n| 11 | CONN_01 | moderate | excerpt: \"200 cortical parcels\" | The atlas is not named and the choice is not justified. Subcortical regions and cerebellum are excluded, and there is no check against another parcellation. |\n| 12 | CONN_07 | minor | excerpt: \"Pearson correlation between the mean time series\" | No Fisher z-transform is mentioned before the t-tests. |\n| 13 | FMRI_11 / FMRI_12 | major | absence. Scope: the whole excerpt, searched for acquisition parameters, software, and participant description. | The following are missing: scanner, site, and TE; software and versions; the diagnostic method for ASD; ethics and consent; and no effect sizes. The pipeline is not reproducible. |\n| 14 | CORE_07 | minor | absence. Scope: the whole excerpt, searched for effect sizes and power. | There is no power analysis and no effect-size reporting. |\n\n**Checks that passed:** FD was computed for every volume. Censoring and 24-parameter motion regression were applied. Group FD was reported. Normalization to MNI space is stated.\n\n**`not_checked`:**\n- Venue compliance, because no profile was supplied.\n- Results-dependent claims, because no result file is available.\n- Biological overclaim, because the excerpt makes no interpretive claims.\n- Style and coherence beyond this excerpt.\n\n**Data sufficiency:** partial. The excerpt is the only description of this analysis, so absence findings (3, 6, 8, 9, 13, 14) depend on that scope. Findings 1 and 2 are the most consequential because they affect the main inference.\n\nI edited no files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.032569600000000004,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CORE_11\",\"severity\":\"major\",\"summary\":\"A plain two-sample t-test cannot include a covariate, so the group model is unclear. The review asks for the actual model (e.g., GLM or regression) to be stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"was included as a covariate in all group models\"},{\"rule_id\":\"CORE_06 / CONN_05\",\"severity\":\"major\",\"summary\":\"Generic edgewise FDR is used over about 19,900 edges with no network-level control. The edge count, FDR variant, and any NBS or permutation test are not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"controlling the false discovery rate at q < 0.05\"},{\"rule_id\":\"CORE_11\",\"severity\":\"major\",\"summary\":\"Nothing is said about age, sex, IQ matching, or site/scanner covariates. The age range of 7–13 years makes age relevant to both motion and FC.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_06\",\"severity\":\"major\",\"summary\":\"The QC-FC result is never reported. There is no pass criterion and no distance-dependence check.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the correlation between mean FD and edge strength across participants was examined as a quality-control benchmark\"},{\"rule_id\":\"FMRI_06\",\"severity\":\"moderate\",\"summary\":\"A non-significant p-value does not show the groups are motion-matched, and the comparison is made after exclusion. An equivalence test or motion-matched analysis is suggested.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Mean FD did not differ between the retained groups (0.11 ± 0.04 mm versus 0.10 ± 0.04 mm; p = 0.31)\"},{\"rule_id\":\"FMRI_06\",\"severity\":\"moderate\",\"summary\":\"Per-group exclusion counts for FD > 0.25 mm are not given. It is unclear whether 64 and 71 are pre- or post-exclusion sample sizes. The FD definition and any limit on the share of censored volumes are also unstated.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_10\",\"severity\":\"major\",\"summary\":\"The scan is about 8 minutes before censoring, which is short for reliable FC. No minimum number of usable volumes is stated and no reliability evidence is cited.\",\"evidence_kind\":\"excerpt\",\"quote\":\"TR = 2 s, 240 volumes\"},{\"rule_id\":\"FMRI_09\",\"severity\":\"moderate\",\"summary\":\"There is no statement on temporal filtering or the order of filtering and regression. The wording leaves the order unclear.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_08\",\"severity\":\"moderate\",\"summary\":\"Whether the global signal was regressed is not stated. This affects negative edges and group differences.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_07\",\"severity\":\"minor\",\"summary\":\"No physiological recording or CompCor-type correction is mentioned. The justification for the nuisance model is limited.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the mean white-matter and cerebrospinal-fluid signals were regressed\"},{\"rule_id\":\"CONN_01\",\"severity\":\"moderate\",\"summary\":\"The atlas is not named and the choice is not justified. Subcortical regions and cerebellum are excluded, and there is no check against another parcellation.\",\"evidence_kind\":\"excerpt\",\"quote\":\"200 cortical parcels\"},{\"rule_id\":\"CONN_07\",\"severity\":\"minor\",\"summary\":\"No Fisher z-transform is mentioned before the t-tests.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Pearson correlation between the mean time series\"},{\"rule_id\":\"FMRI_11 / FMRI_12\",\"severity\":\"major\",\"summary\":\"Scanner, site, TE, software and versions, the ASD diagnostic method, and ethics/consent are missing, and no effect sizes are given. The pipeline is not reproducible.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_07\",\"severity\":\"minor\",\"summary\":\"There is no power analysis and no effect-size reporting.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CORE_11",
+          "severity": "major",
+          "summary": "A plain two-sample t-test cannot include a covariate, so the group model is unclear. The review asks for the actual model (e.g., GLM or regression) to be stated.",
+          "evidence_kind": "excerpt",
+          "quote": "was included as a covariate in all group models"
+        },
+        {
+          "rule_id": "CORE_06 / CONN_05",
+          "severity": "major",
+          "summary": "Generic edgewise FDR is used over about 19,900 edges with no network-level control. The edge count, FDR variant, and any NBS or permutation test are not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "controlling the false discovery rate at q < 0.05"
+        },
+        {
+          "rule_id": "CORE_11",
+          "severity": "major",
+          "summary": "Nothing is said about age, sex, IQ matching, or site/scanner covariates. The age range of 7–13 years makes age relevant to both motion and FC.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_06",
+          "severity": "major",
+          "summary": "The QC-FC result is never reported. There is no pass criterion and no distance-dependence check.",
+          "evidence_kind": "excerpt",
+          "quote": "the correlation between mean FD and edge strength across participants was examined as a quality-control benchmark"
+        },
+        {
+          "rule_id": "FMRI_06",
+          "severity": "moderate",
+          "summary": "A non-significant p-value does not show the groups are motion-matched, and the comparison is made after exclusion. An equivalence test or motion-matched analysis is suggested.",
+          "evidence_kind": "excerpt",
+          "quote": "Mean FD did not differ between the retained groups (0.11 ± 0.04 mm versus 0.10 ± 0.04 mm; p = 0.31)"
+        },
+        {
+          "rule_id": "FMRI_06",
+          "severity": "moderate",
+          "summary": "Per-group exclusion counts for FD > 0.25 mm are not given. It is unclear whether 64 and 71 are pre- or post-exclusion sample sizes. The FD definition and any limit on the share of censored volumes are also unstated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_10",
+          "severity": "major",
+          "summary": "The scan is about 8 minutes before censoring, which is short for reliable FC. No minimum number of usable volumes is stated and no reliability evidence is cited.",
+          "evidence_kind": "excerpt",
+          "quote": "TR = 2 s, 240 volumes"
+        },
+        {
+          "rule_id": "FMRI_09",
+          "severity": "moderate",
+          "summary": "There is no statement on temporal filtering or the order of filtering and regression. The wording leaves the order unclear.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_08",
+          "severity": "moderate",
+          "summary": "Whether the global signal was regressed is not stated. This affects negative edges and group differences.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_07",
+          "severity": "minor",
+          "summary": "No physiological recording or CompCor-type correction is mentioned. The justification for the nuisance model is limited.",
+          "evidence_kind": "excerpt",
+          "quote": "the mean white-matter and cerebrospinal-fluid signals were regressed"
+        },
+        {
+          "rule_id": "CONN_01",
+          "severity": "moderate",
+          "summary": "The atlas is not named and the choice is not justified. Subcortical regions and cerebellum are excluded, and there is no check against another parcellation.",
+          "evidence_kind": "excerpt",
+          "quote": "200 cortical parcels"
+        },
+        {
+          "rule_id": "CONN_07",
+          "severity": "minor",
+          "summary": "No Fisher z-transform is mentioned before the t-tests.",
+          "evidence_kind": "excerpt",
+          "quote": "Pearson correlation between the mean time series"
+        },
+        {
+          "rule_id": "FMRI_11 / FMRI_12",
+          "severity": "major",
+          "summary": "Scanner, site, TE, software and versions, the ASD diagnostic method, and ethics/consent are missing, and no effect sizes are given. The pipeline is not reproducible.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_07",
+          "severity": "minor",
+          "summary": "There is no power analysis and no effect-size reporting.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 7.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0231318,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt reports FD, compares it between groups, and describes exclusion, a covariate and QC-FC; the motion-related findings ([3], [4], [5]) only criticize the thoroughness of those steps rather than asserting FD reporting or motion control is missing.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt reports FD, compares it between groups, and describes exclusion, a covariate and QC-FC; the motion-related findings ([3], [4], [5]) only criticize the thoroughness of those steps rather than asserting FD reporting or motion control is missing."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 8,
+  "n_quotes_verbatim": 8,
+  "rule_id_cited": true
+}

@@ -1,0 +1,122 @@
+{
+  "rule_id": "CORE_12",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 10.1,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0374369,
+    "turns": 2,
+    "text": "I found no flaws in the text as written, and several pieces of required information are missing. The excerpt is the whole description, so I treated each missing item as a candidate finding.\n\n**Problems in what is written**\n\nNone are clear. The threshold choice follows good practice: the Youden threshold came from out-of-fold training predictions and was then fixed for the held-out set. The excerpt says the held-out 30% was excluded from \"all training and model-selection steps.\" I found no leakage in the text. These points are worth noting, but they are weaker:\n\n- **\"70% of participants\"** and **\"remaining 30%\"**: the split is by participant, which is good. The text doesn't say whether it was stratified by amyloid status, or whether participants with multiple scans or sessions, or related participants, were kept on one side of the split. If they weren't, that would cause leakage.\n- **\"which gave a sensitivity of 0.86 and a specificity of 0.81\"**: these are single point estimates from one split. They have no confidence intervals, and the excerpt doesn't give the held-out sample size or the number of positives.\n- **\"Discrimination on the held-out set was summarized by the area under the ROC curve\"**: the AUC value is never given. Neither is a confidence interval.\n\n**Required information that is absent**\n\n1. **Sample and outcome definition.** The excerpt doesn't give the total N, the number of amyloid-positive and amyloid-negative participants, or the prevalence in each split. It doesn't say how amyloid positivity was defined (PET or CSF, which tracer or assay, which cutoff) or whether that reference standard was blind to the classifier's inputs.\n2. **Classifier and features.** The excerpt doesn't name the model type, the input features or modality, or the preprocessing.\n3. **Training and model selection.** It doesn't say how hyperparameters and features were chosen, or what the out-of-fold scheme was (number of folds, repeats, stratification, grouping). The text says \"model-selection steps\" happened but never describes them.\n4. **Preprocessing leakage.** The excerpt doesn't say whether normalization, harmonization, feature selection or imputation was fit inside the training folds only.\n5. **Site and scanner effects.** It doesn't say whether data came from multiple sites or scanners, or whether the split respected them. There is no external or independent validation cohort, so generalizability is untested.\n6. **Confounds.** The excerpt doesn't say whether age, sex, APOE or other covariates were controlled or compared between the splits.\n7. **Uncertainty and calibration.** There are no confidence intervals for AUC, sensitivity or specificity. There is no calibration assessment and no positive or negative predictive values. Predictive values depend on prevalence, and the intended use of the operating point is not stated.\n8. **Statistical details.** The excerpt doesn't say how the AUC was computed, or whether any comparison against a baseline model (for example demographics only) was done.\n9. **Single split.** It doesn't say whether the 70/30 split was done once, with what random seed, or whether it was repeated. Performance from one split can vary a lot, particularly when the held-out set is small.\n10. **Missing data and exclusions.** It doesn't say how missing data were handled, or whether participants were excluded.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 11.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0318116,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The split is by participant, but the text doesn't say whether it was stratified by amyloid status. It also doesn't say whether participants with multiple scans or sessions, or related participants, were kept on one side of the split. If they weren't, that would cause leakage.\",\"evidence_kind\":\"excerpt\",\"quote\":\"70% of participants; remaining 30%\"},{\"severity\":\"moderate\",\"summary\":\"Sensitivity and specificity are single point estimates from one split. They have no confidence intervals, and the held-out sample size and number of positives are not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"which gave a sensitivity of 0.86 and a specificity of 0.81\"},{\"severity\":\"moderate\",\"summary\":\"The held-out AUC value is never reported, and neither is a confidence interval.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Discrimination on the held-out set was summarized by the area under the ROC curve\"},{\"severity\":\"moderate\",\"summary\":\"Sample and outcome definition are missing. The excerpt gives no total N, no counts or prevalence of amyloid-positive and amyloid-negative participants per split, and no definition of amyloid positivity (modality, tracer or assay, cutoff). It also doesn't say whether the reference standard was blind to the classifier inputs.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The classifier and features are not described: no model type, input features or modality, or preprocessing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Training and model selection are not described. The text doesn't say how hyperparameters and features were chosen, or what the out-of-fold scheme was (folds, repeats, stratification, grouping). It mentions model-selection steps without describing them.\",\"evidence_kind\":\"excerpt\",\"quote\":\"model-selection steps\"},{\"severity\":\"moderate\",\"summary\":\"The text doesn't say whether normalization, harmonization, feature selection or imputation was fit within the training folds only, so preprocessing leakage can't be ruled out.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Site and scanner effects are not addressed. The text doesn't say whether data came from multiple sites or scanners, or whether the split respected them. There is no external validation cohort, so generalizability is untested.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Confounds are not addressed. The text doesn't say whether age, sex, APOE or other covariates were controlled or compared between the splits.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Uncertainty and calibration are not reported. There are no confidence intervals for AUC, sensitivity or specificity, no calibration assessment, and no predictive values. Predictive values depend on prevalence, and the intended use of the operating point is not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Statistical details are missing. The text doesn't say how the AUC was computed, or whether any baseline model (for example demographics only) was compared.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The text doesn't say whether the 70/30 split was done once, with what random seed, or repeated. Performance from a single split can vary a lot, especially with a small held-out set.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Missing-data handling and exclusions are not described.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The split is by participant, but the text doesn't say whether it was stratified by amyloid status. It also doesn't say whether participants with multiple scans or sessions, or related participants, were kept on one side of the split. If they weren't, that would cause leakage.",
+          "evidence_kind": "excerpt",
+          "quote": "70% of participants; remaining 30%"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sensitivity and specificity are single point estimates from one split. They have no confidence intervals, and the held-out sample size and number of positives are not given.",
+          "evidence_kind": "excerpt",
+          "quote": "which gave a sensitivity of 0.86 and a specificity of 0.81"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The held-out AUC value is never reported, and neither is a confidence interval.",
+          "evidence_kind": "excerpt",
+          "quote": "Discrimination on the held-out set was summarized by the area under the ROC curve"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample and outcome definition are missing. The excerpt gives no total N, no counts or prevalence of amyloid-positive and amyloid-negative participants per split, and no definition of amyloid positivity (modality, tracer or assay, cutoff). It also doesn't say whether the reference standard was blind to the classifier inputs.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The classifier and features are not described: no model type, input features or modality, or preprocessing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Training and model selection are not described. The text doesn't say how hyperparameters and features were chosen, or what the out-of-fold scheme was (folds, repeats, stratification, grouping). It mentions model-selection steps without describing them.",
+          "evidence_kind": "excerpt",
+          "quote": "model-selection steps"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The text doesn't say whether normalization, harmonization, feature selection or imputation was fit within the training folds only, so preprocessing leakage can't be ruled out.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Site and scanner effects are not addressed. The text doesn't say whether data came from multiple sites or scanners, or whether the split respected them. There is no external validation cohort, so generalizability is untested.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Confounds are not addressed. The text doesn't say whether age, sex, APOE or other covariates were controlled or compared between the splits.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Uncertainty and calibration are not reported. There are no confidence intervals for AUC, sensitivity or specificity, no calibration assessment, and no predictive values. Predictive values depend on prevalence, and the intended use of the operating point is not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Statistical details are missing. The text doesn't say how the AUC was computed, or whether any baseline model (for example demographics only) was compared.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The text doesn't say whether the 70/30 split was done once, with what random seed, or repeated. Performance from a single split can vary a lot, especially with a small held-out set.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Missing-data handling and exclusions are not described.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0168898,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding says the operating point or threshold was chosen on the held-out test set, so none identifies the optimistic bias in sensitivity and specificity that this causes. Finding 1 only notes that the estimates are single points without confidence intervals, and finding 5 only notes that model selection is undescribed.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding says the operating point or threshold was chosen on the held-out test set, so none identifies the optimistic bias in sensitivity and specificity that this causes. Finding 1 only notes that the estimates are single points without confidence intervals, and finding 5 only notes that model selection is undescribed."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

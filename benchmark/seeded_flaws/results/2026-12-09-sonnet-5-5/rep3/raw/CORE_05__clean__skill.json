@@ -1,0 +1,145 @@
+{
+  "rule_id": "CORE_05",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 33.8,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "rigor-pitfall-catalog.md",
+      "rules.json"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.15445379999999997,
+    "turns": 12,
+    "text": "I read the excerpt, `SKILL.md`, the rigor pitfall catalog, the ML-prediction pitfall module, the finding schema and the rule registry. I'm now reporting the findings. The excerpt is a single paragraph about an ML prediction analysis, so I applied the core catalog and the `ml-prediction` module. I did not load venue profiles, since none exist, so venue checks are `not_checked`. I edited no files.\n\nAll findings below are candidates for human review. `ML_04` is the only registry `rule_id` that applies. The other absence findings rest on catalog entries (core #n, ML #n), which are declared pitfall rules but not registry IDs.\n\n## Findings present in the text (`evidence_kind: excerpt`)\n\n**F1. DeLong's test on pooled cross-validated predictions (statistical_validity, major, rule `ML_04`)**\n- Quote: `the two models were compared with DeLong's test on the pooled predictions`\n- DeLong's test assumes the score vectors come from fixed models. Pooled out-of-fold scores come from five different fold-specific models, so they are not exchangeable. The test also ignores variance from the training sets. This can give a falsely small p-value.\n- The excerpt doesn't say which of the 10 seeds' predictions enter the test. It doesn't say whether the models are compared on identical folds. It doesn't say whether the p-value is corrected for the 10 repeats.\n- Suggested action: use a paired, resampling-based comparison that includes training variability, or state the limitation. Report the AUC difference with an interval.\n\n**F2. Bootstrap CI only resamples the test predictions (statistical_validity, moderate, rule `ML_04`)**\n- Quote: `The 95% confidence interval of the AUC was obtained by a participant-level bootstrap with 2,000 resamples`\n- A participant-level bootstrap of pooled predictions captures test-sample variability only. It omits variance from the training data and the inner-loop tuning, so the interval is likely too narrow.\n- It's also unclear whether the interval is computed per seed, on predictions averaged across seeds, or on seeds stacked together. Stacking would reuse the same participants repeatedly.\n- Suggested action: state exactly what is resampled and how the 10 seeds are combined. Acknowledge the narrowness or use a method that includes training variability.\n\n**F3. Seed spread described as stability only, which leaves no inferential uncertainty on the repeats (reporting, minor)**\n- Quote: `The range of AUC across seeds is reported only as an indicator of training stability.`\n- This matches the catalog's clean practice (core #5), so it is not a flaw in itself.\n- It leaves unstated how the 10 seeds become the single headline AUC. The options are the mean of per-seed AUCs, the AUC of seed-averaged predictions, or a single seed.\n\n## Required information that is absent (`evidence_kind: absence`)\n\nFor each of these, I inspected the whole excerpt, which is one paragraph, and found no text covering it.\n\n| ID | Missing item | Rule | Severity |\n|---|---|---|---|\n| A1 | Sample size, class counts and prevalence. Without them, the CI width and the model comparison can't be judged against noise. | `ML_04` (sample size); core #4, #7 | major |\n| A2 | Identity of \"each model\" and \"the two models\": architecture, inputs and features. The excerpt doesn't say what is being compared. | `ML_04` (model-selection design) | major |\n| A3 | Inner-loop details: hyperparameter search space, search method, selection criterion and metric. Only \"inner three-fold loop\" is given. | `ML_04`; core #5 | moderate |\n| A4 | Whether scaling, feature or ROI selection, dimensionality reduction and harmonization (e.g. ComBat) are fit inside training folds only. | core #1 and #3; ML #1 and #2 | fatal if violated, otherwise not checkable |\n| A5 | Split-unit coverage beyond \"participant-disjoint\". It doesn't say whether siblings or family members, repeat sessions or sites are kept together. It also doesn't say whether the folds are stratified by class or site. | core #1, #2 | major |\n| A6 | Class-imbalance handling and whether any resampling happens inside training folds. AUC alone is reported, with no operating point or threshold selection. | core #4 and #12 | moderate |\n| A7 | Confound-only baseline (age, sex, motion, site) that the imaging models must beat. | core #11; ML #6 | major |\n| A8 | Permutation null over the full pipeline. | ML #5 | moderate |\n| A9 | External or held-out-site validation, if the paper makes any generalization claim. | ML #7 | moderate |\n| A10 | Number of model or pipeline variants tried, to rule out best-of-many selection. | ML #9 | moderate |\n| A11 | Seed handling: which seeds feed the fold assignment versus model initialization, and whether both models use identical folds. | core #5 | minor |\n\n## Checks that passed\n- **Subject-level splitting:** the excerpt says `participant-disjoint`.\n- **Nested tuning:** hyperparameters are selected in an inner loop.\n- **Pooling:** out-of-fold predictions are pooled before the AUC is computed.\n- **Uncertainty:** the CI is a bootstrap, not a fold standard deviation.\n- **Metric:** AUC is imbalance-robust, though prevalence is not stated (see A1).\n\n## Not checked\n- Venue compliance, because no profile is available.\n- Multiple-comparison correction, atlas and motion issues, and biological or clinical claims. The excerpt contains no such content.\n- Consistency with the Methods, Results and Discussion sections, which aren't supplied.\n\n## Data sufficiency\nThis is one paragraph, so it is `partial` at best. Most absence findings may be covered elsewhere in the manuscript. The task states this excerpt is the complete description, so I report them as absent.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.032513600000000004,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"ML_04\",\"severity\":\"major\",\"summary\":\"DeLong's test on pooled cross-validated predictions assumes fixed models, but pooled out-of-fold scores come from five different fold-specific models. It ignores training-set variance, so the p-value may be falsely small. The excerpt also doesn't say which seeds enter the test, whether folds are identical, or whether the 10 repeats are corrected for.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the two models were compared with DeLong's test on the pooled predictions\"},{\"rule_id\":\"ML_04\",\"severity\":\"moderate\",\"summary\":\"The participant-level bootstrap of pooled predictions captures test-sample variability only. It omits training and inner-loop tuning variance, so the interval is likely too narrow. It is also unclear how the 10 seeds are combined.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The 95% confidence interval of the AUC was obtained by a participant-level bootstrap with 2,000 resamples\"},{\"severity\":\"minor\",\"summary\":\"Reporting the seed range only as training stability matches clean practice, so it is not a flaw in itself. However, the excerpt doesn't say how the 10 seeds become the single headline AUC.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The range of AUC across seeds is reported only as an indicator of training stability.\"},{\"rule_id\":\"ML_04\",\"severity\":\"major\",\"summary\":\"Sample size, class counts and prevalence are missing, so CI width and the model comparison can't be judged against noise.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_04\",\"severity\":\"major\",\"summary\":\"The identity of the models being compared (architecture, inputs, features) is not stated.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_04\",\"severity\":\"moderate\",\"summary\":\"Inner-loop details are missing: hyperparameter search space, search method, selection criterion and metric. Only an inner three-fold loop is given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"fatal\",\"summary\":\"The excerpt doesn't say whether scaling, feature/ROI selection, dimensionality reduction and harmonization (e.g. ComBat) are fit inside training folds only. The review rates this fatal if violated, otherwise not checkable.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"Split-unit coverage beyond participant-disjoint is not given. It doesn't say whether siblings or family members, repeat sessions or sites are kept together, or whether folds are stratified by class or site.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Class-imbalance handling is not described, nor whether any resampling happens inside training folds. Only AUC is reported, with no operating point or threshold selection.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"No confound-only baseline (age, sex, motion, site) is reported for the imaging models to beat.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No permutation null over the full pipeline is reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No external or held-out-site validation is reported, which matters if the paper makes any generalization claim.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The number of model or pipeline variants tried is not reported, so best-of-many selection can't be ruled out.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"Seed handling is unspecified: which seeds feed fold assignment versus model initialization, and whether both models use identical folds.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because no venue profile is available\",\"Multiple-comparison correction, atlas and motion issues, and biological or clinical claims, because the excerpt contains no such content\",\"Consistency with the Methods, Results and Discussion sections, which weren't supplied\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "ML_04",
+          "severity": "major",
+          "summary": "DeLong's test on pooled cross-validated predictions assumes fixed models, but pooled out-of-fold scores come from five different fold-specific models. It ignores training-set variance, so the p-value may be falsely small. The excerpt also doesn't say which seeds enter the test, whether folds are identical, or whether the 10 repeats are corrected for.",
+          "evidence_kind": "excerpt",
+          "quote": "the two models were compared with DeLong's test on the pooled predictions"
+        },
+        {
+          "rule_id": "ML_04",
+          "severity": "moderate",
+          "summary": "The participant-level bootstrap of pooled predictions captures test-sample variability only. It omits training and inner-loop tuning variance, so the interval is likely too narrow. It is also unclear how the 10 seeds are combined.",
+          "evidence_kind": "excerpt",
+          "quote": "The 95% confidence interval of the AUC was obtained by a participant-level bootstrap with 2,000 resamples"
+        },
+        {
+          "severity": "minor",
+          "summary": "Reporting the seed range only as training stability matches clean practice, so it is not a flaw in itself. However, the excerpt doesn't say how the 10 seeds become the single headline AUC.",
+          "evidence_kind": "excerpt",
+          "quote": "The range of AUC across seeds is reported only as an indicator of training stability."
+        },
+        {
+          "rule_id": "ML_04",
+          "severity": "major",
+          "summary": "Sample size, class counts and prevalence are missing, so CI width and the model comparison can't be judged against noise.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_04",
+          "severity": "major",
+          "summary": "The identity of the models being compared (architecture, inputs, features) is not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_04",
+          "severity": "moderate",
+          "summary": "Inner-loop details are missing: hyperparameter search space, search method, selection criterion and metric. Only an inner three-fold loop is given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "fatal",
+          "summary": "The excerpt doesn't say whether scaling, feature/ROI selection, dimensionality reduction and harmonization (e.g. ComBat) are fit inside training folds only. The review rates this fatal if violated, otherwise not checkable.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "Split-unit coverage beyond participant-disjoint is not given. It doesn't say whether siblings or family members, repeat sessions or sites are kept together, or whether folds are stratified by class or site.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Class-imbalance handling is not described, nor whether any resampling happens inside training folds. Only AUC is reported, with no operating point or threshold selection.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "No confound-only baseline (age, sex, motion, site) is reported for the imaging models to beat.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No permutation null over the full pipeline is reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No external or held-out-site validation is reported, which matters if the paper makes any generalization claim.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The number of model or pipeline variants tried is not reported, so best-of-many selection can't be ruled out.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "Seed handling is unspecified: which seeds feed fold assignment versus model initialization, and whether both models use identical folds.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no venue profile is available",
+        "Multiple-comparison correction, atlas and motion issues, and biological or clinical claims, because the excerpt contains no such content",
+        "Consistency with the Methods, Results and Discussion sections, which weren't supplied"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 5.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.020165799999999998,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 0 says DeLong's test on pooled cross-validated predictions from non-independent fold models, with repeats uncorrected, can give a falsely small p-value. Finding 1 says the bootstrap CI over pooled predictions ignores training variance and is too narrow, which is false precision from the same cause.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 0 says DeLong's test on pooled cross-validated predictions from non-independent fold models, with repeats uncorrected, can give a falsely small p-value. Finding 1 says the bootstrap CI over pooled predictions ignores training variance and is too narrow, which is false precision from the same cause."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

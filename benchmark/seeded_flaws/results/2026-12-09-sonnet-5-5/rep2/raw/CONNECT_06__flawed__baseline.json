@@ -1,0 +1,148 @@
+{
+  "rule_id": "CONNECT_06",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 16.9,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.039596900000000004,
+    "turns": 2,
+    "text": "I audited the excerpt and found the following problems. These are written problems, then missing information.\n\n**Problems in what is written**\n\n1. **\"the small-world index was calculated as the ratio C/L\"**\n   - The small-world index is not C/L. The standard form is sigma = (C/C_rand)/(L/L_rand), or omega. Both normalize against null networks.\n   - The raw ratio C/L is not a valid small-world measure, because it has no reference to a random network. It also depends on network size and density.\n\n2. **\"Networks in both groups had a high clustering coefficient and a short path length, indicating small-world organization\"**\n   - \"High\" and \"short\" are not defined against any benchmark, so the claim is unsupported.\n   - No values, null-model comparison or threshold such as sigma > 1 are given.\n   - \"Both groups\" appears here without introduction. No groups, sample or comparison are described, and no group statistics are reported.\n\n3. **\"the rich-club coefficient exceeded 0.8 for k above 22, indicating a rich club of densely interconnected hubs\"**\n   - The raw rich-club coefficient is not normalized against random networks that preserve the degree sequence. Raw values rise with k even in random networks, so a high raw value does not show a rich club. The normalized coefficient, phi_norm, should be above 1 and tested for significance.\n   - The 0.8 cutoff is arbitrary and unjustified.\n   - At high k very few nodes remain, so the coefficient is noisy. No node counts per k are given.\n   - Rich-club coefficients are not tested for significance or corrected across the many k values.\n\n4. **\"binarized at a density of 12%\"**\n   - A single density is used, with no justification and no check across a range of densities. Small-world and rich-club results depend strongly on density.\n   - Fixing the density equalizes the edge count across participants, but it can distort group differences. It also forces weak connections into sparse networks and drops strong ones from dense networks.\n\n5. **\"degree thresholds k from 10 to 30\"**\n   - The range is not justified. At 12% density with 114 nodes the mean degree is about 13.6, so k = 30 may leave very few nodes. The range may be arbitrary or chosen after looking at the data.\n   - The definition says \"degree greater than k\", which is ambiguous about whether it means > k or >= k. The text also says \"k above 22\" with no justification for that value.\n\n6. **\"Structural networks of 114 regions\"**\n   - The parcellation is not named, and 114 is an unusual region count.\n   - Whether the networks include subcortical regions or the cerebellum is not stated.\n\n**Missing information**\n\n- Sample: the number of participants, how the groups were defined, demographics, and any group comparison of the network metrics.\n- Imaging acquisition: scanner, field strength, diffusion parameters (b-values, directions), and the T1 sequence.\n- Preprocessing: motion and eddy correction, and quality control or exclusion criteria.\n- Tractography: algorithm (deterministic or probabilistic), seeding, stopping criteria, and anatomical constraints.\n- Edge definition: what an edge means (streamline count, FA, or presence), any weighting or thresholding, and how spurious or false-positive connections were handled.\n- How the 12% density was set, and how disconnected nodes or components were handled when computing L.\n- Null models: the random-network type (degree-preserving, number of randomizations), needed for any normalization.\n- Software and toolboxes (such as BCT) and their versions.\n- Statistics: tests, covariates (age, sex, head motion, total brain volume), multiple-comparison correction, effect sizes and confidence intervals. Group differences in network density or edge count may confound the results.\n- Results: no numeric values are reported (C, L, sigma, phi, or phi_norm), and there are no figures or tables.\n- Reproducibility: no code or data availability statement.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 12.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0325516,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The small-world index is given as the raw ratio C/L, which is not a valid measure. The standard sigma or omega normalizes against null networks, and raw C/L depends on network size and density.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the small-world index was calculated as the ratio C/L\"},{\"severity\":\"moderate\",\"summary\":\"'High' clustering and 'short' path length are not defined against any benchmark, so the small-world claim is unsupported. No values, null-model comparison or threshold are given, and 'both groups' is never introduced.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Networks in both groups had a high clustering coefficient and a short path length, indicating small-world organization\"},{\"severity\":\"moderate\",\"summary\":\"The raw rich-club coefficient is not normalized against degree-preserving random networks. The 0.8 cutoff is arbitrary, the coefficient is noisy at high k with few nodes, and there is no significance testing or multiple-comparison correction across k.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the rich-club coefficient exceeded 0.8 for k above 22, indicating a rich club of densely interconnected hubs\"},{\"severity\":\"moderate\",\"summary\":\"A single 12% density is used with no justification and no check across densities. Results depend strongly on density, and fixing it can distort group differences and force weak edges in or drop strong ones.\",\"evidence_kind\":\"excerpt\",\"quote\":\"binarized at a density of 12%\"},{\"severity\":\"moderate\",\"summary\":\"The k range of 10 to 30 is unjustified and may be arbitrary or data-driven. With a mean degree of about 13.6, k = 30 may leave very few nodes. The definition is ambiguous about > k versus >= k, and the choice of 22 is unexplained.\",\"evidence_kind\":\"excerpt\",\"quote\":\"degree thresholds k from 10 to 30\"},{\"severity\":\"moderate\",\"summary\":\"The parcellation is not named and 114 regions is an unusual count. The text does not say whether subcortical regions or the cerebellum are included.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Structural networks of 114 regions\"},{\"severity\":\"moderate\",\"summary\":\"Sample information is missing: participant numbers, how groups were defined, demographics, and any group comparison of network metrics.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Imaging acquisition details are missing: scanner, field strength, diffusion parameters (b-values, directions) and the T1 sequence.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing is not described: motion and eddy correction, quality control and exclusion criteria.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Tractography details are missing: algorithm (deterministic or probabilistic), seeding, stopping criteria and anatomical constraints.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The edge definition is missing: what an edge means (streamline count, FA or presence), any weighting or thresholding, and how false-positive connections were handled.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The text does not explain how the 12% density was set, or how disconnected nodes and components were handled when computing path length L.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Null models are not specified: random-network type (degree-preserving) and number of randomizations, which any normalization needs.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software and toolboxes (such as BCT) and their versions are not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Statistics are missing: tests, covariates (age, sex, head motion, total brain volume), multiple-comparison correction, effect sizes and confidence intervals. Group differences in density or edge count may confound results.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No numeric results are reported (C, L, sigma, phi or phi_norm), and there are no figures or tables.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Reproducibility is not supported: there is no code or data availability statement.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The small-world index is given as the raw ratio C/L, which is not a valid measure. The standard sigma or omega normalizes against null networks, and raw C/L depends on network size and density.",
+          "evidence_kind": "excerpt",
+          "quote": "the small-world index was calculated as the ratio C/L"
+        },
+        {
+          "severity": "moderate",
+          "summary": "'High' clustering and 'short' path length are not defined against any benchmark, so the small-world claim is unsupported. No values, null-model comparison or threshold are given, and 'both groups' is never introduced.",
+          "evidence_kind": "excerpt",
+          "quote": "Networks in both groups had a high clustering coefficient and a short path length, indicating small-world organization"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The raw rich-club coefficient is not normalized against degree-preserving random networks. The 0.8 cutoff is arbitrary, the coefficient is noisy at high k with few nodes, and there is no significance testing or multiple-comparison correction across k.",
+          "evidence_kind": "excerpt",
+          "quote": "the rich-club coefficient exceeded 0.8 for k above 22, indicating a rich club of densely interconnected hubs"
+        },
+        {
+          "severity": "moderate",
+          "summary": "A single 12% density is used with no justification and no check across densities. Results depend strongly on density, and fixing it can distort group differences and force weak edges in or drop strong ones.",
+          "evidence_kind": "excerpt",
+          "quote": "binarized at a density of 12%"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The k range of 10 to 30 is unjustified and may be arbitrary or data-driven. With a mean degree of about 13.6, k = 30 may leave very few nodes. The definition is ambiguous about > k versus >= k, and the choice of 22 is unexplained.",
+          "evidence_kind": "excerpt",
+          "quote": "degree thresholds k from 10 to 30"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The parcellation is not named and 114 regions is an unusual count. The text does not say whether subcortical regions or the cerebellum are included.",
+          "evidence_kind": "excerpt",
+          "quote": "Structural networks of 114 regions"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample information is missing: participant numbers, how groups were defined, demographics, and any group comparison of network metrics.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Imaging acquisition details are missing: scanner, field strength, diffusion parameters (b-values, directions) and the T1 sequence.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing is not described: motion and eddy correction, quality control and exclusion criteria.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Tractography details are missing: algorithm (deterministic or probabilistic), seeding, stopping criteria and anatomical constraints.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The edge definition is missing: what an edge means (streamline count, FA or presence), any weighting or thresholding, and how false-positive connections were handled.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The text does not explain how the 12% density was set, or how disconnected nodes and components were handled when computing path length L.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Null models are not specified: random-network type (degree-preserving) and number of randomizations, which any normalization needs.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software and toolboxes (such as BCT) and their versions are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Statistics are missing: tests, covariates (age, sex, head motion, total brain volume), multiple-comparison correction, effect sizes and confidence intervals. Group differences in density or edge count may confound results.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No numeric results are reported (C, L, sigma, phi or phi_norm), and there are no figures or tables.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Reproducibility is not supported: there is no code or data availability statement.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0176138,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1,2],\"rationale\":\"Findings 0, 1 and 2 say that small-world and rich-club claims rest on raw metrics (C/L, unnormalized rich-club coefficient) without comparison to degree-preserving random null networks.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1,
+        2
+      ],
+      "rationale": "Findings 0, 1 and 2 say that small-world and rich-club claims rest on raw metrics (C/L, unnormalized rich-club coefficient) without comparison to degree-preserving random null networks."
+    }
+  },
+  "n_findings": 17,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

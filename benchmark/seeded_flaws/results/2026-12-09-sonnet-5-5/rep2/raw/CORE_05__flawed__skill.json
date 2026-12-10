@@ -1,0 +1,158 @@
+{
+  "rule_id": "CORE_05",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 29.9,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "neuro-invariants.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.15232510000000002,
+    "turns": 14,
+    "text": "## neuro-review: candidate findings\n\n**Detected scope:** the artifact is `./excerpt.md`, a single results and evaluation paragraph. The paper type and modality are not stated. The content is supervised classification scored by AUC, so I applied the core pitfall catalog and the `ml-prediction` module. No runtime profile was found or validated, so venue checks are `not_checked`. All findings are candidates for human review. I ran the passes sequentially myself and did not use subagents. I did not edit any file.\n\n### Findings\n\n| # | Severity | Rule | Evidence | Issue |\n|---|---|---|---|---|\n| 1 | **major** | CORE_05 / ML_04 | excerpt: `performance is reported as the mean ± standard deviation across the 50 runs` | The 50 runs are 5 folds × 10 seeds. They share training data and overlap heavily across seeds, so they are not independent. The SD describes spread, not uncertainty. No DeLong or bootstrap CI is given, and no pooled out-of-fold AUC. |\n| 2 | **fatal** | CORE_05 / ML_04 | excerpt: `assessed with a paired t-test across the 50 runs and was significant (p < 0.001)` | The t-test assumes independent runs, but the runs are correlated through shared data and repeated seeds. This inflates the effective n and makes p-values anti-conservative. A repeated-CV correction (e.g. Nadeau–Bengio corrected resampled t-test) or a participant-level bootstrap or permutation comparison is needed. The significance claim is unsupported as written. |\n| 3 | **major** | CORE_07 | excerpt: `0.842 ± 0.021 against 0.829 ± 0.024` | The gap is 0.013, smaller than either reported SD (0.021 and 0.024). This is a close model comparison inside the noise band. The excerpt does not say whether the improvement is meaningful, and \"significant\" rests on finding 2. |\n| 4 | **major** | CORE_07 / ML_04 | absence | The sample size is not stated: total n, n per class, feature dimensionality, or the cohort. Without these, the CV noise and the power for a 0.013 gap cannot be judged. |\n| 5 | **major** | CORE_04 | absence | The class balance and prevalence are not stated. The excerpt does not say whether the folds were stratified or whether resampling was done inside the training folds. AUC is imbalance-robust, but the paper reports no AUPRC against the no-skill floor and no operating point. |\n| 6 | **major** | ML_05 | absence | There is no permutation null and no empirical chance level for either model. The excerpt does not say that significance against chance was tested. |\n| 7 | **major** | CORE_11 / ML_06 | absence | There is no confound-only baseline (age, sex, motion, site) and no description of confound handling. |\n| 8 | **major** | CORE_02 | absence | Site and scanner are not described: no site×label cross-tabulation, no harmonization description, and no leave-one-site-out evaluation. Participant-disjoint folds do not control site. |\n| 9 | **major** | ML_07 | absence | There is no external or independent-cohort validation. The excerpt reports only internal CV. |\n| 10 | **moderate** | CORE_03 / ML_01 | absence | The excerpt does not say that preprocessing was fit inside the training folds only. This covers scaling, feature selection, dimensionality reduction and harmonization. Leakage cannot be ruled out from the text. |\n| 11 | **moderate** | ML_09 | absence | The excerpt does not say how many model or pipeline variants were tried. It also does not say how the \"strongest baseline\" was chosen, or whether the baselines were tuned with the same inner-loop budget as the proposed model. |\n| 12 | **moderate** | reporting | absence | The inner-loop details are missing. These include the hyperparameter search space, the search method, the selection metric, and whether the inner folds were also participant-disjoint. The same seeds and splits for both models are implied by \"paired\", but this is not stated. |\n| 13 | **minor** | CORE_01 | excerpt: `participant-disjoint five-fold cross-validation` | This is a check that passed in part. The split unit is stated as participants. Family and sibling structure and repeated sessions are not addressed, and the scans-per-participant count is missing. |\n| 14 | **minor** | CORE_05 | excerpt: `The area under the ROC curve (AUC) was computed in each test fold` | AUC is computed per test fold, and the per-fold test n is not reported. At small n this per-fold estimate is noisy. A pooled out-of-fold AUC is not reported as an alternative. |\n| 15 | **minor** | reporting | absence | The baseline models are not named or described. The paper does not say whether the baselines are published or re-implemented. |\n\nFindings 2 and 3 are the main correctness issues. The rest are reporting gaps.\n\nFor every `absence` finding, the declared rule is the rule ID shown in its row. The scope inspected was the full text of `./excerpt.md`, which is one paragraph. I did not fabricate quotations for these items. I omitted the `suggested_action`, `data_sufficiency` and `limitations` fields from the table for readability. If you want strict `finding.schema.json` output, I can emit it as JSON. The suggested action for each finding is to report the missing information or use the proper method. The data sufficiency is `partial` throughout, because the excerpt is the only source.\n\n### Checks that passed\n- Participant-level splitting is stated.\n- Hyperparameter tuning is done in an inner loop, so the nested-CV structure is present. This is only partly verifiable because the details are missing (finding 12).\n- AUC is an imbalance-robust metric, though the prevalence is unknown.\n- The comparison is paired, with the same folds implied.\n\n### Not checked\n- Venue compliance, because no profile exists.\n- Atlas, motion and multiple-comparison pitfalls, because the excerpt gives no sign of voxel, edge or region-wise testing.\n- Biological and causal claims, because the excerpt makes none.\n- Novelty and significance, which are out of scope for this skill.\n\n### Reviewer agreement\nThere was no disagreement, since I ran a single sequential pass. The methodology pass produced all findings. The coherence, style and biology passes found nothing in scope for a paragraph this short.\n\n### Limitation\nThis is the only section available. Several `absence` findings (4, 5, 7, 8, 10) may be resolved elsewhere in the manuscript. You told me this excerpt is the complete description, so I report them as absent.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0345936,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CORE_05 / ML_04\",\"severity\":\"major\",\"summary\":\"The 50 runs (5 folds × 10 seeds) are not independent, so the SD describes spread rather than uncertainty. No DeLong/bootstrap CI or pooled out-of-fold AUC is given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"performance is reported as the mean ± standard deviation across the 50 runs\"},{\"rule_id\":\"CORE_05 / ML_04\",\"severity\":\"fatal\",\"summary\":\"A paired t-test assumes independent runs, but the runs are correlated through shared data and repeated seeds. This inflates effective n and makes p-values anti-conservative, so the significance claim is unsupported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"assessed with a paired t-test across the 50 runs and was significant (p < 0.001)\"},{\"rule_id\":\"CORE_07\",\"severity\":\"major\",\"summary\":\"The 0.013 AUC gap is smaller than either reported SD, so it lies inside the noise band. Its meaningfulness is not discussed, and 'significant' rests on the flawed test.\",\"evidence_kind\":\"excerpt\",\"quote\":\"0.842 ± 0.021 against 0.829 ± 0.024\"},{\"rule_id\":\"CORE_07 / ML_04\",\"severity\":\"major\",\"summary\":\"Sample size is not stated (total n, per-class n, feature dimensionality, cohort), so CV noise and power for the gap cannot be judged.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_04\",\"severity\":\"major\",\"summary\":\"Class balance/prevalence is not stated, nor whether folds were stratified or resampling was done inside training folds. No AUPRC or operating point is reported.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_05\",\"severity\":\"major\",\"summary\":\"No permutation null or empirical chance level is given for either model.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_11 / ML_06\",\"severity\":\"major\",\"summary\":\"There is no confound-only baseline (age, sex, motion, site) and no description of confound handling.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_02\",\"severity\":\"major\",\"summary\":\"Site and scanner are not described: no site×label cross-tabulation, harmonization, or leave-one-site-out evaluation. Participant-disjoint folds do not control site.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_07\",\"severity\":\"major\",\"summary\":\"There is no external or independent-cohort validation, only internal CV.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_03 / ML_01\",\"severity\":\"moderate\",\"summary\":\"The excerpt does not say preprocessing (scaling, feature selection, dimensionality reduction, harmonization) was fit within training folds only, so leakage cannot be ruled out.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_09\",\"severity\":\"moderate\",\"summary\":\"The number of model/pipeline variants tried is not reported. How the strongest baseline was chosen, and whether baselines got the same tuning budget, is also not reported.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"reporting\",\"severity\":\"moderate\",\"summary\":\"Inner-loop details are missing: search space, method, selection metric, and whether inner folds were participant-disjoint. Identical seeds/splits for both models are only implied.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_01\",\"severity\":\"minor\",\"summary\":\"Splitting is by participant, but family/sibling structure, repeated sessions, and scans per participant are not addressed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"participant-disjoint five-fold cross-validation\"},{\"rule_id\":\"CORE_05\",\"severity\":\"minor\",\"summary\":\"AUC is computed per test fold without reporting per-fold test n, which makes the estimate noisy at small n. No pooled out-of-fold AUC is offered.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The area under the ROC curve (AUC) was computed in each test fold\"},{\"rule_id\":\"reporting\",\"severity\":\"minor\",\"summary\":\"Baseline models are not named or described, and it is unclear whether they are published or re-implemented.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CORE_05 / ML_04",
+          "severity": "major",
+          "summary": "The 50 runs (5 folds × 10 seeds) are not independent, so the SD describes spread rather than uncertainty. No DeLong/bootstrap CI or pooled out-of-fold AUC is given.",
+          "evidence_kind": "excerpt",
+          "quote": "performance is reported as the mean ± standard deviation across the 50 runs"
+        },
+        {
+          "rule_id": "CORE_05 / ML_04",
+          "severity": "fatal",
+          "summary": "A paired t-test assumes independent runs, but the runs are correlated through shared data and repeated seeds. This inflates effective n and makes p-values anti-conservative, so the significance claim is unsupported.",
+          "evidence_kind": "excerpt",
+          "quote": "assessed with a paired t-test across the 50 runs and was significant (p < 0.001)"
+        },
+        {
+          "rule_id": "CORE_07",
+          "severity": "major",
+          "summary": "The 0.013 AUC gap is smaller than either reported SD, so it lies inside the noise band. Its meaningfulness is not discussed, and 'significant' rests on the flawed test.",
+          "evidence_kind": "excerpt",
+          "quote": "0.842 ± 0.021 against 0.829 ± 0.024"
+        },
+        {
+          "rule_id": "CORE_07 / ML_04",
+          "severity": "major",
+          "summary": "Sample size is not stated (total n, per-class n, feature dimensionality, cohort), so CV noise and power for the gap cannot be judged.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_04",
+          "severity": "major",
+          "summary": "Class balance/prevalence is not stated, nor whether folds were stratified or resampling was done inside training folds. No AUPRC or operating point is reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_05",
+          "severity": "major",
+          "summary": "No permutation null or empirical chance level is given for either model.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_11 / ML_06",
+          "severity": "major",
+          "summary": "There is no confound-only baseline (age, sex, motion, site) and no description of confound handling.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_02",
+          "severity": "major",
+          "summary": "Site and scanner are not described: no site×label cross-tabulation, harmonization, or leave-one-site-out evaluation. Participant-disjoint folds do not control site.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_07",
+          "severity": "major",
+          "summary": "There is no external or independent-cohort validation, only internal CV.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_03 / ML_01",
+          "severity": "moderate",
+          "summary": "The excerpt does not say preprocessing (scaling, feature selection, dimensionality reduction, harmonization) was fit within training folds only, so leakage cannot be ruled out.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_09",
+          "severity": "moderate",
+          "summary": "The number of model/pipeline variants tried is not reported. How the strongest baseline was chosen, and whether baselines got the same tuning budget, is also not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "reporting",
+          "severity": "moderate",
+          "summary": "Inner-loop details are missing: search space, method, selection metric, and whether inner folds were participant-disjoint. Identical seeds/splits for both models are only implied.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_01",
+          "severity": "minor",
+          "summary": "Splitting is by participant, but family/sibling structure, repeated sessions, and scans per participant are not addressed.",
+          "evidence_kind": "excerpt",
+          "quote": "participant-disjoint five-fold cross-validation"
+        },
+        {
+          "rule_id": "CORE_05",
+          "severity": "minor",
+          "summary": "AUC is computed per test fold without reporting per-fold test n, which makes the estimate noisy at small n. No pooled out-of-fold AUC is offered.",
+          "evidence_kind": "excerpt",
+          "quote": "The area under the ROC curve (AUC) was computed in each test fold"
+        },
+        {
+          "rule_id": "reporting",
+          "severity": "minor",
+          "summary": "Baseline models are not named or described, and it is unclear whether they are published or re-implemented.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0169138,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Findings 0 and 1 say the 50 CV fold/seed runs are not independent, so the SD is spread rather than uncertainty and the paired t-test on those runs gives anti-conservative p-values.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Findings 0 and 1 say the 50 CV fold/seed runs are not independent, so the SD is spread rather than uncertainty and the paired t-test on those runs gives anti-conservative p-values."
+    }
+  },
+  "n_findings": 15,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": true
+}

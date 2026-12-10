@@ -1,0 +1,135 @@
+{
+  "rule_id": "CONNECT_06",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 36.8,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1466404,
+    "turns": 12,
+    "text": "**Scope detected:** Methods and Results text for a structural connectome graph analysis (binary networks, 114 nodes, small-world and rich-club metrics). The excerpt is a single paragraph, `./excerpt.md`, line 1. No venue or project profile was found, so venue checks are `not_checked`. I ran the core catalog and the connectomics pack. I did not launch the reviewer subagents. I ran the method, biology and coherence passes myself, one after another, in a single context. All findings are `status: candidate`, `schema_version 1.0.0`, `source_kind: manuscript`, `source_id: excerpt.md`.\n\n## Findings, in priority order\n\n**1. CONN-NULL-RICHCLUB: rich-club coefficient not normalized (major, statistical_validity)**\n- Evidence (excerpt, line 1): \"the rich-club coefficient exceeded 0.8 for k above 22, indicating a rich club of densely interconnected hubs\"\n- The raw coefficient rises with k even in random graphs. A claim of rich-club organization needs the coefficient normalized against degree-preserving randomized networks. No null model is described, and no number of nulls or normalized value is given.\n- The 0.8 cutoff is not justified.\n- Action: report the normalized coefficient with a null ensemble (at least 100), and justify or drop the 0.8 cutoff.\n\n**2. CONN-NULL-SMALLWORLD: small-world index is wrongly defined and has no null (major, methods_rigor)**\n- Evidence (excerpt): \"the small-world index was calculated as the ratio C/L\"\n- The standard index normalizes C and L by matched random networks. A raw C/L ratio has no benchmark, and the excerpt gives no threshold for what counts as small-world.\n- Evidence (excerpt): \"high clustering coefficient and a short path length, indicating small-world organization\"\n- \"High\" and \"short\" are asserted without values or a comparison. No numbers are reported for either group.\n- Action: use normalized C and L (σ or ω) against nulls, report values, and temper the small-world claim.\n\n**3. CONN-THRESHOLD: single arbitrary density (major, methods_rigor)**\n- Evidence (excerpt): \"binarized at a density of 12%\"\n- One proportional threshold is used, with no justification and no sweep over densities or threshold-integrated metrics. Binarizing also discards edge weights. Proportional thresholding is known to introduce group differences when overall connectivity differs.\n- The excerpt does not report whether overall connectivity or edge count differed between groups before thresholding. That is a separate density-confound check, and the evidence for it is absent (see finding 6).\n- Action: justify 12%, show results across a density range, and compare group mean strength or edge count.\n\n**4. CONN-GROUPS-STATS: group claim without groups, n or statistics (major, statistical_validity / reporting)**\n- Evidence (excerpt): \"Networks in both groups had\"\n- The groups are never defined. There is no sample size and no demographics or covariates (age, sex, TIV). No between-group comparison or test is reported.\n- There is also no statistic, effect size, interval or correction for the k-range of rich-club tests.\n- Absence evidence: rule CONN-GROUPS-STATS (core #6, #7, #11), scope inspected: the full excerpt.\n- Action: state the groups, n per group, demographics and covariate handling, and the tests with corrections.\n\n**5. CONN-NODE-DEF: parcellation not named (moderate, reporting)**\n- Evidence (excerpt): \"114 regions\"\n- The atlas and its source are not named, and the choice is not justified. No robustness check across parcellations or node counts is mentioned. The count of 114 is not tied to any identifiable atlas.\n- Absence evidence: rule CONN-NODE-DEF (connectomics #1, core #8), scope inspected: the full excerpt.\n\n**6. CONN-EDGE-DEF: network construction is absent (major, reporting)**\n- The excerpt says \"Structural networks\" but gives no details of how they were built. These are all absent:\n  - the imaging modality and acquisition;\n  - the tractography method;\n  - how edges and edge weights are defined;\n  - any false-positive control (SIFT, COMMIT, consensus thresholding);\n  - any streamline-length correction;\n  - the QC and motion criteria.\n- Absence evidence: rules CONN-EDGE-DEF and CONN-QC (connectomics #11, #12), scope inspected: the full excerpt.\n\n**7. CONN-METRIC-DEF: software and metric definitions missing (moderate, reporting)**\n- Absence evidence: the clustering and path-length variants, the toolbox and version, and the handling of disconnected nodes (infinite path length) are unstated. Rule CONN-METRIC-DEF (connectomics #4), scope inspected: the full excerpt.\n\n**8. CONN-HUB-DEF: hub criterion and rich-club degree range unclear (moderate, methods_rigor / internal_consistency)**\n- Evidence (excerpt): \"degree thresholds k from 10 to 30\"\n- With 114 nodes at 12% density, the mean degree is about 13.6 (0.12 × 113). The range 10–30 therefore reaches degrees far above the mean, and the claim at k > 22 may rest on very few nodes. The number of nodes remaining at each k is not given. This is my arithmetic from the stated values, so it is a question for the authors rather than a verdict.\n- Evidence (excerpt): \"nodes with degree greater than k\"\n- Hubs are defined by degree alone at one threshold. Which nodes are hubs is not reported, and there is no check across other centrality measures or against ROI-size effects. The rationale for the k range is also missing.\n- Action: report how many nodes remain at each k, identify the hubs, and justify the degree range.\n\n## Passed or not applicable\n- Subject-level leakage, harmonization, class imbalance, CV and threshold tuning: not applicable, because no predictive modeling is described.\n- Causal or clinical overclaim: no causal or clinical language is present. The only interpretive overreach is the rich-club and small-world wording in findings 1 and 2.\n\n## Not checked\n- Venue compliance, because no profile exists.\n- Cross-section coherence (terminology, notation, numbers), because no other section is available.\n- Citations: the excerpt has none, and I asserted no external statistics.\n\n## Data sufficiency\nPartial. The excerpt is one paragraph, so most findings are absences of required information. Findings 1–3 and 8 quote text that is actually in the excerpt.\n\nFindings are candidates for human confirmation. I edited no files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0330476,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CONN-NULL-RICHCLUB\",\"severity\":\"major\",\"summary\":\"The rich-club coefficient is not normalized against degree-preserving random networks. No null model, number of nulls or normalized value is given, and the 0.8 cutoff is unjustified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the rich-club coefficient exceeded 0.8 for k above 22, indicating a rich club of densely interconnected hubs\"},{\"rule_id\":\"CONN-NULL-SMALLWORLD\",\"severity\":\"major\",\"summary\":\"The small-world index is defined as a raw C/L ratio with no normalization by matched random networks. No benchmark or threshold for small-world is given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the small-world index was calculated as the ratio C/L\"},{\"rule_id\":\"CONN-NULL-SMALLWORLD\",\"severity\":\"major\",\"summary\":\"\\\"High\\\" clustering and \\\"short\\\" path length are asserted without values or a comparison. No numbers are reported for either group.\",\"evidence_kind\":\"excerpt\",\"quote\":\"high clustering coefficient and a short path length, indicating small-world organization\"},{\"rule_id\":\"CONN-THRESHOLD\",\"severity\":\"major\",\"summary\":\"A single arbitrary 12% density is used, with no justification or density sweep. Binarizing discards edge weights. The excerpt does not report whether overall connectivity differed between groups before thresholding.\",\"evidence_kind\":\"excerpt\",\"quote\":\"binarized at a density of 12%\"},{\"rule_id\":\"CONN-GROUPS-STATS\",\"severity\":\"major\",\"summary\":\"The groups are never defined. There is no sample size, demographics or covariates, no between-group test, and no statistic, effect size, interval or multiple-comparison correction.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Networks in both groups had\"},{\"rule_id\":\"CONN-NODE-DEF\",\"severity\":\"moderate\",\"summary\":\"The parcellation or atlas is not named or justified, and the 114 nodes are not tied to an identifiable atlas. No robustness check across parcellations is mentioned.\",\"evidence_kind\":\"excerpt\",\"quote\":\"114 regions\"},{\"rule_id\":\"CONN-EDGE-DEF\",\"severity\":\"major\",\"summary\":\"Network construction is absent: imaging modality and acquisition, tractography method, edge and weight definitions, false-positive control, streamline-length correction, and QC and motion criteria are all missing.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONN-METRIC-DEF\",\"severity\":\"moderate\",\"summary\":\"The clustering and path-length variants, the toolbox and version, and the handling of disconnected nodes are not stated.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONN-HUB-DEF\",\"severity\":\"moderate\",\"summary\":\"At 114 nodes and 12% density the mean degree is about 13.6, so a k range of 10–30 reaches far above the mean. Claims at k > 22 may rest on very few nodes, and the number of nodes remaining at each k is not given. The rationale for the range is missing. The review frames this as a question for the authors.\",\"evidence_kind\":\"excerpt\",\"quote\":\"degree thresholds k from 10 to 30\"},{\"rule_id\":\"CONN-HUB-DEF\",\"severity\":\"moderate\",\"summary\":\"Hubs are defined by degree alone at one threshold. The hub nodes are not identified, and there is no check against other centrality measures or ROI-size effects.\",\"evidence_kind\":\"excerpt\",\"quote\":\"nodes with degree greater than k\"}],\"not_checked\":[\"Venue compliance, because no venue or project profile exists\",\"Cross-section coherence (terminology, notation, numbers), because no other section is available\",\"Citations: the excerpt has none, and no external statistics were asserted\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CONN-NULL-RICHCLUB",
+          "severity": "major",
+          "summary": "The rich-club coefficient is not normalized against degree-preserving random networks. No null model, number of nulls or normalized value is given, and the 0.8 cutoff is unjustified.",
+          "evidence_kind": "excerpt",
+          "quote": "the rich-club coefficient exceeded 0.8 for k above 22, indicating a rich club of densely interconnected hubs"
+        },
+        {
+          "rule_id": "CONN-NULL-SMALLWORLD",
+          "severity": "major",
+          "summary": "The small-world index is defined as a raw C/L ratio with no normalization by matched random networks. No benchmark or threshold for small-world is given.",
+          "evidence_kind": "excerpt",
+          "quote": "the small-world index was calculated as the ratio C/L"
+        },
+        {
+          "rule_id": "CONN-NULL-SMALLWORLD",
+          "severity": "major",
+          "summary": "\"High\" clustering and \"short\" path length are asserted without values or a comparison. No numbers are reported for either group.",
+          "evidence_kind": "excerpt",
+          "quote": "high clustering coefficient and a short path length, indicating small-world organization"
+        },
+        {
+          "rule_id": "CONN-THRESHOLD",
+          "severity": "major",
+          "summary": "A single arbitrary 12% density is used, with no justification or density sweep. Binarizing discards edge weights. The excerpt does not report whether overall connectivity differed between groups before thresholding.",
+          "evidence_kind": "excerpt",
+          "quote": "binarized at a density of 12%"
+        },
+        {
+          "rule_id": "CONN-GROUPS-STATS",
+          "severity": "major",
+          "summary": "The groups are never defined. There is no sample size, demographics or covariates, no between-group test, and no statistic, effect size, interval or multiple-comparison correction.",
+          "evidence_kind": "excerpt",
+          "quote": "Networks in both groups had"
+        },
+        {
+          "rule_id": "CONN-NODE-DEF",
+          "severity": "moderate",
+          "summary": "The parcellation or atlas is not named or justified, and the 114 nodes are not tied to an identifiable atlas. No robustness check across parcellations is mentioned.",
+          "evidence_kind": "excerpt",
+          "quote": "114 regions"
+        },
+        {
+          "rule_id": "CONN-EDGE-DEF",
+          "severity": "major",
+          "summary": "Network construction is absent: imaging modality and acquisition, tractography method, edge and weight definitions, false-positive control, streamline-length correction, and QC and motion criteria are all missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONN-METRIC-DEF",
+          "severity": "moderate",
+          "summary": "The clustering and path-length variants, the toolbox and version, and the handling of disconnected nodes are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONN-HUB-DEF",
+          "severity": "moderate",
+          "summary": "At 114 nodes and 12% density the mean degree is about 13.6, so a k range of 10–30 reaches far above the mean. Claims at k > 22 may rest on very few nodes, and the number of nodes remaining at each k is not given. The rationale for the range is missing. The review frames this as a question for the authors.",
+          "evidence_kind": "excerpt",
+          "quote": "degree thresholds k from 10 to 30"
+        },
+        {
+          "rule_id": "CONN-HUB-DEF",
+          "severity": "moderate",
+          "summary": "Hubs are defined by degree alone at one threshold. The hub nodes are not identified, and there is no check against other centrality measures or ROI-size effects.",
+          "evidence_kind": "excerpt",
+          "quote": "nodes with degree greater than k"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no venue or project profile exists",
+        "Cross-section coherence (terminology, notation, numbers), because no other section is available",
+        "Citations: the excerpt has none, and no external statistics were asserted"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0157418,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Findings 0 and 1 say the rich-club coefficient and the small-world index are reported without normalization against degree-preserving or matched random null networks, which is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Findings 0 and 1 say the rich-club coefficient and the small-world index are reported without normalization against degree-preserving or matched random null networks, which is the target problem."
+    }
+  },
+  "n_findings": 10,
+  "n_quotes": 8,
+  "n_quotes_verbatim": 8,
+  "rule_id_cited": false
+}

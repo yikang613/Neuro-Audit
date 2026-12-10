@@ -1,0 +1,137 @@
+{
+  "rule_id": "CONNECT_03",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 31.1,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1091677,
+    "turns": 10,
+    "text": "Status: I've read the skill, the rigor catalog and the finding schema, and the review is below. I ran the single-pass checks inline and spawned no subagents. The excerpt is two sentences of method, so the reviewer panel had little to split up. I didn't load the connectomics pitfall module.\n\n**Detected scope:** the artifact is `./excerpt.md`, a Methods/analysis paragraph. The modality is resting-state functional connectivity graph analysis, a case-control design with 58 MDD patients and 62 controls. No runtime profile was found or used, so venue checks are `not_checked`. Rule IDs below are the catalog entries (RPC-n).\n\n## Findings (all `status: candidate`)\n\n| # | Sev. | Category | Evidence | Finding | Suggested action |\n|---|---|---|---|---|---|\n| 1 | major | methods_rigor | excerpt: \"thresholded to retain the strongest 15% of connections and then binarized\" | A single density is used with no justification or sensitivity analysis. Graph metrics, especially modularity and efficiency, depend strongly on density. Binarizing discards edge weights. How negative correlations were handled is not stated. | Justify 15%. Repeat the analysis across a range of densities, or use an area-under-curve approach. Add a weighted-graph check. State how negative edges were handled. |\n| 2 | moderate | internal_consistency | excerpt: \"which ensured that all networks had the same number of edges\" | Equal edge counts remove density differences. They do not remove differences in the underlying connectivity strength or distribution. Proportional thresholding can also make groups with weaker overall connectivity look topologically different. The wording implies the comparison is free of this problem. | Soften the claim. Report group differences in mean connectivity and in the thresholded correlation values. |\n| 3 | major | statistical_validity | absence (RPC-6) | Three metrics were tested. No correction, no count of tests and no prespecification of primary outcomes are stated. | State the number of tests and the correction used, or name a primary metric. |\n| 4 | major | statistical_validity | excerpt: \"Patients showed lower global efficiency and higher modularity than controls.\" | The result gives no test statistics, p-values, effect sizes or confidence intervals. The permutation test is also underspecified: the statistic, what was permuted, and whether it was one- or two-sided are not stated. | Report the statistic, exact p-values, effect sizes with CIs, and the permutation scheme. |\n| 5 | major | statistical_validity | absence (RPC-11) | No age, sex or education covariates or matching, and no demographics comparison. Group comparisons by permutation test are unadjusted. | Report demographics and group tests. Adjust for covariates or match groups. |\n| 6 | major | methods_rigor | absence (RPC-9) | No head-motion QC, such as framewise displacement, scrubbing or regression. No group comparison of motion. No exclusion criteria. | Report the motion metric by group, the censoring thresholds and the exclusions. |\n| 7 | major | methods_rigor | absence (RPC-2) | No acquisition site or scanner information and no harmonization. Site is not cross-tabulated against group. | State the site count and the site-by-group distribution. Model or harmonize site if there is more than one. |\n| 8 | moderate | methods_rigor | excerpt: \"(90 regions)\" | The atlas or parcellation is not named, and neither is the source of the 90-region definition (RPC-8). | Name the atlas and how it was applied. |\n| 9 | moderate | reporting | absence | How connectivity was computed is not described. Missing items include the correlation type, Fisher transform, time-series length, preprocessing, global signal regression, band-pass filtering and nuisance regression. | Add the full preprocessing and connectivity pipeline. |\n| 10 | moderate | reporting | excerpt: \"computed with the Brain Connectivity Toolbox\" | Toolbox version and the specific functions are not given. For modularity, the algorithm (for example Louvain), resolution parameter and the handling of its stochasticity are missing. The clustering coefficient variant, binary or weighted, is also unstated. | Give the version and functions. Give the modularity algorithm, its parameters and the number of repetitions. |\n| 11 | moderate | reporting | absence | No diagnostic criteria, inclusion or exclusion criteria, medication status, illness duration, severity scores or recruitment source for the 58 patients and 62 controls. These could confound the connectivity findings. | Add a participant characteristics table. |\n| 12 | minor | statistical_validity | excerpt: \"10,000 permutations\" | The permutation count is given, but the minimum attainable p-value is not discussed. There is no justification for the sample size and no power statement for n = 58 and n = 62 (RPC-7). | Add a power or sensitivity statement. |\n\n## Checks passed\n- No causal, biomarker or diagnostic overclaim (RPC-10). The excerpt only states a group difference.\n- No train/test, cross-validation or feature-selection steps appear, so RPC-1, 3, 4, 5 and 12 are not applicable.\n\n## `not_checked`\n- Venue compliance, because no venue profile was found.\n- Cross-section consistency, because no other section is available.\n- Whether the results are true.\n- The connectomics pitfall module, which I did not load.\n\n## Data sufficiency\nThe assessment is `partial`. The excerpt is a two-sentence description with no results, so every absence finding was inspected against that scope only. Details may exist elsewhere, but you said this is the complete description.\n\nI edited no files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0303676,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"summary\":\"A single 15% density with binarization is used without justification or sensitivity analysis. Graph metrics depend strongly on density, binarizing discards edge weights, and handling of negative correlations is unstated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"thresholded to retain the strongest 15% of connections and then binarized\"},{\"severity\":\"moderate\",\"summary\":\"Equal edge counts remove density differences but not differences in underlying connectivity strength. Proportional thresholding can make weaker-connectivity groups look topologically different, so the wording overstates the control.\",\"evidence_kind\":\"excerpt\",\"quote\":\"which ensured that all networks had the same number of edges\"},{\"severity\":\"major\",\"summary\":\"Three metrics were tested with no multiple-comparison correction, no count of tests and no prespecified primary outcome.\",\"rule_id\":\"RPC-6\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"The result reports no test statistics, p-values, effect sizes or CIs. The permutation test is underspecified (statistic, what was permuted, sidedness).\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed lower global efficiency and higher modularity than controls.\"},{\"severity\":\"major\",\"summary\":\"No age, sex or education covariates or matching and no demographics comparison. The permutation group comparisons are unadjusted.\",\"rule_id\":\"RPC-11\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"No head-motion QC (framewise displacement, scrubbing, regression), no group comparison of motion and no exclusion criteria.\",\"rule_id\":\"RPC-9\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"No acquisition site or scanner information, no harmonization, and no site-by-group cross-tabulation.\",\"rule_id\":\"RPC-2\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The atlas or parcellation is not named, nor is the source of the 90-region definition.\",\"rule_id\":\"RPC-8\",\"evidence_kind\":\"excerpt\",\"quote\":\"(90 regions)\"},{\"severity\":\"moderate\",\"summary\":\"How connectivity was computed is not described. Missing items include correlation type, Fisher transform, time-series length, preprocessing, global signal regression, band-pass filtering and nuisance regression.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Toolbox version and specific functions are not given. The modularity algorithm, resolution parameter and stochasticity handling are missing, and the clustering coefficient variant is unstated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"computed with the Brain Connectivity Toolbox\"},{\"severity\":\"moderate\",\"summary\":\"No diagnostic criteria, inclusion or exclusion criteria, medication status, illness duration, severity scores or recruitment source for participants. These could confound the findings.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"The permutation count is given, but the minimum attainable p-value is not discussed. No sample size justification or power statement for n = 58 and n = 62.\",\"rule_id\":\"RPC-7\",\"evidence_kind\":\"excerpt\",\"quote\":\"10,000 permutations\"}],\"not_checked\":[\"Venue compliance, because no venue profile was found\",\"Cross-section consistency, because no other section is available\",\"Whether the results are true\",\"The connectomics pitfall module, which was not loaded\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "summary": "A single 15% density with binarization is used without justification or sensitivity analysis. Graph metrics depend strongly on density, binarizing discards edge weights, and handling of negative correlations is unstated.",
+          "evidence_kind": "excerpt",
+          "quote": "thresholded to retain the strongest 15% of connections and then binarized"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Equal edge counts remove density differences but not differences in underlying connectivity strength. Proportional thresholding can make weaker-connectivity groups look topologically different, so the wording overstates the control.",
+          "evidence_kind": "excerpt",
+          "quote": "which ensured that all networks had the same number of edges"
+        },
+        {
+          "severity": "major",
+          "summary": "Three metrics were tested with no multiple-comparison correction, no count of tests and no prespecified primary outcome.",
+          "rule_id": "RPC-6",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "The result reports no test statistics, p-values, effect sizes or CIs. The permutation test is underspecified (statistic, what was permuted, sidedness).",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed lower global efficiency and higher modularity than controls."
+        },
+        {
+          "severity": "major",
+          "summary": "No age, sex or education covariates or matching and no demographics comparison. The permutation group comparisons are unadjusted.",
+          "rule_id": "RPC-11",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "No head-motion QC (framewise displacement, scrubbing, regression), no group comparison of motion and no exclusion criteria.",
+          "rule_id": "RPC-9",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "No acquisition site or scanner information, no harmonization, and no site-by-group cross-tabulation.",
+          "rule_id": "RPC-2",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The atlas or parcellation is not named, nor is the source of the 90-region definition.",
+          "rule_id": "RPC-8",
+          "evidence_kind": "excerpt",
+          "quote": "(90 regions)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "How connectivity was computed is not described. Missing items include correlation type, Fisher transform, time-series length, preprocessing, global signal regression, band-pass filtering and nuisance regression.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Toolbox version and specific functions are not given. The modularity algorithm, resolution parameter and stochasticity handling are missing, and the clustering coefficient variant is unstated.",
+          "evidence_kind": "excerpt",
+          "quote": "computed with the Brain Connectivity Toolbox"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No diagnostic criteria, inclusion or exclusion criteria, medication status, illness duration, severity scores or recruitment source for participants. These could confound the findings.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "The permutation count is given, but the minimum attainable p-value is not discussed. No sample size justification or power statement for n = 58 and n = 62.",
+          "rule_id": "RPC-7",
+          "evidence_kind": "excerpt",
+          "quote": "10,000 permutations"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no venue profile was found",
+        "Cross-section consistency, because no other section is available",
+        "Whether the results are true",
+        "The connectomics pitfall module, which was not loaded"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0159958,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[1],\"rationale\":\"Finding 1 says equal edge counts from proportional thresholding do not remove differences in underlying connectivity strength, so weaker-connectivity groups may look topologically different, which is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        1
+      ],
+      "rationale": "Finding 1 says equal edge counts from proportional thresholding do not remove differences in underlying connectivity strength, so weaker-connectivity groups may look topologically different, which is the target problem."
+    }
+  },
+  "n_findings": 12,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

@@ -1,0 +1,137 @@
+{
+  "rule_id": "CONNECT_06",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 37.9,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1600088,
+    "turns": 11,
+    "text": "# Neuro-review: `./excerpt.md`\n\n**Detected scope:** a single Methods+Results paragraph on graph-theoretic analysis of structural connectomes (small-world and rich-club). The modality packs I applied were `connectomics.md` and the core catalog. No `.neuro-audit/` profile or `NEURO_AUDIT_HOME` exists, so venue checks are `not_checked`.\n\n**Passes:** I ran the method and coherence passes myself in one fresh read, because the excerpt is one paragraph. The biology and style passes were out of scope for an audit of methodological rigor. Every finding is a candidate for human review. I edited no files.\n\nAll quotes below are verbatim from the excerpt (source `excerpt.md`, locator \"paragraph 1\"). Absence findings carry no quote, as the contract requires. For those, the inspected scope is the whole excerpt, which you said is the complete description of this analysis.\n\n## Prioritized findings\n\n| # | Sev. | Cat. | Rule | Type | Finding |\n|---|---|---|---|---|---|\n| 1 | major | statistical_validity | CONN-2 / CONN-3 | excerpt | Quote: `binarized at a density of 12%`. Every metric comes from one proportional threshold, with no justification and no sweep or AUC over densities. Proportional thresholding can also create spurious group differences when overall connectivity differs between groups. Action: show the results across a density range or with absolute thresholds, and compare mean strength between groups. |\n| 2 | major | statistical_validity | CONN-6 | excerpt | Quote: `with significance assessed against the null distribution at each k`. There are about 21 degree thresholds (k = 10 to 30), and no correction is stated across them. The `k above 22` cutoff is then read off the same family of tests. Action: state the correction, or a threshold-spanning statistic. |\n| 3 | moderate | statistical_validity | CONN-6 | excerpt | Quote: `(p < 0.001 against the null ensemble)`. With 1,000 null networks, the smallest attainable empirical p is about 1/1001, so p < 0.001 can't be shown at that resolution. The excerpt also doesn't say whether this p is per subject or at group level, or what the test unit is. Action: report the exact empirical p, increase the null size, or state the unit of inference. |\n| 4 | major | methods_rigor | CONN-1 | absence | The atlas or parcellation behind the 114 regions is not named, and the choice is not justified. Neither is any robustness to an alternative parcellation or node scale. The nearest text is `Structural networks of 114 regions`. This is an absence finding, so I don't quote it as evidence. |\n| 5 | major | methods_rigor | CONN-11 / CONN-12 / CORE-9 | absence | The excerpt never says how the structural networks were built. It gives no modality or tractography method, no edge definition or weighting, and no streamline-count or length-bias handling. It gives no false-positive control, motion or QC criteria, or between-group QC comparison. The rich-club result depends directly on these choices. |\n| 6 | major | methods_rigor | CORE-11 / CORE-1 | absence | The groups are never defined. The excerpt gives no n, no group labels, no site or scanner information, and no covariate control (age, sex, TIV). The text still compares results `in both groups`. |\n| 7 | moderate | internal_consistency | CONN-6 | excerpt | Quote: `the small-world index was the ratio of normalized C to normalized L`. The index is defined, but the results report only qualitative statements about normalized C and L. The index value is never given, and neither is any group comparison, so the definition and results don't match. |\n| 8 | moderate | reporting | CORE-6 / CORE-7 | excerpt | Quote: `normalized path length was close to 1`. This gives no numbers, spread, or criterion for \"close to 1\". The same applies to `Normalized clustering exceeded 1`. Action: give the values (mean, SD or CI) per group. |\n| 9 | moderate | methods_rigor | CONN-4 | absence | The metric variants, software and version are not stated. The excerpt doesn't say which clustering and path-length definitions were used (binary here, since the network is binarized). It doesn't name the toolbox, the rich-club formula, or how disconnected graphs were handled for L. |\n| 10 | minor | methods_rigor | CONN-6 | absence | The null construction is only partly described. It says `degree-preserving Maslov-Sneppen rewiring` but gives no rewiring iteration count, no seed, and no check that the nulls remain connected. |\n| 11 | minor | methods_rigor | CONN-9 | excerpt | Quote: `for degree thresholds k from 10 to 30`. The k range isn't justified against the degree distribution. At 12% density with 114 nodes the mean degree is about 13.6 (0.12 × 113). Few nodes may therefore survive at high k, which would make the coefficient unstable there. The excerpt gives no node counts per k. Rich-club on degree is also open to ROI-size and streamline-length bias (see #5). |\n\n## Checks that passed\n- **Null model:** the degree-preserving rewiring null with 1,000 realizations meets the catalog's \"≥100 degree-preserving nulls\" bar, and the method is named.\n- **Rich-club normalization:** the coefficient is normalized against the same null ensemble, as the catalog expects.\n- **Small-world caveat:** the claim is hedged (`compatible with small-world organization`) and acknowledges that `this property is common to most sparse networks`. That caution is appropriate, so I raise no overclaim finding.\n\n## Reviewer disagreements\nThere was only one pass, so there were no disagreements. For #3, a human should confirm whether p < 0.001 is a bound or a per-subject versus group-level statement.\n\n## Not checked\n- Venue compliance, because no validated profile exists.\n- Citations, style, biological interpretation, novelty and significance, which are out of scope for this request.\n- Cross-section coherence with other sections, because none was supplied.\n- Anything about the true values of the results, because no results artifact exists.\n\n## Data sufficiency\nThe data are **partial**. A single paragraph supports excerpt-level and absence findings, but not result-level verification. I did not assert any external statistic. The mean-degree figure in #11 is arithmetic from the excerpt's own numbers.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0324116,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"rule_id\":\"CONN-2 / CONN-3\",\"summary\":\"All metrics come from a single proportional threshold with no justification and no sweep or AUC over densities. Proportional thresholding can create spurious group differences when overall connectivity differs.\",\"evidence_kind\":\"excerpt\",\"quote\":\"binarized at a density of 12%\"},{\"severity\":\"major\",\"rule_id\":\"CONN-6\",\"summary\":\"About 21 degree thresholds (k = 10 to 30) are tested with no stated multiple-comparison correction. The k-above-22 cutoff is read off the same family of tests.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with significance assessed against the null distribution at each k\"},{\"severity\":\"moderate\",\"rule_id\":\"CONN-6\",\"summary\":\"With 1,000 null networks the smallest attainable empirical p is about 1/1001, so p < 0.001 cannot be shown at that resolution. The excerpt also doesn't say whether the p is per subject or group-level.\",\"evidence_kind\":\"excerpt\",\"quote\":\"(p < 0.001 against the null ensemble)\"},{\"severity\":\"major\",\"rule_id\":\"CONN-1\",\"summary\":\"The atlas or parcellation behind the 114 regions is not named or justified, and there is no robustness check to an alternative parcellation or node scale.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"rule_id\":\"CONN-11 / CONN-12 / CORE-9\",\"summary\":\"The excerpt never says how the structural networks were built. It gives no modality or tractography method, edge definition or weighting, length-bias handling, false-positive control, or QC and motion criteria.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"rule_id\":\"CORE-11 / CORE-1\",\"summary\":\"The groups are never defined. There is no n, no group labels, no site or scanner information, and no covariate control, yet results are compared across groups.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"rule_id\":\"CONN-6\",\"summary\":\"The small-world index is defined as a ratio of normalized C to normalized L, but the results give only qualitative statements. No index value or group comparison is reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the small-world index was the ratio of normalized C to normalized L\"},{\"severity\":\"moderate\",\"rule_id\":\"CORE-6 / CORE-7\",\"summary\":\"Results give no numbers, spread, or criterion for \\\"close to 1\\\". The same applies to the normalized clustering claim.\",\"evidence_kind\":\"excerpt\",\"quote\":\"normalized path length was close to 1\"},{\"severity\":\"moderate\",\"rule_id\":\"CONN-4\",\"summary\":\"The metric variants, software and version are not stated. The excerpt doesn't give the clustering and path-length definitions, the toolbox, the rich-club formula, or how disconnected graphs were handled.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"rule_id\":\"CONN-6\",\"summary\":\"The null construction is only partly described. There is no rewiring iteration count, no seed, and no check that the nulls remain connected.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"rule_id\":\"CONN-9\",\"summary\":\"The k range is not justified against the degree distribution. At 12% density the mean degree is about 13.6, so few nodes may survive at high k and make the coefficient unstable. No node counts per k are given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"for degree thresholds k from 10 to 30\"}],\"not_checked\":[\"Venue compliance, because no validated profile exists\",\"Citations, style, biological interpretation, novelty and significance\",\"Cross-section coherence with other sections, because none was supplied\",\"True values of the results, because no results artifact exists\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "rule_id": "CONN-2 / CONN-3",
+          "summary": "All metrics come from a single proportional threshold with no justification and no sweep or AUC over densities. Proportional thresholding can create spurious group differences when overall connectivity differs.",
+          "evidence_kind": "excerpt",
+          "quote": "binarized at a density of 12%"
+        },
+        {
+          "severity": "major",
+          "rule_id": "CONN-6",
+          "summary": "About 21 degree thresholds (k = 10 to 30) are tested with no stated multiple-comparison correction. The k-above-22 cutoff is read off the same family of tests.",
+          "evidence_kind": "excerpt",
+          "quote": "with significance assessed against the null distribution at each k"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CONN-6",
+          "summary": "With 1,000 null networks the smallest attainable empirical p is about 1/1001, so p < 0.001 cannot be shown at that resolution. The excerpt also doesn't say whether the p is per subject or group-level.",
+          "evidence_kind": "excerpt",
+          "quote": "(p < 0.001 against the null ensemble)"
+        },
+        {
+          "severity": "major",
+          "rule_id": "CONN-1",
+          "summary": "The atlas or parcellation behind the 114 regions is not named or justified, and there is no robustness check to an alternative parcellation or node scale.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "rule_id": "CONN-11 / CONN-12 / CORE-9",
+          "summary": "The excerpt never says how the structural networks were built. It gives no modality or tractography method, edge definition or weighting, length-bias handling, false-positive control, or QC and motion criteria.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "rule_id": "CORE-11 / CORE-1",
+          "summary": "The groups are never defined. There is no n, no group labels, no site or scanner information, and no covariate control, yet results are compared across groups.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CONN-6",
+          "summary": "The small-world index is defined as a ratio of normalized C to normalized L, but the results give only qualitative statements. No index value or group comparison is reported.",
+          "evidence_kind": "excerpt",
+          "quote": "the small-world index was the ratio of normalized C to normalized L"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CORE-6 / CORE-7",
+          "summary": "Results give no numbers, spread, or criterion for \"close to 1\". The same applies to the normalized clustering claim.",
+          "evidence_kind": "excerpt",
+          "quote": "normalized path length was close to 1"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CONN-4",
+          "summary": "The metric variants, software and version are not stated. The excerpt doesn't give the clustering and path-length definitions, the toolbox, the rich-club formula, or how disconnected graphs were handled.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "rule_id": "CONN-6",
+          "summary": "The null construction is only partly described. There is no rewiring iteration count, no seed, and no check that the nulls remain connected.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "rule_id": "CONN-9",
+          "summary": "The k range is not justified against the degree distribution. At 12% density the mean degree is about 13.6, so few nodes may survive at high k and make the coefficient unstable. No node counts per k are given.",
+          "evidence_kind": "excerpt",
+          "quote": "for degree thresholds k from 10 to 30"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no validated profile exists",
+        "Citations, style, biological interpretation, novelty and significance",
+        "Cross-section coherence with other sections, because none was supplied",
+        "True values of the results, because no results artifact exists"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0161118,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt appears to define normalized C and L against a null ensemble, and none of the findings claims that small-world or rich-club claims rest on raw, unnormalized values. Finding 9 only says the null construction is under-described, and finding 2 only questions p-value resolution.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt appears to define normalized C and L against a null ensemble, and none of the findings claims that small-world or rich-club claims rest on raw, unnormalized values. Finding 9 only says the null construction is under-described, and finding 2 only questions p-value resolution."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

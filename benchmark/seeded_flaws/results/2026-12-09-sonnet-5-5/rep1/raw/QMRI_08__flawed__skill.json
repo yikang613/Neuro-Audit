@@ -1,0 +1,134 @@
+{
+  "rule_id": "QMRI_08",
+  "module": "qmri-denoising",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 31.2,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "qmri-denoising.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1706816,
+    "turns": 11,
+    "text": "# Neuro-review: audit of `excerpt.md`\n\n**Detected scope:** one Methods paragraph. The paper type isn't stated. The modality is structural T2-weighted MRI, and the method is deep-learning accelerated reconstruction. I loaded the core pitfall catalog and the `qmri-denoising` module, which covers learned reconstruction. I also read `ml-prediction` for the split and tuning checks. No venue or project profile was supplied, so venue checks are `not_checked`. I ran the passes myself rather than spawning subagents, and I did not edit any file.\n\nAll findings are candidates for human review. Every quote below was copied verbatim from the excerpt. Locator is `excerpt.md:1` for all of them.\n\n## Findings\n\n| # | Sev | Category | Rule | Evidence | Concern |\n|---|---|---|---|---|---|\n| F1 | fatal | methods_rigor | QMRI_8 (data crimes / inverse crime) | excerpt: \"downloaded as NIfTI magnitude images from a public neuroimaging repository\" | The training and ground-truth data are already-reconstructed, processed magnitude images, not raw multi-coil k-space. The preprocessing history of the repository data isn't disclosed. |\n| F2 | fatal | methods_rigor | QMRI_8, QMRI_2 | excerpt: \"k-space was synthesized by applying a two-dimensional Fourier transform to the magnitude image\" | An FFT of a magnitude image gives a Hermitian-symmetric, phase-free, single-coil k-space with no coil sensitivities. The same forward model is then used to undersample and to reconstruct, which is an inverse crime. Results will probably be over-optimistic and may not transfer to scanner data. The noise model is also absent: the magnitude images already contain a Rician noise floor, and nothing says how this was handled. |\n| F3 | major | methods_rigor | QMRI_9, CORE_1 | absence | The excerpt doesn't say whether the 400 test volumes are subject-disjoint from the 3,200 training volumes. It doesn't say how many volumes come from each subject, or whether repeat sessions or related individuals were kept on one side. Inspected scope: the whole excerpt. |\n| F4 | major | methods_rigor | QMRI_9 | excerpt: \"400 held-out volumes from the same repository\" | Test data come from the same source as the training data, so the evaluation is in-distribution only. Nothing reports scanner, site, or vendor composition. Nothing tests out-of-distribution masks, sites, or pathology. |\n| F5 | major | methods_rigor | QMRI_4, QMRI_6 | excerpt: \"a radiologist reader study\" | The study is named but not described. Missing details are the number and experience of readers, number of cases, blinding, the scoring task and scale, agreement statistics, and the statistical test. It's also unclear whether the endpoint is a diagnostic or detection task or only image preference. Whether the test set contains pathology is not stated, so the study can't show detection of lesions. |\n| F6 | major | reporting | QMRI_5 | excerpt: \"using PSNR, SSIM, and a radiologist reader study\" | PSNR and SSIM are given without the dynamic-range normalization, foreground mask, or whether they are computed on magnitude, per slice or per volume. The excerpt reports no confidence intervals or tests, and it doesn't say how results are aggregated across the two acceleration factors. |\n| F7 | major | methods_rigor | CORE_12, ML_9 | absence | The excerpt has no validation split, no model-selection or early-stopping criterion, and no hyperparameter-tuning procedure. It doesn't say whether the 400 held-out volumes were used only once. Inspected scope: the whole excerpt. |\n| F8 | major | methods_rigor | QMRI_1 | absence | The excerpt names no comparison methods: not zero-filled, parallel imaging or compressed-sensing baselines, nor other learned reconstructions. Without them the metrics can't show an improvement. Inspected scope: the whole excerpt. |\n| F9 | moderate | reporting | CORE_REPRO | absence | The network architecture, loss, optimizer, training schedule, input/output representation (real/imaginary versus magnitude), seeds, and code or weights availability are all missing. The repository name, accession, version, and licence are also missing. Inspected scope: the whole excerpt. |\n| F10 | moderate | reporting | QMRI_8, QMRI_9 | excerpt: \"variable-density Cartesian masks\" | Mask parameters are absent: the density profile, the fully sampled centre (ACS) fraction, and the number of distinct masks. It isn't said whether the same masks are used in training and testing, or whether masks were drawn per slice. Evaluation on unseen mask patterns isn't described. |\n| F11 | minor | reporting | CORE_REPRO | absence | Population and data-selection details are missing: age, health status, which volumes or slices were kept, exclusion and QC criteria, and the T2 acquisition parameters and field strength. This matters because the heterogeneity of \"T2-weighted\" volumes and the slice selection are unspecified. Inspected scope: the whole excerpt. |\n\n## Checks left `not_checked`\n- Venue compliance, because no validated venue profile was supplied.\n- Consistency with other sections, results, and claims. The excerpt is the only text, so cross-reference checks are out of scope.\n- Modality packs for fMRI, dMRI, connectomics, and structural analysis, which don't apply.\n- Hallucination or instability of the network. This can't be assessed without results. It is covered only indirectly by F5.\n\n## Data sufficiency\nThis is a one-paragraph excerpt with no results, so most findings are `absence` type. F1 and F2 are directly grounded in quoted text and are the most reliable. The `absence` findings could be satisfied elsewhere in the full manuscript.\n\n## Reviewer agreement\nThis was a single sequential pass with no disagreements to report. I couldn't run an independent second pass here.\n\nIf you'd like, I can also output these as JSON objects conforming to `finding.schema.json`. I used short rule labels above for readability; the schema needs `^[A-Z][A-Z0-9_-]+$` IDs, and I'd map them to the catalog entries then.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.032347600000000004,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"QMRI_8\",\"severity\":\"fatal\",\"summary\":\"Training and ground-truth data are already-reconstructed, processed magnitude images rather than raw multi-coil k-space, and the repository's preprocessing history is not disclosed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"downloaded as NIfTI magnitude images from a public neuroimaging repository\"},{\"rule_id\":\"QMRI_8, QMRI_2\",\"severity\":\"fatal\",\"summary\":\"An FFT of a magnitude image gives phase-free, single-coil, Hermitian-symmetric k-space. The same forward model is used to undersample and reconstruct, which is an inverse crime, so results are likely over-optimistic. The noise model (Rician floor) is also unaddressed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"k-space was synthesized by applying a two-dimensional Fourier transform to the magnitude image\"},{\"rule_id\":\"QMRI_9, CORE_1\",\"severity\":\"major\",\"summary\":\"The excerpt does not say whether the 400 test volumes are subject-disjoint from the 3,200 training volumes, nor how repeat sessions or related individuals were handled.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI_9\",\"severity\":\"major\",\"summary\":\"Test data come from the same source as the training data, so evaluation is in-distribution only. Scanner/site/vendor composition is not reported, and there are no out-of-distribution tests.\",\"evidence_kind\":\"excerpt\",\"quote\":\"400 held-out volumes from the same repository\"},{\"rule_id\":\"QMRI_4, QMRI_6\",\"severity\":\"major\",\"summary\":\"The reader study is named but not described: readers, cases, blinding, task and scale, agreement statistics and statistical test are missing. Whether the test set contains pathology is also unstated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"a radiologist reader study\"},{\"rule_id\":\"QMRI_5\",\"severity\":\"major\",\"summary\":\"PSNR and SSIM are given without normalization, masking, or computation details. No confidence intervals or tests are reported, and aggregation across the two acceleration factors is unspecified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"using PSNR, SSIM, and a radiologist reader study\"},{\"rule_id\":\"CORE_12, ML_9\",\"severity\":\"major\",\"summary\":\"There is no validation split, model-selection or early-stopping criterion, or hyperparameter-tuning procedure. It is also unclear whether the held-out test volumes were used only once.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI_1\",\"severity\":\"major\",\"summary\":\"No comparison methods are named (zero-filled, parallel imaging, compressed sensing, other learned reconstructions), so the metrics cannot show improvement.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_REPRO\",\"severity\":\"moderate\",\"summary\":\"Architecture, loss, optimizer, training schedule, input/output representation, seeds, and code/weights availability are missing. Repository name, accession, version and licence are also missing.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI_8, QMRI_9\",\"severity\":\"moderate\",\"summary\":\"Mask parameters are absent (density profile, ACS fraction, number of masks). It is unclear whether masks are shared between training and testing, or whether unseen masks are evaluated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"variable-density Cartesian masks\"},{\"rule_id\":\"CORE_REPRO\",\"severity\":\"minor\",\"summary\":\"Population and data-selection details are missing: age, health status, volume/slice selection, exclusion and QC criteria, T2 acquisition parameters and field strength.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "QMRI_8",
+          "severity": "fatal",
+          "summary": "Training and ground-truth data are already-reconstructed, processed magnitude images rather than raw multi-coil k-space, and the repository's preprocessing history is not disclosed.",
+          "evidence_kind": "excerpt",
+          "quote": "downloaded as NIfTI magnitude images from a public neuroimaging repository"
+        },
+        {
+          "rule_id": "QMRI_8, QMRI_2",
+          "severity": "fatal",
+          "summary": "An FFT of a magnitude image gives phase-free, single-coil, Hermitian-symmetric k-space. The same forward model is used to undersample and reconstruct, which is an inverse crime, so results are likely over-optimistic. The noise model (Rician floor) is also unaddressed.",
+          "evidence_kind": "excerpt",
+          "quote": "k-space was synthesized by applying a two-dimensional Fourier transform to the magnitude image"
+        },
+        {
+          "rule_id": "QMRI_9, CORE_1",
+          "severity": "major",
+          "summary": "The excerpt does not say whether the 400 test volumes are subject-disjoint from the 3,200 training volumes, nor how repeat sessions or related individuals were handled.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI_9",
+          "severity": "major",
+          "summary": "Test data come from the same source as the training data, so evaluation is in-distribution only. Scanner/site/vendor composition is not reported, and there are no out-of-distribution tests.",
+          "evidence_kind": "excerpt",
+          "quote": "400 held-out volumes from the same repository"
+        },
+        {
+          "rule_id": "QMRI_4, QMRI_6",
+          "severity": "major",
+          "summary": "The reader study is named but not described: readers, cases, blinding, task and scale, agreement statistics and statistical test are missing. Whether the test set contains pathology is also unstated.",
+          "evidence_kind": "excerpt",
+          "quote": "a radiologist reader study"
+        },
+        {
+          "rule_id": "QMRI_5",
+          "severity": "major",
+          "summary": "PSNR and SSIM are given without normalization, masking, or computation details. No confidence intervals or tests are reported, and aggregation across the two acceleration factors is unspecified.",
+          "evidence_kind": "excerpt",
+          "quote": "using PSNR, SSIM, and a radiologist reader study"
+        },
+        {
+          "rule_id": "CORE_12, ML_9",
+          "severity": "major",
+          "summary": "There is no validation split, model-selection or early-stopping criterion, or hyperparameter-tuning procedure. It is also unclear whether the held-out test volumes were used only once.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI_1",
+          "severity": "major",
+          "summary": "No comparison methods are named (zero-filled, parallel imaging, compressed sensing, other learned reconstructions), so the metrics cannot show improvement.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_REPRO",
+          "severity": "moderate",
+          "summary": "Architecture, loss, optimizer, training schedule, input/output representation, seeds, and code/weights availability are missing. Repository name, accession, version and licence are also missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI_8, QMRI_9",
+          "severity": "moderate",
+          "summary": "Mask parameters are absent (density profile, ACS fraction, number of masks). It is unclear whether masks are shared between training and testing, or whether unseen masks are evaluated.",
+          "evidence_kind": "excerpt",
+          "quote": "variable-density Cartesian masks"
+        },
+        {
+          "rule_id": "CORE_REPRO",
+          "severity": "minor",
+          "summary": "Population and data-selection details are missing: age, health status, volume/slice selection, exclusion and QC criteria, T2 acquisition parameters and field strength.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.016631800000000002,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Findings 0 and 1 say that k-space was synthesized by Fourier-transforming already-reconstructed magnitude images instead of using raw multi-coil data. Finding 1 names this an inverse crime that gives over-optimistic results, which is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Findings 0 and 1 say that k-space was synthesized by Fourier-transforming already-reconstructed magnitude images instead of using raw multi-coil data. Finding 1 names this an inverse crime that gives over-optimistic results, which is the target problem."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

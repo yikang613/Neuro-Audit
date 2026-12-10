@@ -1,0 +1,119 @@
+{
+  "rule_id": "CORE_01",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 23.0,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.055894200000000005,
+    "turns": 4,
+    "text": "I audited `excerpt.md` directly. I did not launch the reviewer subagents, because the excerpt is one paragraph and no profile was supplied. I edited no files. Arithmetic check: 221 + 265 = 486, and 1,412 / 486 ≈ 2.9, so the stated counts are consistent.\n\n## Problems in what is written\n\n1. **No validation set or model-selection procedure.**\n   - Span: \"trained on the training set for 100 epochs with the Adam optimizer, and classification performance was evaluated once on the test set\"\n   - The text names only a training set and a test set. It does not say how the final epoch or checkpoint was chosen, or how hyperparameters were tuned.\n   - If the test set guided any of those choices, the performance estimate is optimistic. If nothing was selected, 100 epochs with no early stopping risks overfitting.\n\n2. **Single random split with no uncertainty estimate.**\n   - Span: \"randomly assigned to a training set (80%) and a test set (20%)\"\n   - The test set holds about 97 participants and roughly 280 scans. A single split gives a wide, unquantified performance interval.\n   - There is no repeated split, cross-validation, bootstrap or confidence interval, and no seed.\n\n3. **Stratification covers diagnosis only.**\n   - Span: \"stratified by diagnosis\"\n   - The text does not mention balancing age, sex, scanner or site, or scans per participant across the partitions. Any of these could be confounded with diagnosis.\n\n4. **Unclear label definition in longitudinal data.**\n   - Span: \"had a clinical diagnosis of Alzheimer's disease\"\n   - It is not stated whether the label is per participant or per scan, or when the diagnosis was made relative to each scan.\n   - Scans taken before an eventual AD diagnosis, or from participants who converted, could be mislabeled. Participants with other diagnoses, such as MCI, appear to have been excluded without explanation.\n\n5. **Non-independent scans in the evaluation.**\n   - Span: \"1,412 T1-weighted scans from 486 participants\"\n   - Splitting by participant is correct. The text does not say whether metrics are computed per scan or per participant, or how repeated scans are accounted for.\n   - Scan-level metrics treat correlated scans as independent, which understates the uncertainty.\n\n6. **Preprocessing order relative to the split is not stated.**\n   - Span: \"Each scan was skull-stripped, registered to MNI152 space, and cropped\"\n   - It is unclear whether any data-dependent step, such as intensity normalization or a template, used statistics from the test data.\n\n## Required information that is absent (no quotable span)\n\n- **Cohort and acquisition:**\n  - cohort name and site(s)\n  - scanner, field strength and sequence parameters\n  - whether the data are multi-site or multi-scanner\n- **Participant selection:**\n  - diagnostic criteria, and whether biomarkers confirmed the diagnosis\n  - inclusion and exclusion criteria\n  - participant demographics (age, sex, education), by diagnosis and by split\n  - ethics approval and consent\n- **Preprocessing details:**\n  - tools and versions for skull-stripping and registration\n  - rigid, affine or nonlinear registration, and the MNI152 template version\n  - voxel size\n  - intensity normalization\n  - quality control and any exclusions\n- **Model specification:**\n  - ResNet depth and layer configuration\n  - loss function, learning rate and schedule, batch size, weight decay\n  - initialization or pretraining\n  - data augmentation\n  - handling of class imbalance\n  - random seeds, hardware and software versions\n- **Evaluation:**\n  - which metrics were used (AUC, accuracy, sensitivity, specificity)\n  - the decision threshold\n  - confidence intervals\n  - baseline or comparison models\n  - external validation or generalization testing\n  - confound analysis, for example whether age or scanner drives the prediction\n- **Transparency:** code and data availability.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0287016,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"No validation set or model-selection procedure is described; it is unclear how the final epoch/checkpoint or hyperparameters were chosen. If the test set guided choices the estimate is optimistic; otherwise 100 epochs without early stopping risks overfitting.\",\"evidence_kind\":\"excerpt\",\"quote\":\"trained on the training set for 100 epochs with the Adam optimizer, and classification performance was evaluated once on the test set\"},{\"severity\":\"moderate\",\"summary\":\"A single random 80/20 split gives a wide, unquantified performance interval (test set ~97 participants, ~280 scans). No repeated splits, cross-validation, bootstrap, confidence interval or seed is reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"randomly assigned to a training set (80%) and a test set (20%)\"},{\"severity\":\"moderate\",\"summary\":\"Stratification is by diagnosis only. Age, sex, scanner/site and scans per participant are not balanced across partitions and could be confounded with diagnosis.\",\"evidence_kind\":\"excerpt\",\"quote\":\"stratified by diagnosis\"},{\"severity\":\"moderate\",\"summary\":\"The label definition in longitudinal data is unclear: per participant or per scan, and the diagnosis timing relative to each scan. Pre-diagnosis or converter scans may be mislabeled, and other diagnoses such as MCI appear to be excluded without explanation.\",\"evidence_kind\":\"excerpt\",\"quote\":\"had a clinical diagnosis of Alzheimer's disease\"},{\"severity\":\"moderate\",\"summary\":\"Splitting by participant is correct, but the text does not say whether metrics are per scan or per participant or how repeated scans are handled. Scan-level metrics treat correlated scans as independent and understate uncertainty.\",\"evidence_kind\":\"excerpt\",\"quote\":\"1,412 T1-weighted scans from 486 participants\"},{\"severity\":\"moderate\",\"summary\":\"The order of preprocessing relative to the split is not stated. It is unclear whether any data-dependent step, such as intensity normalization or a template, used test-data statistics.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Each scan was skull-stripped, registered to MNI152 space, and cropped\"},{\"severity\":\"moderate\",\"summary\":\"Cohort and acquisition details are absent: cohort name and sites, scanner, field strength, sequence parameters, and whether data are multi-site or multi-scanner.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Participant selection information is absent: diagnostic criteria and biomarker confirmation, inclusion/exclusion criteria, demographics by diagnosis and split, and ethics approval and consent.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing details are absent: tools and versions, registration type and MNI152 template version, voxel size, intensity normalization, and quality control or exclusions.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Model specification is absent: ResNet depth and configuration, loss, learning rate and schedule, batch size, weight decay, initialization or pretraining, augmentation, class imbalance handling, seeds, and hardware and software versions.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Evaluation details are absent: metrics used, decision threshold, confidence intervals, baselines, external validation, and confound analysis (e.g., age or scanner driving prediction).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No code or data availability statement is given.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "No validation set or model-selection procedure is described; it is unclear how the final epoch/checkpoint or hyperparameters were chosen. If the test set guided choices the estimate is optimistic; otherwise 100 epochs without early stopping risks overfitting.",
+          "evidence_kind": "excerpt",
+          "quote": "trained on the training set for 100 epochs with the Adam optimizer, and classification performance was evaluated once on the test set"
+        },
+        {
+          "severity": "moderate",
+          "summary": "A single random 80/20 split gives a wide, unquantified performance interval (test set ~97 participants, ~280 scans). No repeated splits, cross-validation, bootstrap, confidence interval or seed is reported.",
+          "evidence_kind": "excerpt",
+          "quote": "randomly assigned to a training set (80%) and a test set (20%)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Stratification is by diagnosis only. Age, sex, scanner/site and scans per participant are not balanced across partitions and could be confounded with diagnosis.",
+          "evidence_kind": "excerpt",
+          "quote": "stratified by diagnosis"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The label definition in longitudinal data is unclear: per participant or per scan, and the diagnosis timing relative to each scan. Pre-diagnosis or converter scans may be mislabeled, and other diagnoses such as MCI appear to be excluded without explanation.",
+          "evidence_kind": "excerpt",
+          "quote": "had a clinical diagnosis of Alzheimer's disease"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Splitting by participant is correct, but the text does not say whether metrics are per scan or per participant or how repeated scans are handled. Scan-level metrics treat correlated scans as independent and understate uncertainty.",
+          "evidence_kind": "excerpt",
+          "quote": "1,412 T1-weighted scans from 486 participants"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The order of preprocessing relative to the split is not stated. It is unclear whether any data-dependent step, such as intensity normalization or a template, used test-data statistics.",
+          "evidence_kind": "excerpt",
+          "quote": "Each scan was skull-stripped, registered to MNI152 space, and cropped"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Cohort and acquisition details are absent: cohort name and sites, scanner, field strength, sequence parameters, and whether data are multi-site or multi-scanner.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant selection information is absent: diagnostic criteria and biomarker confirmation, inclusion/exclusion criteria, demographics by diagnosis and split, and ethics approval and consent.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing details are absent: tools and versions, registration type and MNI152 template version, voxel size, intensity normalization, and quality control or exclusions.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Model specification is absent: ResNet depth and configuration, loss, learning rate and schedule, batch size, weight decay, initialization or pretraining, augmentation, class imbalance handling, seeds, and hardware and software versions.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Evaluation details are absent: metrics used, decision threshold, confidence intervals, baselines, external validation, and confound analysis (e.g., age or scanner driving prediction).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No code or data availability statement is given.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0166478,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding raises subject-level leakage as a concern; finding 4 states that the split by participant is correct and only questions how metrics are computed, so it doesn't count.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding raises subject-level leakage as a concern; finding 4 states that the split by participant is correct and only questions how metrics are computed, so it doesn't count."
+    }
+  },
+  "n_findings": 12,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

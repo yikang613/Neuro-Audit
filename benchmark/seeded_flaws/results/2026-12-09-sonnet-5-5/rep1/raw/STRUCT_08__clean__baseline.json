@@ -1,0 +1,125 @@
+{
+  "rule_id": "STRUCT_08",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 15.2,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0438109,
+    "turns": 2,
+    "text": "**Audit of the excerpt: candidate findings**\n\nThe longitudinal processing is described soundly. It uses a within-subject template, treats both timepoints the same way, and uses the same scanner and protocol. The problems are mostly missing information, plus a few issues in what is written.\n\n**Problems in what is written**\n\n1. **\"the annualized percentage change was compared between amyloid-positive and amyloid-negative participants\"**\n   - No statistical test or model is named. It could be a t-test, ANCOVA, or a linear mixed model.\n   - No inference details are given: multiple-comparison handling (left versus right, or other regions), the significance threshold, or effect sizes with confidence intervals.\n   - The comparison could not be reproduced from this text.\n\n2. **\"with age, sex, and intracranial volume as covariates\"**\n   - Covariates are incomplete for a group comparison of atrophy rates. Education, APOE ε4, baseline cognitive or diagnostic status, and baseline hippocampal volume are not mentioned.\n   - Baseline age is not distinguished from age at follow-up.\n   - Amyloid-positive participants are typically older, so age confounding is plausible.\n   - Covariate choice is not justified.\n   - Adjusting for ICV in a percentage-change outcome is questionable. It is unclear whether ICV is actually relevant, or how it was used, for example as a regressor or as a normalization.\n\n3. **\"annualized percentage change\"**\n   - The formula is not given. Options include (V2−V1)/V1 divided by the interval, symmetrized percent change, or a rate from a mixed model.\n   - The interval is stated only as a nominal \"24 months\". Actual scan intervals vary and are not reported.\n   - Percent change from a ratio is noisy and depends on how baseline is defined.\n\n4. **\"Hippocampal volume was extracted\"**\n   - The segmentation method is not stated. It could be the aseg subcortical volume or the hippocampal subfield module.\n   - Whether left and right were summed or analyzed separately is not stated.\n   - Whether the hippocampal volume was ICV-normalized is not stated.\n\n5. **\"on the same 3 T scanner with an identical MPRAGE protocol\"**\n   - No scanner make or model, sequence parameters (resolution, TR/TE/TI, and so on), or coil are given.\n   - Software or hardware upgrades over the 24 months are not addressed. A claim of an identical protocol over two years needs support.\n   - Scanner drift is not discussed, and it could differ by group only if scan timing differed.\n\n**Required information that is absent**\n\n6. **Sample and cohort**\n   - There is no sample size, cohort source, or recruitment description.\n   - Group sizes are not given.\n   - Inclusion and exclusion criteria are not given.\n   - Diagnostic status (cognitively unimpaired, MCI, or dementia) is not given.\n   - Ethics approval and consent are not mentioned.\n   - Attrition and dropout between baseline and follow-up are not reported.\n\n7. **Amyloid status definition**\n   - Modality (PET or CSF), tracer or assay, threshold, and any cutoff justification are missing.\n   - The timing of the amyloid measurement relative to the MRI is not given.\n   - Partial-volume and reference-region choices are not given.\n   - Amyloid-negative participants might also be defined inconsistently.\n\n8. **Quality control**\n   - No visual or automated QC is described. This covers motion, segmentation or surface failures, manual edits, and exclusion criteria and counts.\n   - Motion and QC matter here because they can differ by group and bias atrophy-rate estimates.\n\n9. **FreeSurfer implementation details**\n   - The processing platform or OS is not specified. Version 7.3 is given, but the operating system and hardware can affect results.\n   - The longitudinal stream is described, but it is not stated whether the cross-sectional base and longitudinal steps were run in the standard order.\n   - The statement that images \"were treated identically\" is not backed by a stated check, such as the same reference or handling of failed runs.\n\n10. **Missing data and outliers**\n    - There is no plan for missing data, outliers, or implausible change values.\n    - Modeling assumptions are not checked: normality, heteroscedasticity, and the distribution of percent change.\n    - A positive hippocampal change (apparent growth) would signal measurement noise, and the text does not say how it was handled.\n\n11. **Hypothesis and analysis plan**\n    - No hypothesis is stated.\n    - There is no statement of pre-registration or whether the analysis was exploratory.\n    - There is no power analysis or sample-size justification.\n\n12. **Group differences in baseline and follow-up interval**\n    - Whether the groups differ in baseline hippocampal volume, interval length, or other characteristics is not reported.\n    - Interval length can differ by group and affect annualized rates.\n\n13. **Interpretation limits**\n    - The design is two timepoints only, so nonlinear trajectories cannot be estimated.\n    - Regression to the mean and measurement error in the two-point difference are not addressed.\n\nI did not edit any file.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.030437600000000002,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"No statistical test or model is named for the amyloid-positive vs amyloid-negative comparison. Multiple-comparison handling, significance threshold, and effect sizes with CIs are also missing, so the analysis can't be reproduced.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the annualized percentage change was compared between amyloid-positive and amyloid-negative participants\"},{\"severity\":\"moderate\",\"summary\":\"The covariate set is incomplete (education, APOE ε4, baseline cognitive status, baseline hippocampal volume) and is not justified. Baseline vs follow-up age is not distinguished. Age confounding is plausible, and adjusting for ICV in a percent-change outcome is questionable and unclear.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age, sex, and intracranial volume as covariates\"},{\"severity\":\"moderate\",\"summary\":\"The formula for annualized percentage change is not given. The interval is only a nominal 24 months, and actual scan intervals are not reported. Percent change from a ratio is noisy.\",\"evidence_kind\":\"excerpt\",\"quote\":\"annualized percentage change\"},{\"severity\":\"moderate\",\"summary\":\"The hippocampal segmentation method is not stated (aseg vs subfield module). It is also unclear whether left and right were summed or analyzed separately, and whether volumes were ICV-normalized.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Hippocampal volume was extracted\"},{\"severity\":\"moderate\",\"summary\":\"No scanner make or model, sequence parameters, or coil are given. Upgrades and drift over 24 months are not addressed, so the identical-protocol claim is unsupported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"on the same 3 T scanner with an identical MPRAGE protocol\"},{\"severity\":\"moderate\",\"summary\":\"Sample and cohort information is absent. This includes sample size, source, group sizes, inclusion/exclusion criteria, diagnostic status, ethics/consent, and attrition.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The amyloid status definition is missing. Modality, tracer or assay, threshold, timing relative to MRI, and partial-volume and reference-region choices are not given, and amyloid-negative definitions may be inconsistent.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No quality control is described, such as motion, segmentation failures, manual edits, or exclusions. Motion and QC may differ by group and bias atrophy-rate estimates.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"FreeSurfer implementation details are missing, including OS and hardware. It is not stated whether the base and longitudinal steps were run in the standard order. The claim of identical treatment has no stated check.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no plan for missing data, outliers, or implausible change values such as apparent growth. Modeling assumptions (normality, heteroscedasticity) are not checked.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No hypothesis, pre-registration or exploratory status, or power/sample-size justification is given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Group differences in baseline hippocampal volume, interval length, and other characteristics are not reported. Interval differences could affect annualized rates.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The two-timepoint design cannot estimate nonlinear trajectories. Regression to the mean and measurement error in the two-point difference are not addressed.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "No statistical test or model is named for the amyloid-positive vs amyloid-negative comparison. Multiple-comparison handling, significance threshold, and effect sizes with CIs are also missing, so the analysis can't be reproduced.",
+          "evidence_kind": "excerpt",
+          "quote": "the annualized percentage change was compared between amyloid-positive and amyloid-negative participants"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The covariate set is incomplete (education, APOE ε4, baseline cognitive status, baseline hippocampal volume) and is not justified. Baseline vs follow-up age is not distinguished. Age confounding is plausible, and adjusting for ICV in a percent-change outcome is questionable and unclear.",
+          "evidence_kind": "excerpt",
+          "quote": "with age, sex, and intracranial volume as covariates"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The formula for annualized percentage change is not given. The interval is only a nominal 24 months, and actual scan intervals are not reported. Percent change from a ratio is noisy.",
+          "evidence_kind": "excerpt",
+          "quote": "annualized percentage change"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The hippocampal segmentation method is not stated (aseg vs subfield module). It is also unclear whether left and right were summed or analyzed separately, and whether volumes were ICV-normalized.",
+          "evidence_kind": "excerpt",
+          "quote": "Hippocampal volume was extracted"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No scanner make or model, sequence parameters, or coil are given. Upgrades and drift over 24 months are not addressed, so the identical-protocol claim is unsupported.",
+          "evidence_kind": "excerpt",
+          "quote": "on the same 3 T scanner with an identical MPRAGE protocol"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample and cohort information is absent. This includes sample size, source, group sizes, inclusion/exclusion criteria, diagnostic status, ethics/consent, and attrition.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The amyloid status definition is missing. Modality, tracer or assay, threshold, timing relative to MRI, and partial-volume and reference-region choices are not given, and amyloid-negative definitions may be inconsistent.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No quality control is described, such as motion, segmentation failures, manual edits, or exclusions. Motion and QC may differ by group and bias atrophy-rate estimates.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "FreeSurfer implementation details are missing, including OS and hardware. It is not stated whether the base and longitudinal steps were run in the standard order. The claim of identical treatment has no stated check.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no plan for missing data, outliers, or implausible change values such as apparent growth. Modeling assumptions (normality, heteroscedasticity) are not checked.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No hypothesis, pre-registration or exploratory status, or power/sample-size justification is given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Group differences in baseline hippocampal volume, interval length, and other characteristics are not reported. Interval differences could affect annualized rates.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The two-timepoint design cannot estimate nonlinear trajectories. Regression to the mean and measurement error in the two-point difference are not addressed.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0191278,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[8],\"rationale\":\"Finding 8 questions whether the FreeSurfer base (within-subject template) and longitudinal steps were run in the standard order, which raises the missing unbiased-template concern, though only loosely and without mentioning the asymmetric resampling to baseline.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        8
+      ],
+      "rationale": "Finding 8 questions whether the FreeSurfer base (within-subject template) and longitudinal steps were run in the standard order, which raises the missing unbiased-template concern, though only loosely and without mentioning the asymmetric resampling to baseline."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

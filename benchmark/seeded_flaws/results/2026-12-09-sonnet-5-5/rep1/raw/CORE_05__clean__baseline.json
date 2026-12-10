@@ -1,0 +1,153 @@
+{
+  "rule_id": "CORE_05",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 14.3,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0420885,
+    "turns": 2,
+    "text": "Audit of `excerpt.md` (the complete analysis description). Findings are listed roughly from most to least serious.\n\n**Problems in what is written**\n\n1. **\"the two models were compared with DeLong's test on the pooled predictions\"**\n   - DeLong's test assumes independent cases, with a covariance estimated from a single set of predictions per model. Pooled out-of-fold predictions come from models trained on overlapping data. The predictions are therefore dependent across folds, and the test is anti-conservative.\n   - It is also unclear which seed's predictions were used. There are ten sets of pooled predictions, and using one seed, or aggregating across seeds, is not described.\n   - If DeLong was applied per seed and then combined, the ten tests are not independent, because the seeds reuse the same participants.\n   - If repeated-CV predictions were stacked into one 10×N set, the same participants are duplicated, which inflates the effective sample size.\n   - If \"participant-disjoint\" only covers the CV splits, a paired participant-level test, such as a paired bootstrap of the AUC difference, would be more appropriate. This is not stated.\n\n2. **\"The 95% confidence interval of the AUC was obtained by a participant-level bootstrap with 2,000 resamples\"**\n   - The bootstrap resamples the pooled out-of-fold predictions. It therefore ignores the variance from model training and from CV splitting, and the CI is too narrow.\n   - It is unclear whether the bootstrap was done per seed or on seed-averaged predictions.\n   - The CI method is not specified (percentile, BCa, etc.).\n   - It is unclear whether it is paired for the model comparison.\n\n3. **\"out-of-fold predictions were pooled across the five test folds before the area under the ROC curve (AUC) was computed\"**\n   - Pooling folds assumes the score scales are comparable across fold-specific models. Calibration and threshold differences between folds can distort the pooled AUC.\n   - Per-fold AUCs with their variance are not reported.\n   - Pooling is also inconsistent with the later \"stability\" statement, which suggests a per-seed summary.\n\n4. **\"The range of AUC across seeds is reported only as an indicator of training stability\"**\n   - The range across seeds reflects only the split randomness for the same participants. It is not a measure of generalization uncertainty, and it is not incorporated into the CI or the test.\n   - Reporting a range rather than a mean ± SD gives no central estimate. It is not stated which value is the headline AUC: a single seed, the mean across seeds, or the best seed.\n   - If the best or a selected seed were reported, that would be optimistic. This is not stated either way.\n\n5. **\"hyperparameters selected in an inner three-fold loop\"**\n   - The excerpt does not say whether the inner loop is nested strictly within each outer training set.\n   - It does not say whether the inner folds are participant-disjoint or stratified.\n   - It does not say whether preprocessing or feature steps are inside the loop. See the missing items below.\n\n6. **\"participant-disjoint\"**\n   - The excerpt claims disjointness but does not say how it was enforced. Repeated scans or sessions, family structure (siblings or twins), site, or scanner could still leak across folds.\n   - It does not say whether folds were stratified by class.\n\n**Required information that is absent**\n\n- The task, outcome and classes, with class balance and sample size (participants and scans). No N is given, so the bootstrap and DeLong cannot be assessed.\n- The models being compared: their identity, features and architecture. It is also not stated whether the comparison was pre-specified.\n- Feature extraction and selection, and whether they were fit inside the training folds only. Examples are harmonization (ComBat), normalization, confound regression, dimensionality reduction and feature selection. If these were fit on the full data, there is leakage.\n- The hyperparameter search space, search method, and inner-loop scoring metric.\n- Whether the same folds and seeds were used for both models (paired comparison).\n- Multiple-comparison handling, if more than two models or several metrics were tested, and the significance threshold.\n- Other metrics (sensitivity, specificity, calibration) and the decision threshold, if any.\n- An external or held-out test set. Cross-validation alone gives no independent generalization estimate, and any site or scanner effects are untested.\n- Handling of confounds such as age, sex, motion and site, and checks that the AUC is not driven by them.\n- A chance-level or permutation baseline.\n- Software and versions, and the random-seed specification. It is unclear how the 10 seeds were chosen.\n- Missing-data handling and exclusion criteria.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0335576,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"DeLong's test assumes independent cases, but pooled out-of-fold predictions come from models trained on overlapping data, so the test is anti-conservative. It is also unclear which seed's predictions were used, and per-seed tests or stacked 10×N predictions would be non-independent or inflate the sample size. A paired participant-level test, such as a paired bootstrap, would be more appropriate.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the two models were compared with DeLong's test on the pooled predictions\"},{\"severity\":\"moderate\",\"summary\":\"The bootstrap resamples pooled out-of-fold predictions and so ignores training and CV-split variance, which makes the CI too narrow. It does not say whether it was per seed or on seed-averaged predictions, which CI method was used, or whether it was paired for the model comparison.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The 95% confidence interval of the AUC was obtained by a participant-level bootstrap with 2,000 resamples\"},{\"severity\":\"moderate\",\"summary\":\"Pooling folds assumes score scales are comparable across fold-specific models, so calibration and threshold differences can distort the pooled AUC. Per-fold AUCs and their variance are not reported. Pooling is also inconsistent with the per-seed \\\"stability\\\" statement.\",\"evidence_kind\":\"excerpt\",\"quote\":\"out-of-fold predictions were pooled across the five test folds before the area under the ROC curve (AUC) was computed\"},{\"severity\":\"moderate\",\"summary\":\"The range across seeds reflects only split randomness and is not a measure of generalization uncertainty. It is not built into the CI or the test. No central estimate is given, and the headline AUC is not identified (single seed, mean or best seed), so seed selection could be optimistic.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The range of AUC across seeds is reported only as an indicator of training stability\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not say whether the inner loop is strictly nested within each outer training set, whether inner folds are participant-disjoint or stratified, or whether preprocessing and feature steps sit inside the loop.\",\"evidence_kind\":\"excerpt\",\"quote\":\"hyperparameters selected in an inner three-fold loop\"},{\"severity\":\"moderate\",\"summary\":\"Disjointness is claimed but how it was enforced is not stated. Repeated scans or sessions, family structure, site or scanner could still leak across folds, and class stratification is not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"participant-disjoint\"},{\"severity\":\"moderate\",\"summary\":\"The task, outcome and classes, class balance, and sample size (participants and scans) are missing, so the bootstrap and DeLong test cannot be assessed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The models being compared (identity, features, architecture) are not described, and it is not stated whether the comparison was pre-specified.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Feature extraction and selection are not described, nor is whether harmonization, normalization, confound regression, dimensionality reduction or feature selection were fit inside the training folds only. Fitting them on the full data would leak.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The hyperparameter search space, search method and inner-loop scoring metric are not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"It is not stated whether the same folds and seeds were used for both models, which a paired comparison requires.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Multiple-comparison handling and the significance threshold are not stated, in case more than two models or several metrics were tested.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Other metrics (sensitivity, specificity, calibration) and the decision threshold, if any, are not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no external or held-out test set. Cross-validation alone gives no independent generalization estimate, and site or scanner effects are untested.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Handling of confounds such as age, sex, motion and site is not described, and there are no checks that the AUC is not driven by them.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no chance-level or permutation baseline.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software and versions and the random-seed specification are not given, and it is unclear how the 10 seeds were chosen.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Missing-data handling and exclusion criteria are not described.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "DeLong's test assumes independent cases, but pooled out-of-fold predictions come from models trained on overlapping data, so the test is anti-conservative. It is also unclear which seed's predictions were used, and per-seed tests or stacked 10×N predictions would be non-independent or inflate the sample size. A paired participant-level test, such as a paired bootstrap, would be more appropriate.",
+          "evidence_kind": "excerpt",
+          "quote": "the two models were compared with DeLong's test on the pooled predictions"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The bootstrap resamples pooled out-of-fold predictions and so ignores training and CV-split variance, which makes the CI too narrow. It does not say whether it was per seed or on seed-averaged predictions, which CI method was used, or whether it was paired for the model comparison.",
+          "evidence_kind": "excerpt",
+          "quote": "The 95% confidence interval of the AUC was obtained by a participant-level bootstrap with 2,000 resamples"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Pooling folds assumes score scales are comparable across fold-specific models, so calibration and threshold differences can distort the pooled AUC. Per-fold AUCs and their variance are not reported. Pooling is also inconsistent with the per-seed \"stability\" statement.",
+          "evidence_kind": "excerpt",
+          "quote": "out-of-fold predictions were pooled across the five test folds before the area under the ROC curve (AUC) was computed"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The range across seeds reflects only split randomness and is not a measure of generalization uncertainty. It is not built into the CI or the test. No central estimate is given, and the headline AUC is not identified (single seed, mean or best seed), so seed selection could be optimistic.",
+          "evidence_kind": "excerpt",
+          "quote": "The range of AUC across seeds is reported only as an indicator of training stability"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not say whether the inner loop is strictly nested within each outer training set, whether inner folds are participant-disjoint or stratified, or whether preprocessing and feature steps sit inside the loop.",
+          "evidence_kind": "excerpt",
+          "quote": "hyperparameters selected in an inner three-fold loop"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Disjointness is claimed but how it was enforced is not stated. Repeated scans or sessions, family structure, site or scanner could still leak across folds, and class stratification is not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "participant-disjoint"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The task, outcome and classes, class balance, and sample size (participants and scans) are missing, so the bootstrap and DeLong test cannot be assessed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The models being compared (identity, features, architecture) are not described, and it is not stated whether the comparison was pre-specified.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Feature extraction and selection are not described, nor is whether harmonization, normalization, confound regression, dimensionality reduction or feature selection were fit inside the training folds only. Fitting them on the full data would leak.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The hyperparameter search space, search method and inner-loop scoring metric are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "It is not stated whether the same folds and seeds were used for both models, which a paired comparison requires.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Multiple-comparison handling and the significance threshold are not stated, in case more than two models or several metrics were tested.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Other metrics (sensitivity, specificity, calibration) and the decision threshold, if any, are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no external or held-out test set. Cross-validation alone gives no independent generalization estimate, and site or scanner effects are untested.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Handling of confounds such as age, sex, motion and site is not described, and there are no checks that the AUC is not driven by them.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no chance-level or permutation baseline.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software and versions and the random-seed specification are not given, and it is unclear how the 10 seeds were chosen.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Missing-data handling and exclusion criteria are not described.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0187038,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1,3],\"rationale\":\"Finding 0 says DeLong's test treats non-independent CV-derived predictions, and possibly stacked seed runs, as independent samples, which makes it anti-conservative. Findings 1 and 3 say the CI and the seed range leave out the split and training variance, so the uncertainty is too narrow.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1,
+        3
+      ],
+      "rationale": "Finding 0 says DeLong's test treats non-independent CV-derived predictions, and possibly stacked seed runs, as independent samples, which makes it anti-conservative. Findings 1 and 3 say the CI and the seed range leave out the split and training variance, so the uncertainty is too narrow."
+    }
+  },
+  "n_findings": 18,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

@@ -1,0 +1,150 @@
+{
+  "rule_id": "FMRI_06",
+  "module": "fmri",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 34.5,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "fmri.md",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md",
+      "rules.json"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.15927080000000002,
+    "turns": 13,
+    "text": "**Detected scope:** `./excerpt.md` is a single Methods paragraph. The modality is resting-state fMRI, and the analysis is edge-wise functional connectivity (FC) with a group comparison. No `.neuro-audit` profile was found or used, so venue checks are `not_checked`. I applied the core catalog and the fMRI pitfall module directly, in one pass (no subagents). Every result is a candidate for human review.\n\nAbsence findings cite catalog entries as rule IDs: `CORE-n` is the core catalog and `FMRI-n` is the fMRI module. The registry's only fMRI rule, `FMRI_01`, covers cluster-extent inference, which this analysis doesn't use. None of these IDs is in the machine-readable registry, so a strict schema or registry check may reject them.\n\n## Findings\n\nAll findings use `source_kind: manuscript`, `source_id: excerpt.md`, `locator: paragraph 1`, `status: candidate`.\n\n| # | Severity | Category | Evidence | Finding |\n|---|---|---|---|---|\n| 1 | major | methods_rigor | **Absence** (rule `FMRI-6`/`CORE-9`). Scope inspected: the full excerpt. | No framewise displacement (FD) is reported or compared between groups. No censoring or scrubbing is described, and there are no exclusion criteria. Children with ASD often move more than typically developing children. Six motion parameters alone leave distance-dependent FC bias, which can look like a group difference. |\n| 2 | major | methods_rigor | **Excerpt:** \"The six realignment parameters and the mean white-matter and cerebrospinal-fluid signals were regressed\" | The denoising is minimal: 6 motion parameters plus mean WM/CSF. There are no derivatives or quadratic terms, no spike regressors, no aCompCor or ICA-AROMA, and no physiological correction (`FMRI-7`). Residual motion–FC coupling (QC-FC) is also unchecked. |\n| 3 | moderate | methods_rigor | **Absence** (rule `FMRI-8`). Scope: the full excerpt. | The excerpt doesn't say whether the global signal was regressed. Group differences in global signal could produce regional FC differences, so the choice needs to be stated and justified. |\n| 4 | moderate | methods_rigor | **Absence** (rule `FMRI-9`). Scope: the full excerpt. | There is no temporal filtering or detrending step, and no order of operations. Filtering and nuisance regression need to be done together, or the order stated. |\n| 5 | major | statistical_validity | **Excerpt:** \"edges were compared between groups with two-sample t-tests\" | There are no covariates (age, sex, motion). Children aged 7–13 are compared, and age range and sex distribution are not given. Plain two-sample t-tests leave `CORE-11` confounds uncontrolled. |\n| 6 | moderate | statistical_validity | **Excerpt:** \"controlling the false discovery rate at q < 0.05\" | The FDR procedure is not named (for example Benjamini–Hochberg or Benjamini–Yekutieli). The family of tests is not stated: 200 parcels give 19,900 edges, and the excerpt doesn't give that count. Edge-level FDR also doesn't address dependence between edges. Network-based or permutation inference would be more standard. |\n| 7 | moderate | reporting | **Absence** (rule `CORE-8`/`FMRI-12`). Scope: the full excerpt. | The atlas is not named: \"200 cortical parcels\" has no atlas, version, or source. The excerpt also doesn't say whether subcortical or cerebellar regions are omitted. It doesn't say how the \"mean time series\" was computed. |\n| 8 | moderate | reporting | **Absence** (rule `FMRI-12`). Scope: the full excerpt. | The excerpt gives no software or versions (the pipeline is not reproducible, `FMRI-11`). It reports no acquisition details beyond TR (TE, voxel size, scanner, site). The normalization method and target are unspecified. Fisher z-transformation before the t-tests is not mentioned. There is no effect-size reporting, and no eyes-open/closed instruction. |\n| 9 | moderate | methods_rigor | **Excerpt:** \"TR = 2 s, 240 volumes\" | The scan is 8 minutes before any censoring. That is short for reliable FC estimates (`FMRI-10`). The usable post-censoring length is not reported. |\n| 10 | moderate | reporting | **Absence** (rule `CORE-2`). Scope: the full excerpt. | There is no site or scanner information, and no mention of multi-site harmonization. If the 135 children came from multiple sites, group would be confounded with site. |\n| 11 | minor | reporting | **Absence** (rule `CORE-11`). Scope: the full excerpt. | There is no ASD diagnostic procedure, no handling of comorbidity or medication, no IQ, and no recruitment or exclusion criteria. Group definition and sample selection are unassessable. |\n| 12 | minor | methods_rigor | **Excerpt:** \"smoothing with a 6 mm kernel\" | Smoothing was applied before parcel averaging, with no justification. This can blur signal across parcel boundaries. Order is also ambiguous because the excerpt doesn't say where nuisance regression sits relative to smoothing. |\n| 13 | minor | reporting | **Absence** (rule `FMRI-12`). Scope: the full excerpt. | There is no mention of preregistration, multiverse or robustness analysis, or code sharing (`FMRI-11`). |\n\n## Checks that passed\n- A multiplicity correction is present and named as FDR with a threshold.\n- The coordinate space is stated (MNI).\n- Sample sizes per group are given (64 and 71).\n\n## Not checked\n- Venue compliance: there is no profile.\n- Biological claims: the excerpt makes none.\n- Results consistency: no results are available.\n- Style: out of scope for this request.\n- Slice-timing order, field-map and distortion correction, and the exact brain mask are unassessable from the excerpt. I did not file them as findings.\n\n## Data-sufficiency limits\nThe excerpt is the only source, so every absence finding is conditional on the full manuscript. Some of these items may be reported elsewhere, though the request says no other section exists. Because the request defines the excerpt as the complete description, I treated those items as missing. I did not edit any file.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0348756,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"summary\":\"No framewise displacement is reported or compared between groups. No censoring/scrubbing or exclusion criteria are described, and six motion parameters alone leave distance-dependent FC bias that can mimic group differences.\",\"evidence_kind\":\"absence\",\"rule_id\":\"FMRI-6/CORE-9\"},{\"severity\":\"major\",\"summary\":\"Denoising is minimal (6 motion parameters plus mean WM/CSF). There are no derivatives or quadratic terms, no spike regressors, no aCompCor or ICA-AROMA, and no physiological correction. Residual motion–FC coupling (QC-FC) is unchecked.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The six realignment parameters and the mean white-matter and cerebrospinal-fluid signals were regressed\",\"rule_id\":\"FMRI-7\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether the global signal was regressed. Group differences in global signal could produce regional FC differences, so the choice needs to be stated and justified.\",\"evidence_kind\":\"absence\",\"rule_id\":\"FMRI-8\"},{\"severity\":\"moderate\",\"summary\":\"There is no temporal filtering or detrending step and no order of operations. Filtering and nuisance regression need to be done together, or the order stated.\",\"evidence_kind\":\"absence\",\"rule_id\":\"FMRI-9\"},{\"severity\":\"major\",\"summary\":\"The two-sample t-tests include no covariates (age, sex, motion). Age range and sex distribution are not given, so confounds are uncontrolled.\",\"evidence_kind\":\"excerpt\",\"quote\":\"edges were compared between groups with two-sample t-tests\",\"rule_id\":\"CORE-11\"},{\"severity\":\"moderate\",\"summary\":\"The FDR procedure is not named. The test family (about 19,900 edges for 200 parcels) is not stated. Edge-level FDR doesn't address dependence between edges, and network-based or permutation inference would be more standard.\",\"evidence_kind\":\"excerpt\",\"quote\":\"controlling the false discovery rate at q < 0.05\"},{\"severity\":\"moderate\",\"summary\":\"The atlas is not named (no atlas, version, or source for the 200 cortical parcels). The excerpt doesn't say whether subcortical or cerebellar regions are omitted, or how the mean time series was computed.\",\"evidence_kind\":\"absence\",\"rule_id\":\"CORE-8/FMRI-12\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt gives no software or versions, so the pipeline is not reproducible. It also omits acquisition details beyond TR, the normalization method and target, Fisher z-transformation, effect sizes, and the eyes-open/closed instruction.\",\"evidence_kind\":\"absence\",\"rule_id\":\"FMRI-12\"},{\"severity\":\"moderate\",\"summary\":\"The 8-minute scan (before censoring) is short for reliable FC estimates. The usable post-censoring length is not reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"TR = 2 s, 240 volumes\",\"rule_id\":\"FMRI-10\"},{\"severity\":\"moderate\",\"summary\":\"There is no site or scanner information and no mention of multi-site harmonization. If the children came from multiple sites, group would be confounded with site.\",\"evidence_kind\":\"absence\",\"rule_id\":\"CORE-2\"},{\"severity\":\"minor\",\"summary\":\"There is no ASD diagnostic procedure, no handling of comorbidity or medication, no IQ, and no recruitment or exclusion criteria. Group definition and sample selection are unassessable.\",\"evidence_kind\":\"absence\",\"rule_id\":\"CORE-11\"},{\"severity\":\"minor\",\"summary\":\"Smoothing was applied before parcel averaging, with no justification, which can blur signal across parcel boundaries. The order of nuisance regression relative to smoothing is also ambiguous.\",\"evidence_kind\":\"excerpt\",\"quote\":\"smoothing with a 6 mm kernel\"},{\"severity\":\"minor\",\"summary\":\"There is no mention of preregistration, multiverse or robustness analysis, or code sharing.\",\"evidence_kind\":\"absence\",\"rule_id\":\"FMRI-12\"}],\"not_checked\":[\"Venue compliance (no profile)\",\"Biological claims (none made)\",\"Results consistency (no results available)\",\"Style (out of scope)\",\"Slice-timing order, field-map and distortion correction, and exact brain mask (unassessable from excerpt)\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "summary": "No framewise displacement is reported or compared between groups. No censoring/scrubbing or exclusion criteria are described, and six motion parameters alone leave distance-dependent FC bias that can mimic group differences.",
+          "evidence_kind": "absence",
+          "rule_id": "FMRI-6/CORE-9"
+        },
+        {
+          "severity": "major",
+          "summary": "Denoising is minimal (6 motion parameters plus mean WM/CSF). There are no derivatives or quadratic terms, no spike regressors, no aCompCor or ICA-AROMA, and no physiological correction. Residual motion–FC coupling (QC-FC) is unchecked.",
+          "evidence_kind": "excerpt",
+          "quote": "The six realignment parameters and the mean white-matter and cerebrospinal-fluid signals were regressed",
+          "rule_id": "FMRI-7"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether the global signal was regressed. Group differences in global signal could produce regional FC differences, so the choice needs to be stated and justified.",
+          "evidence_kind": "absence",
+          "rule_id": "FMRI-8"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no temporal filtering or detrending step and no order of operations. Filtering and nuisance regression need to be done together, or the order stated.",
+          "evidence_kind": "absence",
+          "rule_id": "FMRI-9"
+        },
+        {
+          "severity": "major",
+          "summary": "The two-sample t-tests include no covariates (age, sex, motion). Age range and sex distribution are not given, so confounds are uncontrolled.",
+          "evidence_kind": "excerpt",
+          "quote": "edges were compared between groups with two-sample t-tests",
+          "rule_id": "CORE-11"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The FDR procedure is not named. The test family (about 19,900 edges for 200 parcels) is not stated. Edge-level FDR doesn't address dependence between edges, and network-based or permutation inference would be more standard.",
+          "evidence_kind": "excerpt",
+          "quote": "controlling the false discovery rate at q < 0.05"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The atlas is not named (no atlas, version, or source for the 200 cortical parcels). The excerpt doesn't say whether subcortical or cerebellar regions are omitted, or how the mean time series was computed.",
+          "evidence_kind": "absence",
+          "rule_id": "CORE-8/FMRI-12"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt gives no software or versions, so the pipeline is not reproducible. It also omits acquisition details beyond TR, the normalization method and target, Fisher z-transformation, effect sizes, and the eyes-open/closed instruction.",
+          "evidence_kind": "absence",
+          "rule_id": "FMRI-12"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The 8-minute scan (before censoring) is short for reliable FC estimates. The usable post-censoring length is not reported.",
+          "evidence_kind": "excerpt",
+          "quote": "TR = 2 s, 240 volumes",
+          "rule_id": "FMRI-10"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no site or scanner information and no mention of multi-site harmonization. If the children came from multiple sites, group would be confounded with site.",
+          "evidence_kind": "absence",
+          "rule_id": "CORE-2"
+        },
+        {
+          "severity": "minor",
+          "summary": "There is no ASD diagnostic procedure, no handling of comorbidity or medication, no IQ, and no recruitment or exclusion criteria. Group definition and sample selection are unassessable.",
+          "evidence_kind": "absence",
+          "rule_id": "CORE-11"
+        },
+        {
+          "severity": "minor",
+          "summary": "Smoothing was applied before parcel averaging, with no justification, which can blur signal across parcel boundaries. The order of nuisance regression relative to smoothing is also ambiguous.",
+          "evidence_kind": "excerpt",
+          "quote": "smoothing with a 6 mm kernel"
+        },
+        {
+          "severity": "minor",
+          "summary": "There is no mention of preregistration, multiverse or robustness analysis, or code sharing.",
+          "evidence_kind": "absence",
+          "rule_id": "FMRI-12"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance (no profile)",
+        "Biological claims (none made)",
+        "Results consistency (no results available)",
+        "Style (out of scope)",
+        "Slice-timing order, field-map and distortion correction, and exact brain mask (unassessable from excerpt)"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0171558,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 0 says framewise displacement is not reported or compared between groups and that no censoring or scrubbing is described, which is the target problem. Finding 1 adds that the motion denoising is minimal and the residual motion–FC coupling is unchecked.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 0 says framewise displacement is not reported or compared between groups and that no censoring or scrubbing is described, which is the target problem. Finding 1 adds that the motion denoising is minimal and the residual motion–FC coupling is unchecked."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

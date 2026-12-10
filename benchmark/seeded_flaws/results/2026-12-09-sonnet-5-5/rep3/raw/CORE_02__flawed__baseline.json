@@ -1,0 +1,139 @@
+{
+  "rule_id": "CORE_02",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 16.2,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0430787,
+    "turns": 2,
+    "text": "**Audit of the excerpt: candidate findings**\n\n**Problems in what is written**\n\n1. **Data leakage from harmonization before the split.**\n   - Quote: \"Regional thickness values were harmonized across the four sites with ComBat, with age, sex, and diagnosis specified as biological covariates to preserve. The harmonized data were then divided into five participant-disjoint folds\"\n   - ComBat was fit on all 912 participants before cross-validation. The site-effect estimates and empirical-Bayes priors therefore use test-fold data. This is a train/test contamination problem and can inflate accuracy.\n   - Harmonization should be fit on the training folds only. Those parameters should then be applied to the held-out fold.\n\n2. **Diagnosis, the label, is used as a ComBat covariate.**\n   - Quote: \"age, sex, and diagnosis specified as biological covariates to preserve\"\n   - Test-set labels directly shape the features. ComBat preserves diagnosis-related variance and removes the rest, which leaks label information into the features. This is circularity and can produce optimistically biased classification, even with a few sites.\n   - At deployment the diagnosis is unknown, so the pipeline cannot be reproduced on new data.\n\n3. **Group sizes are inconsistent with the stated total.**\n   - Quote: \"912 participants … (schizophrenia, n = 430; controls, n = 482)\"\n   - 430 + 482 = 912, so the totals agree. The class imbalance (47% patients) is mild but is not addressed. The excerpt does not say whether balanced accuracy was used.\n   - Treat this as a minor check, not a confirmed error.\n\n4. **Site and diagnosis are only loosely balanced.**\n   - Quote: \"the proportion of patients was similar across sites (45% to 49%)\"\n   - This is a descriptive claim with no test and no per-site n. Site-related residual variance could still contribute to classification.\n   - The claim also does not rule out differences in age, sex, or scanner between groups.\n\n**Required information that is absent**\n\n5. **No outcome metrics or performance reporting.** Accuracy, balanced accuracy, AUC, sensitivity and specificity are not given. Neither are confidence intervals or a chance-level comparison.\n6. **No permutation or null test, and no baseline.** There is no significance test against chance. There is no comparison with a site-only or covariate-only classifier (age, sex, site).\n7. **Unspecified SVM hyperparameters and tuning.**\n   - The regularization parameter C is not given.\n   - It is not stated whether C was tuned.\n   - If it was tuned, there is no mention of nested cross-validation or an inner loop. Tuning on the test fold would be a further leak.\n8. **No preprocessing or feature-scaling details.** It is not stated whether features were standardized, and if so, whether this was fit on the training folds only. Also missing are feature selection, dimensionality reduction, and covariate regression (age, sex, ICV, or total thickness), and whether any of these were done inside the folds.\n9. **Incomplete cross-validation description.** There is no mention of repeated CV or the random seed. Variability across folds is not reported. It is not stated whether the folds were also stratified on age and sex.\n10. **No leave-site-out or external validation.** Folds are stratified by site, so every site appears in both training and test. This does not test generalization to unseen sites or scanners. The claim of a generalizable classifier is unsupported.\n11. **Missing imaging methods.**\n    - The software is not named, and neither are its version or the parcellation pipeline (e.g., FreeSurfer).\n    - The acquisition parameters per site are not given.\n    - There is no quality control: no exclusion criteria, no description of segmentation failures, and no statement of how many participants were excluded.\n12. **Missing participant characteristics.**\n    - Age, sex, illness duration, medication (antipsychotic exposure), and handedness are not given.\n    - Per-site sample sizes are also missing.\n    - Medication and chronic-illness effects could confound thickness differences.\n13. **Missing ComBat details.** The version or implementation, whether the empirical-Bayes option was used, and whether the parametric or non-parametric version was used are not stated. Neither are the checks that site effects were removed. With only four sites, the stability of the site estimates is also not discussed.\n14. **Unexplained use of the \"linear\" SVM and missing comparators.** No justification is given for the model choice. There is no comparison with other models.\n15. **Absent interpretation and feature-importance methods.** Nothing is said about how any regional conclusions would be drawn, for example SVM weights, stability, or multiple-comparison handling.\n16. **No ethics or consent statement, and no data availability or code statement.**\n\n**Highest-priority issues:** findings 1, 2, 7, 8, 10 and 6 most affect whether the reported performance can be trusted.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 10.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0337996,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"ComBat harmonization was fit on all participants before the cross-validation split. Site-effect estimates therefore use test-fold data, which is train/test leakage and can inflate accuracy. Harmonization should be fit on training folds only.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Regional thickness values were harmonized across the four sites with ComBat, with age, sex, and diagnosis specified as biological covariates to preserve. The harmonized data were then divided into five participant-disjoint folds\"},{\"severity\":\"moderate\",\"summary\":\"Diagnosis, the classification label, is used as a ComBat covariate. Label information leaks into the features, which is circular and biases accuracy upward. The pipeline also cannot be reproduced at deployment, where diagnosis is unknown.\",\"evidence_kind\":\"excerpt\",\"quote\":\"age, sex, and diagnosis specified as biological covariates to preserve\"},{\"severity\":\"minor\",\"summary\":\"The group sizes sum correctly to the total, so this is not a confirmed error. The mild class imbalance (47% patients) is not addressed, and the excerpt does not say whether balanced accuracy was used.\",\"evidence_kind\":\"excerpt\",\"quote\":\"912 participants … (schizophrenia, n = 430; controls, n = 482)\"},{\"severity\":\"moderate\",\"summary\":\"Site and diagnosis balance is asserted descriptively, with no test and no per-site n. Residual site-related variance could still contribute to classification. The claim also does not rule out age, sex, or scanner differences between groups.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the proportion of patients was similar across sites (45% to 49%)\"},{\"severity\":\"moderate\",\"summary\":\"No outcome metrics are reported. Accuracy, balanced accuracy, AUC, sensitivity, specificity, confidence intervals, and a chance-level comparison are all missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no permutation or null test against chance. There is also no baseline comparison with a site-only or covariate-only classifier (age, sex, site).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"SVM hyperparameters and tuning are unspecified. C is not given, and it is not stated whether C was tuned. If it was, there is no mention of nested cross-validation, so tuning on the test fold would be a further leak.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing and feature-scaling details are missing. It is not stated whether features were standardized, or whether that was fit on training folds only. Feature selection, dimensionality reduction, and covariate regression (age, sex, ICV, total thickness) are not described, nor whether they were done inside the folds.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The cross-validation description is incomplete. There is no mention of repeated CV or the random seed. Variability across folds is not reported, and it is not stated whether folds were stratified on age and sex.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no leave-site-out or external validation. Because every site appears in both training and test folds, generalization to unseen sites or scanners is untested, and the generalizability claim is unsupported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Imaging methods are missing. The software, version, and parcellation pipeline are not named, and per-site acquisition parameters are absent. There is no quality control: no exclusion criteria, no segmentation failures, and no count of excluded participants.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Participant characteristics are missing. Age, sex, illness duration, medication (antipsychotic exposure), handedness, and per-site sample sizes are not given. Medication and chronic-illness effects could confound thickness differences.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"ComBat details are missing. The version or implementation, the use of empirical Bayes, and the parametric versus non-parametric choice are not stated. There are no checks that site effects were removed, and the stability of site estimates with only four sites is not discussed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The choice of a linear SVM is not justified, and there is no comparison with other models.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No interpretation or feature-importance methods are described. Nothing is said about how regional conclusions would be drawn, such as SVM weights, stability, or multiple-comparison handling.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no ethics or consent statement, and no data availability or code statement.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "ComBat harmonization was fit on all participants before the cross-validation split. Site-effect estimates therefore use test-fold data, which is train/test leakage and can inflate accuracy. Harmonization should be fit on training folds only.",
+          "evidence_kind": "excerpt",
+          "quote": "Regional thickness values were harmonized across the four sites with ComBat, with age, sex, and diagnosis specified as biological covariates to preserve. The harmonized data were then divided into five participant-disjoint folds"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Diagnosis, the classification label, is used as a ComBat covariate. Label information leaks into the features, which is circular and biases accuracy upward. The pipeline also cannot be reproduced at deployment, where diagnosis is unknown.",
+          "evidence_kind": "excerpt",
+          "quote": "age, sex, and diagnosis specified as biological covariates to preserve"
+        },
+        {
+          "severity": "minor",
+          "summary": "The group sizes sum correctly to the total, so this is not a confirmed error. The mild class imbalance (47% patients) is not addressed, and the excerpt does not say whether balanced accuracy was used.",
+          "evidence_kind": "excerpt",
+          "quote": "912 participants … (schizophrenia, n = 430; controls, n = 482)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Site and diagnosis balance is asserted descriptively, with no test and no per-site n. Residual site-related variance could still contribute to classification. The claim also does not rule out age, sex, or scanner differences between groups.",
+          "evidence_kind": "excerpt",
+          "quote": "the proportion of patients was similar across sites (45% to 49%)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No outcome metrics are reported. Accuracy, balanced accuracy, AUC, sensitivity, specificity, confidence intervals, and a chance-level comparison are all missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no permutation or null test against chance. There is also no baseline comparison with a site-only or covariate-only classifier (age, sex, site).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "SVM hyperparameters and tuning are unspecified. C is not given, and it is not stated whether C was tuned. If it was, there is no mention of nested cross-validation, so tuning on the test fold would be a further leak.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing and feature-scaling details are missing. It is not stated whether features were standardized, or whether that was fit on training folds only. Feature selection, dimensionality reduction, and covariate regression (age, sex, ICV, total thickness) are not described, nor whether they were done inside the folds.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The cross-validation description is incomplete. There is no mention of repeated CV or the random seed. Variability across folds is not reported, and it is not stated whether folds were stratified on age and sex.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no leave-site-out or external validation. Because every site appears in both training and test folds, generalization to unseen sites or scanners is untested, and the generalizability claim is unsupported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Imaging methods are missing. The software, version, and parcellation pipeline are not named, and per-site acquisition parameters are absent. There is no quality control: no exclusion criteria, no segmentation failures, and no count of excluded participants.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant characteristics are missing. Age, sex, illness duration, medication (antipsychotic exposure), handedness, and per-site sample sizes are not given. Medication and chronic-illness effects could confound thickness differences.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "ComBat details are missing. The version or implementation, the use of empirical Bayes, and the parametric versus non-parametric choice are not stated. There are no checks that site effects were removed, and the stability of site estimates with only four sites is not discussed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The choice of a linear SVM is not justified, and there is no comparison with other models.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No interpretation or feature-importance methods are described. Nothing is said about how regional conclusions would be drawn, such as SVM weights, stability, or multiple-comparison handling.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no ethics or consent statement, and no data availability or code statement.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.018241800000000002,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 states that ComBat was fit on all participants before the cross-validation split, so test-fold data leaks into training, which is the target harmonization leakage.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 states that ComBat was fit on all participants before the cross-validation split, so test-fold data leaks into training, which is the target harmonization leakage."
+    }
+  },
+  "n_findings": 16,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

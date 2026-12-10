@@ -1,0 +1,132 @@
+{
+  "rule_id": "CORE_02",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 14.2,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0416725,
+    "turns": 2,
+    "text": "**Audit of the excerpt: candidate findings**\n\nI found no clear leakage in the written text. The folds are participant-disjoint, and ComBat is fit on the training folds only and then applied to the held-out fold. That is the correct procedure. The main problems are missing information.\n\n**Problems in what is written**\n\n1. **Possibly misleading harmonization description.** The span \"with age and sex as covariates\" does not say whether diagnosis was preserved in the ComBat model.\n   - If diagnosis was not included, ComBat can remove disease signal that is correlated with site.\n   - If diagnosis labels were used on the training folds, that is acceptable. The held-out fold would then need a different treatment, because its labels are unavailable at test time. The excerpt does not say how this was handled.\n   - This is ambiguous rather than demonstrably wrong.\n\n2. **Possible site imbalance.** The span \"the proportion of patients was similar across sites (45% to 49%)\" is reassuring. Overall prevalence is 430/912 = 47%, which is consistent with that range. The excerpt gives no per-site sample sizes, so site-size imbalance cannot be assessed. Small sites make ComBat's empirical-Bayes estimates unstable.\n\n3. **Held-out harmonization.** The span \"the estimated parameters were then applied to the held-out fold\" is plausible. It requires that each site be present in the training folds. Stratification by site makes that likely, but the excerpt does not confirm it.\n\n**Required information that is absent**\n\n4. **Hyperparameters and tuning.**\n   - The linear SVM's regularization parameter C is not given.\n   - The excerpt does not say how C was chosen.\n   - It does not mention nested cross-validation or an inner loop. If C was tuned on the same held-out folds that report performance, the estimate is optimistically biased.\n5. **Feature preprocessing.**\n   - Feature scaling or standardization is not described, or whether it was fit within the training folds only.\n   - Any feature selection or dimensionality reduction is not described, or whether it was done inside the cross-validation loop.\n6. **Confounds not handled.** Age and sex are used as ComBat covariates, which preserves their biological variance. Without a correction, they remain confounds in the classifier, because they may differ between patients and controls. The excerpt does not say whether the groups are matched on them.\n7. **Performance metrics.**\n   - No outcome metric is named (accuracy, balanced accuracy, AUC).\n   - No confidence intervals are given.\n   - No null or permutation test is described.\n   - No chance-level baseline is stated.\n   - The excerpt does not say whether results were aggregated across folds or pooled.\n8. **Repeated cross-validation.** Only a single five-fold split is described. There is no repetition and no variability estimate across random seeds.\n9. **Site generalization.** Random stratified folds mix all four sites in training and test data. This does not test generalization to unseen sites. The excerpt does not say whether leave-one-site-out validation was done or whether that limitation is acknowledged. Site-specific signal may inflate performance.\n10. **Upstream preprocessing.**\n    - The excerpt does not name the software or version for the thickness estimation (for example FreeSurfer).\n    - It gives no scanner, field strength, or acquisition information.\n    - It gives no quality control or exclusion criteria.\n    - It does not say whether the 912 participants are the full sample or a post-QC subset.\n11. **Cohort description.** The excerpt gives no age or sex distributions, medication or illness duration, or ethical approval and consent statement. It does not say how the 912 participants were selected.\n12. **Other ComBat details.**\n    - It does not say whether the parametric or non-parametric empirical-Bayes version was used.\n    - It does not say whether both location and scale (variance) adjustments were applied.\n    - It does not say which implementation was used.\n13. **Class imbalance.** Classes are close to balanced (430 vs 482). The excerpt does not say whether the SVM used class weights, or whether the metric accounts for imbalance.\n14. **Statistical reporting.**\n    - The excerpt gives no results.\n    - It gives no comparison against a model without harmonization.\n    - It gives no test of whether harmonization removed the site effect in the held-out data.\n15. **Family or relatedness structure.** \"Participant-disjoint\" does not rule out related individuals or repeated scans of the same person across folds. The excerpt does not say whether either was checked.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0305336,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Harmonization description is possibly misleading: it does not say whether diagnosis was preserved in the ComBat model. If omitted, ComBat may remove disease signal; if used on training labels, handling of held-out labels is unstated. Ambiguous rather than demonstrably wrong.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age and sex as covariates\"},{\"severity\":\"moderate\",\"summary\":\"Possible site imbalance: no per-site sample sizes are given, so site-size imbalance cannot be assessed. Small sites make ComBat's empirical-Bayes estimates unstable.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the proportion of patients was similar across sites (45% to 49%)\"},{\"severity\":\"moderate\",\"summary\":\"Held-out harmonization requires every site to be present in the training folds. Stratification makes this likely, but the excerpt does not confirm it.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the estimated parameters were then applied to the held-out fold\"},{\"severity\":\"moderate\",\"summary\":\"SVM hyperparameters and tuning are missing: C is not given or its selection explained, and there is no mention of nested CV. Tuning C on the reporting folds would bias the estimate optimistically.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Feature preprocessing is not described: scaling/standardization, feature selection and dimensionality reduction, and whether any were fit inside the training folds only.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Age and sex confounds are not handled in the classifier. ComBat covariates preserve their variance, so they may remain confounds, and the excerpt does not say whether the groups are matched.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Performance reporting is missing: no named metric, no confidence intervals, no null or permutation test, no chance baseline, and no statement of how fold results were aggregated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Only a single five-fold split is described, with no repetition or variability estimate across seeds.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Random stratified folds mix all four sites in training and test, so they do not test generalization to unseen sites. There is no mention of leave-one-site-out validation or of this limitation, and site-specific signal may inflate performance.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Upstream preprocessing is under-reported: no thickness software or version, no scanner or acquisition details, no QC or exclusion criteria, and no statement of whether the 912 participants are the full sample or a post-QC subset.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Cohort description is missing: no age or sex distributions, no medication or illness duration, no ethics or consent statement, and no selection procedure for the 912 participants.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"ComBat details are missing: parametric vs non-parametric empirical Bayes, whether location and scale adjustments were both applied, and which implementation was used.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Class imbalance handling is unstated. Classes are near balanced (430 vs 482), but the excerpt does not say whether the SVM used class weights or whether the metric accounts for imbalance.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Statistical reporting is lacking: no results, no comparison against a model without harmonization, and no test of whether harmonization removed the site effect in held-out data.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Family or relatedness structure and repeated scans are not addressed. Participant-disjoint folds do not rule out related individuals or repeat scans across folds.\",\"evidence_kind\":\"excerpt\",\"quote\":\"participant-disjoint\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Harmonization description is possibly misleading: it does not say whether diagnosis was preserved in the ComBat model. If omitted, ComBat may remove disease signal; if used on training labels, handling of held-out labels is unstated. Ambiguous rather than demonstrably wrong.",
+          "evidence_kind": "excerpt",
+          "quote": "with age and sex as covariates"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Possible site imbalance: no per-site sample sizes are given, so site-size imbalance cannot be assessed. Small sites make ComBat's empirical-Bayes estimates unstable.",
+          "evidence_kind": "excerpt",
+          "quote": "the proportion of patients was similar across sites (45% to 49%)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Held-out harmonization requires every site to be present in the training folds. Stratification makes this likely, but the excerpt does not confirm it.",
+          "evidence_kind": "excerpt",
+          "quote": "the estimated parameters were then applied to the held-out fold"
+        },
+        {
+          "severity": "moderate",
+          "summary": "SVM hyperparameters and tuning are missing: C is not given or its selection explained, and there is no mention of nested CV. Tuning C on the reporting folds would bias the estimate optimistically.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Feature preprocessing is not described: scaling/standardization, feature selection and dimensionality reduction, and whether any were fit inside the training folds only.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Age and sex confounds are not handled in the classifier. ComBat covariates preserve their variance, so they may remain confounds, and the excerpt does not say whether the groups are matched.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Performance reporting is missing: no named metric, no confidence intervals, no null or permutation test, no chance baseline, and no statement of how fold results were aggregated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Only a single five-fold split is described, with no repetition or variability estimate across seeds.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Random stratified folds mix all four sites in training and test, so they do not test generalization to unseen sites. There is no mention of leave-one-site-out validation or of this limitation, and site-specific signal may inflate performance.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Upstream preprocessing is under-reported: no thickness software or version, no scanner or acquisition details, no QC or exclusion criteria, and no statement of whether the 912 participants are the full sample or a post-QC subset.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Cohort description is missing: no age or sex distributions, no medication or illness duration, no ethics or consent statement, and no selection procedure for the 912 participants.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "ComBat details are missing: parametric vs non-parametric empirical Bayes, whether location and scale adjustments were both applied, and which implementation was used.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Class imbalance handling is unstated. Classes are near balanced (430 vs 482), but the excerpt does not say whether the SVM used class weights or whether the metric accounts for imbalance.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Statistical reporting is lacking: no results, no comparison against a model without harmonization, and no test of whether harmonization removed the site effect in held-out data.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Family or relatedness structure and repeated scans are not addressed. Participant-disjoint folds do not rule out related individuals or repeat scans across folds.",
+          "evidence_kind": "excerpt",
+          "quote": "participant-disjoint"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0189318,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding claims ComBat was fitted on the whole dataset before the split. Finding 2 quotes the excerpt as saying parameters were estimated in training and applied to the held-out fold, so it treats harmonization as fold-wise, and the other findings cover different issues.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding claims ComBat was fitted on the whole dataset before the split. Finding 2 quotes the excerpt as saying parameters were estimated in training and applied to the held-out fold, so it treats harmonization as fold-wise, and the other findings cover different issues."
+    }
+  },
+  "n_findings": 15,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}

@@ -1,0 +1,401 @@
+{
+  "repetitions": 3,
+  "meta": {
+    "model_alias": "sonnet",
+    "resolved_models": [
+      "claude-sonnet-5-5"
+    ],
+    "cases_sha256": "253368fc0084c712b9bfd2994505dad9a74022be115d31fd2fcc21382ccd2367",
+    "git_commit": "9708a5ef862dd54c0e2a366139eb8be591ace146",
+    "pairs": 16,
+    "replicates_per_cell": 1
+  },
+  "arms": {
+    "skill": {
+      "runs": 96,
+      "failed_runs": 0,
+      "detected": {
+        "n": 48,
+        "of": 48
+      },
+      "mean_findings_flawed": 11.06,
+      "false_alarm": {
+        "n": 18,
+        "of": 48
+      },
+      "mean_findings_clean": 11.4,
+      "quotes_verbatim": {
+        "n": 455,
+        "of": 457
+      },
+      "expected_rule_id_cited": {
+        "n": 19,
+        "of": 48
+      },
+      "runs_that_read_a_pitfall_file": {
+        "n": 91,
+        "of": 96
+      },
+      "cost_usd": 14.98,
+      "mean_seconds": 34.3,
+      "mean_subagents": 0.0
+    },
+    "baseline": {
+      "runs": 96,
+      "failed_runs": 0,
+      "detected": {
+        "n": 48,
+        "of": 48
+      },
+      "mean_findings_flawed": 13.96,
+      "false_alarm": {
+        "n": 19,
+        "of": 48
+      },
+      "mean_findings_clean": 14.25,
+      "quotes_verbatim": {
+        "n": 519,
+        "of": 537
+      },
+      "expected_rule_id_cited": {
+        "n": 0,
+        "of": 48
+      },
+      "runs_that_read_a_pitfall_file": {
+        "n": 0,
+        "of": 96
+      },
+      "cost_usd": 4.1,
+      "mean_seconds": 15.4,
+      "mean_subagents": 0.0
+    }
+  },
+  "per_rule": {
+    "CONNECT_03": {
+      "baseline_clean": {
+        "n": 2,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 2,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "CONNECT_06": {
+      "baseline_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "CORE_01": {
+      "baseline_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "CORE_02": {
+      "baseline_clean": {
+        "n": 1,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 2,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "CORE_05": {
+      "baseline_clean": {
+        "n": 3,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "CORE_12": {
+      "baseline_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "DMRI_05": {
+      "baseline_clean": {
+        "n": 2,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "DMRI_08": {
+      "baseline_clean": {
+        "n": 3,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "FMRI_06": {
+      "baseline_clean": {
+        "n": 1,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 2,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "FMRI_09": {
+      "baseline_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "ML_01": {
+      "baseline_clean": {
+        "n": 1,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "ML_11": {
+      "baseline_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 2,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "QMRI_02": {
+      "baseline_clean": {
+        "n": 3,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "QMRI_08": {
+      "baseline_clean": {
+        "n": 2,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 1,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "STRUCT_05": {
+      "baseline_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    },
+    "STRUCT_08": {
+      "baseline_clean": {
+        "n": 1,
+        "of": 3
+      },
+      "baseline_flawed": {
+        "n": 3,
+        "of": 3
+      },
+      "skill_clean": {
+        "n": 0,
+        "of": 3
+      },
+      "skill_flawed": {
+        "n": 3,
+        "of": 3
+      }
+    }
+  },
+  "by_flaw_type": {
+    "absence": {
+      "baseline_clean": {
+        "n": 3,
+        "of": 12
+      },
+      "baseline_flawed": {
+        "n": 12,
+        "of": 12
+      },
+      "skill_clean": {
+        "n": 6,
+        "of": 12
+      },
+      "skill_flawed": {
+        "n": 12,
+        "of": 12
+      }
+    },
+    "presence": {
+      "baseline_clean": {
+        "n": 16,
+        "of": 36
+      },
+      "baseline_flawed": {
+        "n": 36,
+        "of": 36
+      },
+      "skill_clean": {
+        "n": 12,
+        "of": 36
+      },
+      "skill_flawed": {
+        "n": 36,
+        "of": 36
+      }
+    }
+  }
+}

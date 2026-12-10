@@ -1,0 +1,127 @@
+{
+  "rule_id": "ML_11",
+  "module": "ml-prediction",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 15.7,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0439905,
+    "turns": 2,
+    "text": "**Audit of the excerpt: candidate findings**\n\nQuoted spans are exact. Items marked \"absent\" are information the excerpt doesn't give.\n\n**Problems in what is written**\n\n1. **Age confound between groups.** Quote: \"mean age 67.2 years) and 160 controls (mean age 61.5 years)\".\n   - Patients are about 5.7 years older than controls.\n   - Brain-age gap is known to depend on chronological age, so a group difference could reflect the age imbalance.\n   - The comparison is \"a two-sample t-test\" with no covariates and no age matching.\n\n2. **Age-dependent bias in the gap, with no correction.** Quote: \"defined as predicted age minus chronological age\".\n   - Regression-to-the-mean makes predictions biased toward the training-set mean age. Younger people get overestimated and older people underestimated.\n   - The raw gap therefore correlates negatively with age, and the clinical sample is older than the training mean would suggest.\n   - No age-bias correction is described. Age is not included as a covariate in either the group comparison or the correlation.\n\n3. **Correlation with processing speed is confounded and under-specified.** Quote: \"correlated with processing-speed scores across the clinical sample\".\n   - Pooling patients and controls mixes the between-group effect with any within-group association. Group membership could drive the correlation (Simpson-type effects).\n   - Age is a confound for both brain-age gap and processing speed, and it isn't controlled.\n   - The correlation type (Pearson or Spearman) is not given.\n   - Education and sex are not controlled.\n   - No correction for multiple comparisons is mentioned, though at least two tests are run.\n   - The processing-speed test is not named, and the number of participants with scores is not stated.\n\n4. **Wide, unspecified age range in training.** Quote: \"aged 18 to 90 years\".\n   - The model is trained on adults 18 to 90. Prediction error is typically larger at the extremes.\n   - Heteroscedastic error is not addressed.\n   - The distribution of training ages is not given.\n\n5. **Healthy training sample vs. clinical sample.** Quote: \"2,001 healthy adults\".\n   - \"Healthy\" is not defined.\n   - The excerpt doesn't say whether the training sample was screened for the diabetes-related comorbidities that are common in older adults, such as hypertension and vascular disease.\n\n6. **Claimed independence is not demonstrated.** Quote: \"independent clinical sample\".\n   - The excerpt doesn't state that the sample is independent in site, scanner and acquisition. Scanner or site differences could create a systematic offset in predicted age.\n   - Nothing says whether harmonization was applied.\n   - The scanner and site makeup of both the training and clinical samples is not described.\n   - It is also not stated that controls were scanned on the same scanner as patients.\n\n**Required information that is absent**\n\n7. **Model validation in the training data.** There are no cross-validation or held-out performance metrics (MAE, R², correlation between predicted and chronological age). Nothing shows the model predicts age accurately.\n   - Hyperparameters, kernel choice and tuning procedure are not given, and the excerpt doesn't say whether tuning was nested.\n   - Feature dimensionality and any dimensionality reduction (such as PCA) are not given.\n   - No performance is reported in the controls, which would show whether the model generalizes to this site.\n\n8. **Preprocessing of the gray-matter maps.** Nothing is said about:\n   - segmentation or software and version\n   - normalization or smoothing\n   - modulation\n   - resolution\n   - quality control or exclusions\n   - total intracranial volume handling\n\n9. **Clinical sample characteristics.**\n   - Sex distribution, education, diabetes duration, medications and comorbidities (hypertension, depression, stroke) are not given.\n   - Inclusion and exclusion criteria, and the recruitment source, are not given.\n   - The excerpt doesn't say how diabetes was diagnosed or how controls were selected.\n   - Age is not reported as SD or range, so overlap between the groups can't be judged.\n\n10. **Statistical details of the group test.**\n    - Assumptions (normality, equal variance) are not checked, and it isn't stated whether Welch's test was used.\n    - There is no effect size or confidence interval.\n    - The test is not stated to be one- or two-sided, and no alpha level is given.\n    - Results are absent from the excerpt, so the conclusions can't be assessed.\n\n11. **Missing data and exclusions.** No handling of missing processing-speed scores is described. There is no flow of participants showing how the 148 and 160 were arrived at.\n\n12. **No sensitivity or robustness analyses.** There are no sensitivity analyses, such as age-matched subsamples or alternative bias-correction approaches. There is no check of whether the effect depends on the training-set composition.\n\n13. **Reproducibility.** Code, software and versions, the random seed, and data and model availability are not mentioned. No pre-registration is mentioned.\n\n**Highest-priority items:** 1, 2 and 3 (age confounding and uncorrected bias), then 7 and 6 (unreported model accuracy and unaddressed site effects).",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.030513600000000002,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Patients are about 5.7 years older than controls. Brain-age gap depends on chronological age, so a group difference could reflect the age imbalance. The two-sample t-test has no covariates and no age matching.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean age 67.2 years) and 160 controls (mean age 61.5 years)\"},{\"severity\":\"moderate\",\"summary\":\"Regression to the mean biases predictions toward the training mean age, so the raw gap correlates negatively with age. No age-bias correction is described, and age is not a covariate in the group comparison or the correlation.\",\"evidence_kind\":\"excerpt\",\"quote\":\"defined as predicted age minus chronological age\"},{\"severity\":\"moderate\",\"summary\":\"Pooling patients and controls mixes between-group and within-group effects, and age is uncontrolled. Correlation type, education and sex control, multiple-comparison correction, the processing-speed test name and the number of participants with scores are all unspecified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"correlated with processing-speed scores across the clinical sample\"},{\"severity\":\"moderate\",\"summary\":\"The training age range is wide, and prediction error is typically larger at the extremes. Heteroscedastic error is not addressed, and the training age distribution is not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"aged 18 to 90 years\"},{\"severity\":\"moderate\",\"summary\":\"\\\"Healthy\\\" is not defined. The excerpt doesn't say whether the training sample was screened for comorbidities common in older adults, such as hypertension and vascular disease.\",\"evidence_kind\":\"excerpt\",\"quote\":\"2,001 healthy adults\"},{\"severity\":\"moderate\",\"summary\":\"Independence in site, scanner and acquisition is not shown, and harmonization is not mentioned. Scanner or site offsets could bias predicted age. Scanner and site makeup are not described, and nothing says patients and controls were scanned on the same scanner.\",\"evidence_kind\":\"excerpt\",\"quote\":\"independent clinical sample\"},{\"severity\":\"moderate\",\"summary\":\"No cross-validation or held-out performance metrics (MAE, R², correlation) are given. Hyperparameters, tuning, nesting, feature dimensionality and performance in controls are also missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing of the gray-matter maps is not described: segmentation software, normalization, smoothing, modulation, resolution, quality control and total intracranial volume handling.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Clinical sample characteristics are missing: sex, education, diabetes duration, medications, comorbidities, inclusion and exclusion criteria, recruitment, diagnosis and control selection. Age SD or range is also missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Statistical details of the group test are missing: assumption checks, Welch's test, effect size or CI, sidedness, alpha. Results are absent, so the conclusions can't be assessed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Handling of missing processing-speed scores is not described. There is no participant flow showing how the 148 and 160 were reached.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There are no sensitivity or robustness analyses, such as age-matched subsamples, alternative bias corrections or checks on training-set composition.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Reproducibility information is not given: code, software and versions, random seed, data and model availability, and pre-registration.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Patients are about 5.7 years older than controls. Brain-age gap depends on chronological age, so a group difference could reflect the age imbalance. The two-sample t-test has no covariates and no age matching.",
+          "evidence_kind": "excerpt",
+          "quote": "mean age 67.2 years) and 160 controls (mean age 61.5 years)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Regression to the mean biases predictions toward the training mean age, so the raw gap correlates negatively with age. No age-bias correction is described, and age is not a covariate in the group comparison or the correlation.",
+          "evidence_kind": "excerpt",
+          "quote": "defined as predicted age minus chronological age"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Pooling patients and controls mixes between-group and within-group effects, and age is uncontrolled. Correlation type, education and sex control, multiple-comparison correction, the processing-speed test name and the number of participants with scores are all unspecified.",
+          "evidence_kind": "excerpt",
+          "quote": "correlated with processing-speed scores across the clinical sample"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The training age range is wide, and prediction error is typically larger at the extremes. Heteroscedastic error is not addressed, and the training age distribution is not given.",
+          "evidence_kind": "excerpt",
+          "quote": "aged 18 to 90 years"
+        },
+        {
+          "severity": "moderate",
+          "summary": "\"Healthy\" is not defined. The excerpt doesn't say whether the training sample was screened for comorbidities common in older adults, such as hypertension and vascular disease.",
+          "evidence_kind": "excerpt",
+          "quote": "2,001 healthy adults"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Independence in site, scanner and acquisition is not shown, and harmonization is not mentioned. Scanner or site offsets could bias predicted age. Scanner and site makeup are not described, and nothing says patients and controls were scanned on the same scanner.",
+          "evidence_kind": "excerpt",
+          "quote": "independent clinical sample"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No cross-validation or held-out performance metrics (MAE, R², correlation) are given. Hyperparameters, tuning, nesting, feature dimensionality and performance in controls are also missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing of the gray-matter maps is not described: segmentation software, normalization, smoothing, modulation, resolution, quality control and total intracranial volume handling.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Clinical sample characteristics are missing: sex, education, diabetes duration, medications, comorbidities, inclusion and exclusion criteria, recruitment, diagnosis and control selection. Age SD or range is also missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Statistical details of the group test are missing: assumption checks, Welch's test, effect size or CI, sidedness, alpha. Results are absent, so the conclusions can't be assessed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Handling of missing processing-speed scores is not described. There is no participant flow showing how the 148 and 160 were reached.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There are no sensitivity or robustness analyses, such as age-matched subsamples, alternative bias corrections or checks on training-set composition.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Reproducibility information is not given: code, software and versions, random seed, data and model availability, and pre-registration.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0171338,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 1 says the raw brain-age gap has regression-to-the-mean bias with no age-bias correction and no age covariate in the group comparison or correlation, and finding 0 says the group comparison has no age adjustment despite the age imbalance. Together they match the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 1 says the raw brain-age gap has regression-to-the-mean bias with no age-bias correction and no age covariate in the group comparison or correlation, and finding 0 says the group comparison has no age adjustment despite the age imbalance. Together they match the target problem."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

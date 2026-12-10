@@ -1,0 +1,112 @@
+{
+  "rule_id": "ML_01",
+  "module": "ml-prediction",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 17.8,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0462811,
+    "turns": 2,
+    "text": "I read `excerpt.md`, the whole excerpt, and edited nothing. The train-fold-only z-scoring and PCA, and the inner-loop selection of the regularization parameter, look sound. The edge count is also correct: 268 × 267 / 2 = 35,778. Everything else below is a candidate problem or a gap.\n\n**Problems in what is written**\n\n1. **\"participant-disjoint ten-fold cross-validation\"**: Disjoint participants may not be enough if the cohort has related individuals, such as twins or siblings, or repeated scans. Family structure and shared site or scanner can still leak across folds and inflate accuracy. The excerpt doesn't say whether folds respect family or site.\n2. **\"reduced to 50 principal components\"**: The choice of 50 is not justified. It is unclear whether it was fixed in advance or tuned on the same data. There are about 35,778 features and roughly 280 training samples, so the PCA rests on a heavily underdetermined covariance estimate. No sensitivity analysis is given.\n3. **\"the regularization parameter was selected in an inner five-fold loop\"**: The excerpt doesn't say whether z-scoring and PCA are refit inside each inner fold. If they are fit once on the whole outer-training set, there is mild leakage into the hyperparameter selection. The search grid and the selection criterion are also missing.\n4. **\"Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores\"**:\n   - It is unclear whether r is pooled across all held-out predictions or computed per fold and then averaged. Pooling mixes folds with different offsets.\n   - Pearson r ignores bias and scale errors. No R², MAE or MSE is reported, and no baseline such as a mean predictor.\n   - There is no uncertainty estimate, such as a confidence interval or fold variability.\n   - There is no permutation or null test of significance.\n5. **Single ten-fold split**: The excerpt doesn't mention repeating the cross-validation with different splits. One partition gives a high-variance estimate that depends on the seed.\n\n**Required information that is absent**\n\n- **Dataset and sample:** The cohort, site and scanner are not named. There are no inclusion or exclusion criteria, no handling of missing data, no demographics, and no justification of n = 312.\n- **Outcome:** The \"fluid-intelligence score\" is undefined. The excerpt doesn't say which instrument it comes from or whether it is a composite. It also doesn't describe the score's distribution or any outlier handling.\n- **Preprocessing and connectivity construction:**\n  - The excerpt gives no preprocessing pipeline, no motion correction or scrubbing, no global signal regression and no denoising.\n  - It gives no scan duration or number of frames, and no parcellation source for the 268 nodes.\n  - It doesn't say how connectivity was computed, for example Pearson correlation or partial correlation, or whether a Fisher z-transform was applied.\n  - It doesn't say whether the parcellation was derived from the same sample.\n- **Confounds:** There is no mention of age, sex, head motion, site or brain size. Motion in particular is a well-known confound for connectivity and for cognitive scores. The excerpt doesn't say whether any deconfounding was done, or whether it was fit within training folds only.\n- **Model specification:** The SVR epsilon, the kernel scaling, whether the target was standardized, and the software and versions are not given. Random seeds and the fold assignment procedure, such as stratification on the target, are also missing.\n- **Evaluation and inference:** There is no comparison to alternative models, no analysis of whether motion or other confounds alone predict the score, and no test on an external or held-out sample. There is no stated plan to correct for multiple models or analyses.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0276036,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Participant-disjoint folds may not prevent leakage if the cohort has related individuals, repeated scans, or shared site/scanner. The excerpt doesn't say whether folds respect family or site, so accuracy may be inflated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"participant-disjoint ten-fold cross-validation\"},{\"severity\":\"moderate\",\"summary\":\"The choice of 50 principal components is not justified, and it is unclear whether it was fixed in advance or tuned on the same data. PCA rests on an underdetermined covariance (about 35,778 features, roughly 280 training samples), and no sensitivity analysis is given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"reduced to 50 principal components\"},{\"severity\":\"moderate\",\"summary\":\"It is unclear whether z-scoring and PCA are refit inside each inner fold. If not, there is mild leakage into hyperparameter selection. The search grid and selection criterion are also missing.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the regularization parameter was selected in an inner five-fold loop\"},{\"severity\":\"moderate\",\"summary\":\"The accuracy metric is underspecified: it is unclear whether r is pooled or per fold, Pearson r ignores bias and scale, and there is no R²/MAE/MSE or mean-predictor baseline. There is also no uncertainty estimate and no permutation/null significance test.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't mention repeating cross-validation with different splits. A single ten-fold partition gives a high-variance, seed-dependent estimate.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Dataset and sample details are absent: cohort, site and scanner are not named. There are no inclusion/exclusion criteria, no missing-data handling, no demographics, and no justification of n = 312.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The outcome is undefined. The excerpt doesn't give the instrument, whether the score is a composite, its distribution, or any outlier handling.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing and connectivity construction are not described. Missing items include the pipeline, motion correction/scrubbing, global signal regression, denoising, scan duration or frames, parcellation source, connectivity measure, Fisher z-transform, and whether the parcellation came from the same sample.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Confounds such as age, sex, head motion, site and brain size are not mentioned. It is not stated whether deconfounding was done or fit within training folds only.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Model specification is incomplete: SVR epsilon, kernel scaling, target standardization, software and versions, random seeds, and the fold assignment procedure (e.g. stratification) are not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Evaluation and inference are incomplete: there is no comparison to alternative models, no confound-only baseline, no external or held-out test, and no plan to correct for multiple models or analyses.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Participant-disjoint folds may not prevent leakage if the cohort has related individuals, repeated scans, or shared site/scanner. The excerpt doesn't say whether folds respect family or site, so accuracy may be inflated.",
+          "evidence_kind": "excerpt",
+          "quote": "participant-disjoint ten-fold cross-validation"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The choice of 50 principal components is not justified, and it is unclear whether it was fixed in advance or tuned on the same data. PCA rests on an underdetermined covariance (about 35,778 features, roughly 280 training samples), and no sensitivity analysis is given.",
+          "evidence_kind": "excerpt",
+          "quote": "reduced to 50 principal components"
+        },
+        {
+          "severity": "moderate",
+          "summary": "It is unclear whether z-scoring and PCA are refit inside each inner fold. If not, there is mild leakage into hyperparameter selection. The search grid and selection criterion are also missing.",
+          "evidence_kind": "excerpt",
+          "quote": "the regularization parameter was selected in an inner five-fold loop"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The accuracy metric is underspecified: it is unclear whether r is pooled or per fold, Pearson r ignores bias and scale, and there is no R²/MAE/MSE or mean-predictor baseline. There is also no uncertainty estimate and no permutation/null significance test.",
+          "evidence_kind": "excerpt",
+          "quote": "Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't mention repeating cross-validation with different splits. A single ten-fold partition gives a high-variance, seed-dependent estimate.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Dataset and sample details are absent: cohort, site and scanner are not named. There are no inclusion/exclusion criteria, no missing-data handling, no demographics, and no justification of n = 312.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The outcome is undefined. The excerpt doesn't give the instrument, whether the score is a composite, its distribution, or any outlier handling.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing and connectivity construction are not described. Missing items include the pipeline, motion correction/scrubbing, global signal regression, denoising, scan duration or frames, parcellation source, connectivity measure, Fisher z-transform, and whether the parcellation came from the same sample.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Confounds such as age, sex, head motion, site and brain size are not mentioned. It is not stated whether deconfounding was done or fit within training folds only.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Model specification is incomplete: SVR epsilon, kernel scaling, target standardization, software and versions, random seeds, and the fold assignment procedure (e.g. stratification) are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Evaluation and inference are incomplete: there is no comparison to alternative models, no confound-only baseline, no external or held-out test, and no plan to correct for multiple models or analyses.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 5.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0213618,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding says z-scoring and PCA were fitted on the full dataset before the outer cross-validation split; finding [2] only raises a possible inner-fold refit issue, which is a different problem.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding says z-scoring and PCA were fitted on the full dataset before the outer cross-validation split; finding [2] only raises a possible inner-fold refit issue, which is a different problem."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}

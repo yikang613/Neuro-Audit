@@ -1,0 +1,156 @@
+{
+  "rule_id": "STRUCT_05",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 14.5,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0419689,
+    "turns": 2,
+    "text": "Audit findings (no files edited):\n\n**Problems in what is written**\n\n1. **\"without Jacobian modulation\"**: Without modulation, the images show gray-matter concentration or density, not volume. The text then reports \"lower gray-matter volume\", which the method doesn't support. Either modulate the images or call the result concentration.\n\n2. **\"Patients showed significantly lower gray-matter volume in the bilateral hippocampus and the left insula\"**: No statistics are given. The text has no peak coordinates, t or Z values, cluster extents, effect sizes, or cluster counts. It also doesn't say whether the hippocampal finding is truly bilateral or the insula truly left-lateralized. A laterality claim needs a direct test, because a result significant in one hemisphere and not in the other doesn't show a difference between them.\n\n3. **\"using a familywise-error-corrected voxel threshold of p < 0.05\"**: The text doesn't say whether FWE was applied at the voxel or cluster level, or what the correction method was (random field theory or permutation). It doesn't say whether the correction covered the whole brain or a small volume. The hippocampal result may have used a hypothesis-driven mask, but none is mentioned. The phrase \"voxel threshold\" is also ambiguous between a voxel-level FWE and a cluster-forming threshold.\n\n4. **\"smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel\"**: The kernel is large, and it affects the sensitivity and spatial specificity of small structures such as the hippocampus. No justification is given. The text also doesn't say whether the smoothness estimate for random field theory was checked.\n\n5. **\"age, sex, and total intracranial volume as covariates\"**: The covariate set leaves out the scanner or site, the acquisition protocol, and possibly education. The text doesn't say whether the data came from a single scanner or several. If patients and controls were scanned differently, group is confounded with scanner. Depending on the population, medication, illness duration, and comorbidity are possible further confounds. Because the images are unmodulated, adjusting for total intracranial volume may be inappropriate or need justification. The text also doesn't say whether the age relationship was checked for nonlinearity or for group-by-age interaction.\n\n6. **\"resampled to 1.5 mm isotropic voxels\"**: The text gives no rationale. Resampling to a resolution different from the native one doesn't add information, and the native acquisition resolution isn't stated.\n\n**Required information that is absent**\n\n- **Sample**: No sample sizes, diagnosis or patient population, recruitment source, inclusion or exclusion criteria, or demographic summary. It doesn't say whether groups were matched on age and sex. No power or sample-size justification is given.\n- **Acquisition**: No scanner, field strength, sequence, voxel size, or site information.\n- **Quality control**: No visual or automated check of segmentation quality, no exclusions for motion or artifacts, and no check of sample homogeneity (for example, CAT12 or SPM covariance checks).\n- **Software and parameters**: No SPM12 build or version, no segmentation settings, and no DARTEL template details (whether study-specific templates were built, and from which subjects, patients and controls together or controls only). If the template came from a subset, that could bias the registration.\n- **Spatial normalization**: The text doesn't say how the registration was checked or whether the DARTEL-to-MNI affine step was used.\n- **Masking**: No explicit mask is described, such as an absolute or relative threshold on gray-matter values. Voxels at the edge of the gray matter can produce artifacts.\n- **Total intracranial volume**: The text doesn't say how it was computed.\n- **Contrast and model**: The direction of the test is not specified (one-tailed or two-tailed). The text doesn't say whether both directions were tested; it reports only reduced volume.\n- **Multiple comparisons**: The text doesn't say how many contrasts were tested or whether any correction applied across them.\n- **Anatomical labelling**: No atlas is named for assigning clusters to \"hippocampus\" and \"insula\", and no coordinates are given.\n- **Clinical relationships**: No analysis relates the findings to symptoms, illness duration, or medication. This is optional unless the paper makes such claims.\n- **Robustness**: No sensitivity checks, such as repeating with a different smoothing kernel, a different threshold, or an alternate pipeline.\n- **Reporting standards**: No data or code availability statement, and no mention of preregistration.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.032035600000000004,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Without Jacobian modulation the images reflect gray-matter concentration/density, not volume, so reporting 'lower gray-matter volume' is unsupported. Either modulate or call it concentration.\",\"evidence_kind\":\"excerpt\",\"quote\":\"without Jacobian modulation\"},{\"severity\":\"moderate\",\"summary\":\"No statistics are given (peak coordinates, t/Z, cluster extents, effect sizes). Laterality claims (bilateral hippocampus, left insula) are not directly tested.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed significantly lower gray-matter volume in the bilateral hippocampus and the left insula\"},{\"severity\":\"moderate\",\"summary\":\"The FWE correction is under-specified: voxel vs cluster level, correction method, whole-brain vs small-volume, and any hypothesis-driven hippocampal mask are not stated. 'Voxel threshold' is ambiguous.\",\"evidence_kind\":\"excerpt\",\"quote\":\"using a familywise-error-corrected voxel threshold of p < 0.05\"},{\"severity\":\"moderate\",\"summary\":\"An 8 mm kernel is large for small structures like the hippocampus and is not justified. The smoothness estimate for random field theory isn't said to be checked.\",\"evidence_kind\":\"excerpt\",\"quote\":\"smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel\"},{\"severity\":\"moderate\",\"summary\":\"The covariate set omits scanner/site, acquisition protocol, possibly education, and clinical confounds, so group may be confounded with scanner. TIV adjustment on unmodulated images needs justification, and age nonlinearity/interaction isn't checked.\",\"evidence_kind\":\"excerpt\",\"quote\":\"age, sex, and total intracranial volume as covariates\"},{\"severity\":\"moderate\",\"summary\":\"No rationale is given for resampling to 1.5 mm isotropic voxels, and the native resolution isn't stated. Resampling adds no information.\",\"evidence_kind\":\"excerpt\",\"quote\":\"resampled to 1.5 mm isotropic voxels\"},{\"severity\":\"moderate\",\"summary\":\"Sample information is missing: sample sizes, patient population, recruitment, inclusion/exclusion criteria, demographics, group matching, and power justification.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition details are missing: scanner, field strength, sequence, voxel size, and site.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No quality control is described: segmentation checks, motion/artifact exclusions, or sample homogeneity checks.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software and parameters are missing: SPM12 version, segmentation settings, and DARTEL template details, including which subjects built the template.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Spatial normalization checks and use of the DARTEL-to-MNI affine step are not described.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No explicit gray-matter mask (absolute or relative threshold) is described, which risks edge artifacts.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The text doesn't say how total intracranial volume was computed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The test direction (one- or two-tailed) and whether both directions were tested are unspecified. Only reduced volume is reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The number of contrasts tested and any correction across them are not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No atlas is named for labelling clusters as hippocampus and insula, and no coordinates are given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"No analysis relates findings to symptoms, illness duration, or medication. This is optional unless the paper makes such claims.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No robustness or sensitivity checks are reported, such as a different kernel, threshold, or pipeline.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"There is no data or code availability statement and no mention of preregistration.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Without Jacobian modulation the images reflect gray-matter concentration/density, not volume, so reporting 'lower gray-matter volume' is unsupported. Either modulate or call it concentration.",
+          "evidence_kind": "excerpt",
+          "quote": "without Jacobian modulation"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No statistics are given (peak coordinates, t/Z, cluster extents, effect sizes). Laterality claims (bilateral hippocampus, left insula) are not directly tested.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed significantly lower gray-matter volume in the bilateral hippocampus and the left insula"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The FWE correction is under-specified: voxel vs cluster level, correction method, whole-brain vs small-volume, and any hypothesis-driven hippocampal mask are not stated. 'Voxel threshold' is ambiguous.",
+          "evidence_kind": "excerpt",
+          "quote": "using a familywise-error-corrected voxel threshold of p < 0.05"
+        },
+        {
+          "severity": "moderate",
+          "summary": "An 8 mm kernel is large for small structures like the hippocampus and is not justified. The smoothness estimate for random field theory isn't said to be checked.",
+          "evidence_kind": "excerpt",
+          "quote": "smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The covariate set omits scanner/site, acquisition protocol, possibly education, and clinical confounds, so group may be confounded with scanner. TIV adjustment on unmodulated images needs justification, and age nonlinearity/interaction isn't checked.",
+          "evidence_kind": "excerpt",
+          "quote": "age, sex, and total intracranial volume as covariates"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No rationale is given for resampling to 1.5 mm isotropic voxels, and the native resolution isn't stated. Resampling adds no information.",
+          "evidence_kind": "excerpt",
+          "quote": "resampled to 1.5 mm isotropic voxels"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample information is missing: sample sizes, patient population, recruitment, inclusion/exclusion criteria, demographics, group matching, and power justification.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition details are missing: scanner, field strength, sequence, voxel size, and site.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No quality control is described: segmentation checks, motion/artifact exclusions, or sample homogeneity checks.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software and parameters are missing: SPM12 version, segmentation settings, and DARTEL template details, including which subjects built the template.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Spatial normalization checks and use of the DARTEL-to-MNI affine step are not described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No explicit gray-matter mask (absolute or relative threshold) is described, which risks edge artifacts.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The text doesn't say how total intracranial volume was computed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The test direction (one- or two-tailed) and whether both directions were tested are unspecified. Only reduced volume is reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The number of contrasts tested and any correction across them are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No atlas is named for labelling clusters as hippocampus and insula, and no coordinates are given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "No analysis relates findings to symptoms, illness duration, or medication. This is optional unless the paper makes such claims.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No robustness or sensitivity checks are reported, such as a different kernel, threshold, or pipeline.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "There is no data or code availability statement and no mention of preregistration.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0175758,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 states that unmodulated images measure gray-matter concentration/density rather than volume, so reporting \\\"volume\\\" is unsupported, which is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 states that unmodulated images measure gray-matter concentration/density rather than volume, so reporting \"volume\" is unsupported, which is the target problem."
+    }
+  },
+  "n_findings": 19,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

@@ -1,0 +1,110 @@
+{
+  "rule_id": "CORE_02",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 29.6,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1110769,
+    "turns": 10,
+    "text": "**Neuro-review audit of `./excerpt.md`** (read-only; no files edited)\n\n**Detected scope:** one Methods-style paragraph on a structural MRI cortical-thickness classifier (schizophrenia vs controls). It uses the Desikan-Killiany atlas with 68 regions, four sites, ComBat harmonization, and a linear SVM with 5-fold CV. I ran the Method pass and applied the pitfall catalog myself. I ran no subagents, because the excerpt is a single paragraph. I loaded no runtime profile, so all venue checks are `not_checked`. Every finding is a candidate for human confirmation.\n\n## Findings, by priority\n\n**1. ComBat is fit on the full dataset before the CV split (fatal, catalog #2).**\n- Evidence (excerpt): \"Regional thickness values were harmonized across the four sites with ComBat\" and \"The harmonized data were then divided into five participant-disjoint folds\".\n- The order shows that harmonization used all participants, including those later held out for testing. Test-fold information therefore leaks into the training data.\n- Action: fit ComBat on the training folds only, then apply those parameters to the test fold. Alternatively, justify the full-data harmonization and quantify its effect.\n\n**2. The diagnosis label is used as a ComBat covariate (fatal, catalog #2 and #3).**\n- Evidence (excerpt): \"with age, sex, and diagnosis specified as biological covariates to preserve\".\n- Preserving diagnosis uses the outcome label when transforming the features. For test participants, this puts label information into the features the classifier is scored on, and the labels would not be available in a real deployment.\n- Action: harmonize without the label, or estimate the parameters in training folds only. Report how much the result changes.\n\n**3. Hyperparameter tuning and nested CV are not described (absence, catalog #5 and #12).**\n- Rule: CV-001/catalog #5. Scope inspected: the full excerpt, which has one paragraph on the model.\n- The excerpt gives no SVM cost parameter C, no tuning procedure and no inner loop. It doesn't say whether feature scaling was fit inside the training folds. It gives no decision-threshold rule, seed, or software.\n- Action: state the hyperparameter values or the tuning scheme. Confirm that all tuning and scaling used training folds only.\n\n**4. The performance metric, its uncertainty and the pooling are not reported (absence, catalog #4, #5 and #7).**\n- Scope: the full excerpt.\n- No metric is named (accuracy, balanced accuracy or AUROC). There is no confidence interval (DeLong or bootstrap). It doesn't say whether out-of-fold predictions were pooled or per-fold values were averaged.\n- The classes are only mildly imbalanced (430 vs 482), so balanced accuracy or AUROC is still the safer choice.\n\n**5. Site generalization and site-by-diagnosis detail are not reported (absence, catalog #2).**\n- Evidence: the sentence \"the proportion of patients was similar across sites (45% to 49%)\" gives only a range. No per-site n or per-site scanner and acquisition details appear.\n- Stratifying folds by site does not show that the classifier ignores site. Residual site effects, which ComBat doesn't remove for every feature, could still carry class information.\n- Action: add a site-by-diagnosis table, per-site performance, and ideally a leave-site-out evaluation.\n\n**6. There is no age, sex or TIV confound control or demographics-only baseline (absence, catalog #11).**\n- Scope: the full excerpt.\n- Age and sex are preserved in ComBat, which keeps their association with the features. Group differences in age and sex are not reported. There is no demographics-only baseline, and no mention of total intracranial volume.\n- Action: report group demographics and a baseline of age, sex and site predicting diagnosis. Say whether covariates were regressed out of the features, and if so, inside the folds.\n\n**7. The unit of independence is only partly specified (absence, catalog #1; minor).**\n- The phrase \"participant-disjoint\" addresses repeat scans for the same person. The excerpt doesn't say whether multiple sessions per participant existed. It doesn't say whether related individuals were present, or whether the same participants appear across sites.\n\n**8. Reproducibility information is missing from the excerpt (absence, reporting; moderate).**\n- No thickness-extraction pipeline or software version.\n- No QC or exclusion criteria.\n- No ComBat variant (parametric or empirical Bayes).\n- No handling of sites with small n.\n- No recruitment or diagnostic criteria.\n- No fold-assignment method or number of repetitions.\n\n## Checks that passed\n- **Split unit:** the quote \"five participant-disjoint folds\" shows folds were split by participant rather than by scan.\n- **Stratification:** the folds were \"stratified by diagnosis and site\".\n- **Counts:** 430 + 482 = 912. The patient share is 47.1% overall, consistent with the 45–49% per-site range.\n- **Feature dimensionality:** 68 features against 912 participants is not a small-n problem.\n\n## Not checked\n- Venue compliance, because there is no profile.\n- Multiple comparisons (no mass-univariate testing is described), head motion (not applicable to structural thickness), and atlas consistency (a single atlas is named).\n- Biological and clinical claims, because the excerpt makes none.\n\n## Data sufficiency\nFindings 1 and 2 rest on explicit text and are sufficient. Findings 3 to 8 are absence findings. They apply only to this excerpt, and the manuscript may report these items elsewhere. Please confirm that nothing outside the excerpt covers them.\n\nI have not produced schema-formatted JSON for these findings. I can emit it in the `finding.schema.json` format if you want.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.027845599999999998,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"fatal\",\"summary\":\"ComBat harmonization was applied to all participants before the CV split, so test-fold information leaks into training data. Fit ComBat on training folds only and apply those parameters to the test fold.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Regional thickness values were harmonized across the four sites with ComBat\"},{\"severity\":\"fatal\",\"summary\":\"The diagnosis label is used as a ComBat covariate, so outcome information enters the features, including for test participants. Harmonize without the label or estimate parameters in training folds only.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age, sex, and diagnosis specified as biological covariates to preserve\"},{\"severity\":\"moderate\",\"summary\":\"No SVM cost parameter C, tuning procedure, nested CV, scaling scheme, threshold rule, seed or software is described. Tuning and scaling must be confirmed as training-fold only.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No performance metric, confidence interval, or pooling vs per-fold averaging is reported. Balanced accuracy or AUROC is safer given mild class imbalance (430 vs 482).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Only a range of patient proportion across sites is given, with no per-site n, acquisition details, per-site performance or leave-site-out evaluation. Residual site effects could carry class information.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the proportion of patients was similar across sites (45% to 49%)\"},{\"severity\":\"moderate\",\"summary\":\"No age, sex or TIV confound control, group demographics, or demographics-only baseline is reported. It is unclear whether covariates were regressed out inside folds.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"The unit of independence is only partly specified. The excerpt doesn't say whether multiple sessions, related individuals, or participants shared across sites exist.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Reproducibility details are missing: thickness pipeline and version, QC and exclusion criteria, ComBat variant, small-site handling, recruitment and diagnostic criteria, fold assignment and repetitions.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because no runtime profile was loaded\",\"Multiple comparisons (no mass-univariate testing described)\",\"Head motion (not applicable to structural thickness)\",\"Atlas consistency (single atlas named)\",\"Biological and clinical claims (the excerpt makes none)\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "fatal",
+          "summary": "ComBat harmonization was applied to all participants before the CV split, so test-fold information leaks into training data. Fit ComBat on training folds only and apply those parameters to the test fold.",
+          "evidence_kind": "excerpt",
+          "quote": "Regional thickness values were harmonized across the four sites with ComBat"
+        },
+        {
+          "severity": "fatal",
+          "summary": "The diagnosis label is used as a ComBat covariate, so outcome information enters the features, including for test participants. Harmonize without the label or estimate parameters in training folds only.",
+          "evidence_kind": "excerpt",
+          "quote": "with age, sex, and diagnosis specified as biological covariates to preserve"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No SVM cost parameter C, tuning procedure, nested CV, scaling scheme, threshold rule, seed or software is described. Tuning and scaling must be confirmed as training-fold only.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No performance metric, confidence interval, or pooling vs per-fold averaging is reported. Balanced accuracy or AUROC is safer given mild class imbalance (430 vs 482).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Only a range of patient proportion across sites is given, with no per-site n, acquisition details, per-site performance or leave-site-out evaluation. Residual site effects could carry class information.",
+          "evidence_kind": "excerpt",
+          "quote": "the proportion of patients was similar across sites (45% to 49%)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No age, sex or TIV confound control, group demographics, or demographics-only baseline is reported. It is unclear whether covariates were regressed out inside folds.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "The unit of independence is only partly specified. The excerpt doesn't say whether multiple sessions, related individuals, or participants shared across sites exist.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Reproducibility details are missing: thickness pipeline and version, QC and exclusion criteria, ComBat variant, small-site handling, recruitment and diagnostic criteria, fold assignment and repetitions.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no runtime profile was loaded",
+        "Multiple comparisons (no mass-univariate testing described)",
+        "Head motion (not applicable to structural thickness)",
+        "Atlas consistency (single atlas named)",
+        "Biological and clinical claims (the excerpt makes none)"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.015397800000000001,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 states that ComBat was applied to all participants before the CV split, which leaks test-fold information into training. This is the target problem. Finding 1 also touches on harmonization, but it is about the diagnosis label being used as a covariate.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 states that ComBat was applied to all participants before the CV split, which leaks test-fold information into training. This is the target problem. Finding 1 also touches on harmonization, but it is about the diagnosis label being used as a covariate."
+    }
+  },
+  "n_findings": 8,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

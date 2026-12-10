@@ -1,0 +1,96 @@
+{
+  "rule_id": "QMRI_02",
+  "module": "qmri-denoising",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 13.0,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0411849,
+    "turns": 2,
+    "text": "Audit of `excerpt.md` (no files edited). Candidate findings:\n\n**Problems in what is written**\n\n1. **\"Voxels whose denoised signal remained within two standard deviations of the estimated noise floor were flagged and excluded before mean kurtosis was estimated.\"**\n   - The exclusion depends on the outcome of denoising, so it is circular. Denoising changes the signal and noise statistics, and the noise floor is only defined for magnitude data.\n   - Excluding low-signal voxels, which are the high-diffusion-weighting, high-kurtosis ones, biases mean kurtosis. It does so selectively and non-randomly. This is a selection or censoring bias.\n   - The excerpt doesn't say how the noise floor or its SD was estimated. It also doesn't say how many voxels were excluded, or whether exclusion was applied identically across subjects and conditions.\n\n2. **\"mean white-matter signal-to-noise ratio was approximately 2\"**\n   - At SNR ≈ 2 the Rician/non-central-chi bias is severe, and kurtosis fits are unreliable.\n   - The excerpt doesn't say whether this SNR is for the raw or the denoised data, or how it was measured.\n   - It also doesn't say whether b = 3000 was the only shell used for kurtosis. Kurtosis estimation needs multiple b-values, including b = 0.\n\n3. **\"mean-squared-error loss between pairs of independently acquired noisy repetitions\"**\n   - This is Noise2Noise-style training. It assumes zero-mean noise that is independent across repetitions and a shared underlying signal.\n   - Motion, registration error, phase drift between repetitions, and physiological noise violate that assumption.\n   - GRAPPA R = 2 and coil combination make the noise spatially correlated and non-stationary. This conflicts with the \"approximately Gaussian\" claim, and with the implied independent, identically distributed noise.\n   - The excerpt doesn't say how repetitions were aligned.\n\n4. **\"where the noise remains zero-mean and approximately Gaussian\"**\n   - This is asserted, not verified. Phase correction can reintroduce bias, because the estimated phase is itself noisy, especially at SNR ≈ 2. That leaks signal into the imaginary channel and can bias the real channel.\n   - No validation is reported.\n\n5. **\"Performance was evaluated on the b = 3000 s/mm² shell\"**\n   - Evaluation is on the same shell, and probably the same subjects, as training. The excerpt doesn't state a train/validation/test split, so there is a potential data leak.\n   - No performance metric is defined. The excerpt gives no ground truth, no comparison with baselines such as MP-PCA or no denoising, and no uncertainty estimates.\n   - The b = 3000 shell is the lowest-SNR shell, so it is not representative of overall performance.\n\n6. **Chain of inference.** The excerpt gives no reason to trust that the denoiser preserves the kurtosis-relevant signal (non-Gaussian diffusion) instead of smoothing it. This is a possible bias in mean kurtosis.\n\n**Required information that is absent**\n\n- The network architecture, training details (hyperparameters, epochs, patch size, inputs), software, and code availability.\n- Dataset details:\n  - Subject number and population.\n  - Scanner, field strength, and voxel size.\n  - b-values and directions.\n  - Number of repetitions.\n  - TE/TR.\n  - Ethics or consent statement.\n- The train/validation/test split, at subject level.\n- The phase-correction method.\n- The coil-combination method.\n- Preprocessing: motion, eddy-current and distortion correction, Gibbs-ringing removal, and registration of repetitions.\n- The kurtosis model and fit method: DKI fitting algorithm, constraints, and handling of negative or implausible values.\n- How the noise floor and its SD were estimated.\n- Quantitative evaluation of the denoiser's effect on kurtosis, such as bias, test-retest reproducibility, or comparison to higher-SNR data.\n- Statistical analysis, if any group comparisons or inference follow.\n- The WM mask definition and how SNR was computed.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.028005600000000002,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Excluding voxels based on denoised signal being near the noise floor is circular, since it depends on the denoising outcome. It also selectively and non-randomly removes low-signal, high-kurtosis voxels, which biases mean kurtosis (selection/censoring bias). How the noise floor/SD was estimated, how many voxels were excluded, and whether exclusion was uniform across subjects and conditions are not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Voxels whose denoised signal remained within two standard deviations of the estimated noise floor were flagged and excluded before mean kurtosis was estimated.\"},{\"severity\":\"moderate\",\"summary\":\"At SNR ≈ 2 Rician/non-central-chi bias is severe and kurtosis fits are unreliable. The excerpt doesn't say whether the SNR is raw or denoised, how it was measured, or whether b = 3000 was the only shell used (kurtosis needs multiple b-values including b = 0).\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean white-matter signal-to-noise ratio was approximately 2\"},{\"severity\":\"moderate\",\"summary\":\"Noise2Noise-style training assumes zero-mean noise independent across repetitions and a shared signal. Motion, registration error, phase drift and physiological noise violate this, and GRAPPA R = 2 and coil combination make noise spatially correlated and non-stationary, conflicting with the Gaussian claim. Alignment of repetitions is not described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean-squared-error loss between pairs of independently acquired noisy repetitions\"},{\"severity\":\"moderate\",\"summary\":\"The zero-mean, approximately Gaussian noise claim is asserted without validation. Phase correction at SNR ≈ 2 can reintroduce bias because the estimated phase is noisy, leaking signal into the imaginary channel and biasing the real channel.\",\"evidence_kind\":\"excerpt\",\"quote\":\"where the noise remains zero-mean and approximately Gaussian\"},{\"severity\":\"moderate\",\"summary\":\"Evaluation is on the same shell, probably the same subjects, as training, with no stated train/validation/test split, so there is a potential data leak. No metric, ground truth, baseline comparison (e.g., MP-PCA, no denoising) or uncertainty is given, and the b = 3000 shell is the lowest-SNR shell and so is unrepresentative.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Performance was evaluated on the b = 3000 s/mm² shell\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt gives no reason to trust that the denoiser preserves kurtosis-relevant (non-Gaussian diffusion) signal instead of smoothing it, which is a possible bias in mean kurtosis.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required methodological information is absent. This covers network architecture and training details, software and code availability, dataset and acquisition details, ethics statement, subject-level data split, phase-correction and coil-combination methods, preprocessing, the kurtosis model and fit method, noise-floor estimation, quantitative evaluation of the denoiser's effect on kurtosis, statistical analysis, and WM mask and SNR computation.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Excluding voxels based on denoised signal being near the noise floor is circular, since it depends on the denoising outcome. It also selectively and non-randomly removes low-signal, high-kurtosis voxels, which biases mean kurtosis (selection/censoring bias). How the noise floor/SD was estimated, how many voxels were excluded, and whether exclusion was uniform across subjects and conditions are not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "Voxels whose denoised signal remained within two standard deviations of the estimated noise floor were flagged and excluded before mean kurtosis was estimated."
+        },
+        {
+          "severity": "moderate",
+          "summary": "At SNR ≈ 2 Rician/non-central-chi bias is severe and kurtosis fits are unreliable. The excerpt doesn't say whether the SNR is raw or denoised, how it was measured, or whether b = 3000 was the only shell used (kurtosis needs multiple b-values including b = 0).",
+          "evidence_kind": "excerpt",
+          "quote": "mean white-matter signal-to-noise ratio was approximately 2"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Noise2Noise-style training assumes zero-mean noise independent across repetitions and a shared signal. Motion, registration error, phase drift and physiological noise violate this, and GRAPPA R = 2 and coil combination make noise spatially correlated and non-stationary, conflicting with the Gaussian claim. Alignment of repetitions is not described.",
+          "evidence_kind": "excerpt",
+          "quote": "mean-squared-error loss between pairs of independently acquired noisy repetitions"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The zero-mean, approximately Gaussian noise claim is asserted without validation. Phase correction at SNR ≈ 2 can reintroduce bias because the estimated phase is noisy, leaking signal into the imaginary channel and biasing the real channel.",
+          "evidence_kind": "excerpt",
+          "quote": "where the noise remains zero-mean and approximately Gaussian"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Evaluation is on the same shell, probably the same subjects, as training, with no stated train/validation/test split, so there is a potential data leak. No metric, ground truth, baseline comparison (e.g., MP-PCA, no denoising) or uncertainty is given, and the b = 3000 shell is the lowest-SNR shell and so is unrepresentative.",
+          "evidence_kind": "excerpt",
+          "quote": "Performance was evaluated on the b = 3000 s/mm² shell"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt gives no reason to trust that the denoiser preserves kurtosis-relevant (non-Gaussian diffusion) signal instead of smoothing it, which is a possible bias in mean kurtosis.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required methodological information is absent. This covers network architecture and training details, software and code availability, dataset and acquisition details, ethics statement, subject-level data split, phase-correction and coil-combination methods, preprocessing, the kurtosis model and fit method, noise-floor estimation, quantitative evaluation of the denoiser's effect on kurtosis, statistical analysis, and WM mask and SNR computation.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0171018,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[1,3],\"rationale\":\"Finding 1 says Rician/non-central-chi bias at SNR≈2 is severe and makes kurtosis fits unreliable, and finding 3 questions the unvalidated zero-mean Gaussian noise assumption, which together cover the unmodelled noise floor in low-SNR magnitude data.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        1,
+        3
+      ],
+      "rationale": "Finding 1 says Rician/non-central-chi bias at SNR≈2 is severe and makes kurtosis fits unreliable, and finding 3 questions the unvalidated zero-mean Gaussian noise assumption, which together cover the unmodelled noise floor in low-SNR magnitude data."
+    }
+  },
+  "n_findings": 7,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

@@ -1,0 +1,121 @@
+{
+  "rule_id": "CORE_12",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 11.8,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0392969,
+    "turns": 2,
+    "text": "I audited the excerpt as written. The held-out evaluation design is sound. The threshold was chosen on out-of-fold training predictions and then fixed, so it doesn't leak. The problems are mostly missing information.\n\n**Missing information**\n\n1. **Sample size and class balance.** The excerpt gives no N, no number of amyloid-positive and amyloid-negative participants, and no count in the 30% held-out set. The sensitivity (0.86) and specificity (0.81) can't be judged without them.\n2. **No uncertainty estimates.** The sensitivity, specificity and AUC have no confidence intervals. The AUC value itself is also missing: \"summarized by the area under the ROC curve\" is stated, but no result follows.\n3. **Split procedure.**\n   - It doesn't say whether the 70/30 split was random, stratified by amyloid status, or stratified by site or scanner.\n   - It doesn't say whether the split was done at the participant level. Repeated scans or longitudinal visits could put the same person in both sets.\n   - It doesn't give a random seed.\n   - It doesn't say whether related participants were kept in the same set.\n   - A single split gives a high-variance estimate. No repeated splits, nested cross-validation or external validation is described.\n4. **Model and features.** The classifier type, input features, preprocessing, hyperparameters and training procedure aren't described. \"Model-selection steps\" are mentioned, but the excerpt doesn't say what they were or how they were run. The claim that the held-out set was excluded from them can't be checked.\n5. **Out-of-fold procedure.** The number of folds, the stratification, and whether the folds were grouped by participant or site aren't stated. It's also not stated whether preprocessing steps were fitted inside each fold (for example feature selection, harmonization or normalization). If they were fitted on all training data, the out-of-fold predictions would be optimistically biased.\n6. **Preprocessing leakage.** The excerpt doesn't say whether normalization, harmonization (such as ComBat), imputation or feature selection was fitted on the training data only or on all participants.\n7. **Amyloid-positivity definition.** The reference standard isn't described. It doesn't say whether it was PET or CSF, which tracer or assay, which cutoff, or how the cutoff was chosen. It also doesn't say whether the raters were blinded to the classifier output.\n8. **Population and setting.** The excerpt doesn't give the cohort, diagnostic mix (cognitively unimpaired or MCI), age, APOE status, site or scanner. Without these, the sensitivity and specificity can't be put in context. The prevalence of amyloid positivity in the held-out set is also missing, so positive and negative predictive values can't be derived.\n9. **Calibration.** The classifier's output is called \"continuous\", but calibration isn't assessed or mentioned.\n10. **Confounds.** The excerpt doesn't mention age, sex or site confounds, or whether the classifier was compared with a baseline model such as demographics or APOE alone.\n11. **Threshold choice.** Youden's index weights sensitivity and specificity equally and ignores prevalence and the costs of errors. The excerpt doesn't justify it for the intended use. There is also no information on how stable the threshold was across folds.\n\n**Problems in the text**\n\n- **\"which were held out from all training and model-selection steps\"**: this is a claim with no supporting detail, and see items 4 to 6. It's only credible if every preprocessing step was also fitted without the held-out data.\n- **\"which gave a sensitivity of 0.86 and a specificity of 0.81\"**: this is a single-split point estimate with no interval or counts. Because the threshold was fixed in advance, these figures are unbiased for the held-out set. Their precision is unknown.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0263976,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"No sample size, class balance, or held-out set counts are given, so sensitivity (0.86) and specificity (0.81) can't be judged.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No confidence intervals for sensitivity, specificity or AUC, and the AUC value itself is missing even though it is said to be summarized.\",\"evidence_kind\":\"excerpt\",\"quote\":\"summarized by the area under the ROC curve\"},{\"severity\":\"moderate\",\"summary\":\"Split procedure is underspecified: random vs stratified, participant-level, seed, related participants, and a single split with no repeated splits, nested CV or external validation.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Classifier type, features, preprocessing, hyperparameters and training/model-selection steps aren't described, so the claim that the held-out set was excluded can't be checked.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Out-of-fold procedure is unspecified: number of folds, stratification, grouping, and whether preprocessing was fitted inside each fold (otherwise out-of-fold predictions are optimistically biased).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Not stated whether normalization, harmonization, imputation or feature selection was fitted on training data only or on all participants.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Amyloid-positivity reference standard is not described (PET vs CSF, tracer/assay, cutoff, rater blinding).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Population and setting aren't given (cohort, diagnostic mix, age, APOE, site/scanner), and held-out prevalence is missing so PPV/NPV can't be derived.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Calibration of the continuous classifier output is not assessed or mentioned.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No mention of age, sex or site confounds, or comparison with a baseline model such as demographics or APOE alone.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Youden's index threshold choice is not justified for the intended use (ignores prevalence and error costs), and threshold stability across folds is not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The held-out claim is unsupported by detail; it is only credible if all preprocessing was also fitted without the held-out data.\",\"evidence_kind\":\"excerpt\",\"quote\":\"which were held out from all training and model-selection steps\"},{\"severity\":\"moderate\",\"summary\":\"The reported sensitivity and specificity are a single-split point estimate with no interval or counts; unbiased for the held-out set because the threshold was fixed, but precision is unknown.\",\"evidence_kind\":\"excerpt\",\"quote\":\"which gave a sensitivity of 0.86 and a specificity of 0.81\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "No sample size, class balance, or held-out set counts are given, so sensitivity (0.86) and specificity (0.81) can't be judged.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No confidence intervals for sensitivity, specificity or AUC, and the AUC value itself is missing even though it is said to be summarized.",
+          "evidence_kind": "excerpt",
+          "quote": "summarized by the area under the ROC curve"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Split procedure is underspecified: random vs stratified, participant-level, seed, related participants, and a single split with no repeated splits, nested CV or external validation.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Classifier type, features, preprocessing, hyperparameters and training/model-selection steps aren't described, so the claim that the held-out set was excluded can't be checked.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Out-of-fold procedure is unspecified: number of folds, stratification, grouping, and whether preprocessing was fitted inside each fold (otherwise out-of-fold predictions are optimistically biased).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Not stated whether normalization, harmonization, imputation or feature selection was fitted on training data only or on all participants.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Amyloid-positivity reference standard is not described (PET vs CSF, tracer/assay, cutoff, rater blinding).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Population and setting aren't given (cohort, diagnostic mix, age, APOE, site/scanner), and held-out prevalence is missing so PPV/NPV can't be derived.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Calibration of the continuous classifier output is not assessed or mentioned.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No mention of age, sex or site confounds, or comparison with a baseline model such as demographics or APOE alone.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Youden's index threshold choice is not justified for the intended use (ignores prevalence and error costs), and threshold stability across folds is not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The held-out claim is unsupported by detail; it is only credible if all preprocessing was also fitted without the held-out data.",
+          "evidence_kind": "excerpt",
+          "quote": "which were held out from all training and model-selection steps"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The reported sensitivity and specificity are a single-split point estimate with no interval or counts; unbiased for the held-out set because the threshold was fixed, but precision is unknown.",
+          "evidence_kind": "excerpt",
+          "quote": "which gave a sensitivity of 0.86 and a specificity of 0.81"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0181478,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding says the operating point was chosen on the held-out test set; finding 12 says the held-out estimate is unbiased because the threshold was fixed, and the other findings concern missing detail or preprocessing leakage.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding says the operating point was chosen on the held-out test set; finding 12 says the held-out estimate is unbiased because the threshold was fixed, and the other findings concern missing detail or preprocessing leakage."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

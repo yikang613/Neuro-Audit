@@ -1,0 +1,115 @@
+{
+  "rule_id": "FMRI_09",
+  "module": "fmri",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 40.2,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "fmri.md",
+      "manifest.yaml",
+      "neuro-invariants.md",
+      "rigor-pitfall-catalog.md",
+      "workflow.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.19463770000000002,
+    "turns": 16,
+    "text": "# Neuro-review: methods audit of `excerpt.md`\n\n**Detected scope:**\n- **Artifact:** `./excerpt.md`, one paragraph, treated as the complete description.\n- **Section:** Methods (fMRI preprocessing and functional connectivity).\n- **Modalities:** fMRI, probably resting-state, and connectomics.\n- **Profiles:** no `NEURO_AUDIT_HOME` or `.neuro-audit/` was supplied, so venue checks are `not_checked`.\n\n**Panel:** methodology only, following the Methods row of the panel weights. I ran it as a single sequential pass using the fMRI and connectomics pitfall packs. I did not run the biology, coherence, style or editor passes, because the excerpt has no claims, cross-references or manuscript context to check. All findings are candidates for human review. I edited no files.\n\n## Findings\n\nRule IDs follow the pitfall catalog's numbering. Only the IDs in `rules.json` are registered. `FMRI_09`, `FMRI_06` and the rest are my labels for the fmri.md entries.\n\n### 1. Filtering and nuisance regression in the wrong order — major\n- **Rule:** `FMRI_09` (fmri.md #9). **Category:** `methods_rigor`. **Evidence kind:** excerpt.\n- **Quote:** \"extracted from the unfiltered data were regressed from the filtered time series\"\n- **Problem:** The data are band-passed first. The motion and tissue regressors stay unfiltered, and they are then regressed out of the filtered data. Regressors that still contain out-of-band variance can put noise back into the 0.01–0.1 Hz passband. This biases FC.\n- **Action:** Regress and filter in a single model, or band-pass the regressors identically to the data. Then state the order of operations. If the excerpt describes what was actually run, confirm with the authors whether the analysis needs redoing.\n- **Data sufficiency:** sufficient.\n\n### 2. No motion QC, censoring or group-motion control — major\n- **Rule:** `FMRI_06` / core #9. **Category:** `methods_rigor`. **Evidence kind:** absence.\n- **Inspected scope:** the whole excerpt (one paragraph).\n- **Present:** only \"the six realignment parameters, their first derivatives\" are regressed, which is 12 parameters.\n- **Absent:**\n  - framewise displacement (FD) summaries;\n  - any scrubbing or censoring threshold;\n  - exclusion criteria for high-motion subjects;\n  - a between-group motion comparison;\n  - a check of residual motion–FC coupling (QC-FC) or distance dependence.\n- **Why it matters:** 12-parameter regression is known to leave distance-dependent FC bias. That bias can masquerade as a group effect.\n- **Data sufficiency:** partial, because the excerpt may not be where the authors would report this.\n\n### 3. Global signal decision unstated — moderate\n- **Rule:** `FMRI_08`, plus `CONNECT_10`. **Category:** `reporting`. **Evidence kind:** absence.\n- **Inspected scope:** the whole excerpt.\n- **Absent:**\n  - whether global signal regression (GSR) was applied or deliberately not applied;\n  - how negative correlations are handled when FC is \"Fisher z-transformed Pearson correlation\", whether kept as signed, made absolute, or removed.\n- **Why it matters:** The first omission changes the FC distribution. The second changes any graph metrics computed later.\n- **Data sufficiency:** partial.\n\n### 4. Pipeline not reproducible and below COBIDAS — major\n- **Rule:** `FMRI_12`, `FMRI_11`. **Category:** `reporting`. **Evidence kind:** absence.\n- **Inspected scope:** the whole excerpt.\n- **Absent:**\n  - **Software and versions:** none named for realignment, normalization or filtering.\n  - **Normalization:** the method and target space, such as MNI template and resolution.\n  - **Other preprocessing:** whether slice-timing correction or spatial smoothing was done, and the order of those steps relative to the quoted ones.\n  - **Acquisition:** TR, scan duration and volume count, none of which is given.\n  - **Band-pass filter:** type, order and implementation, and how filter edge effects were handled.\n  - **Tissue regressors:** how the white-matter and CSF masks were defined (segmentation source, probability threshold, erosion).\n  - **Atlas handling:** the atlas version and how it was registered to the normalized data.\n- **Why it matters:** The excerpt gives \"realignment and normalization\" and no detail. TR sets whether 0.1 Hz is safely below Nyquist, and usable scan length sets FC reliability (fmri.md #10).\n- **Data sufficiency:** sufficient.\n\n### 5. No justification or robustness check for the parcellation — minor\n- **Rule:** `CONNECT_01`. **Category:** `methods_rigor`. **Evidence kind:** excerpt.\n- **Quote:** \"246 regions of the Brainnetome atlas\"\n- **Problem:** The atlas and node count are stated, so the node-alignment check (core #8) passes. The excerpt gives no justification for the choice and no sensitivity analysis under another parcellation or node scale.\n- **Condition:** This applies only if topology-dependent results are claimed downstream. That cannot be judged from this excerpt.\n- **Data sufficiency:** partial.\n\n### 6. FC estimator choice not motivated — minor\n- **Rule:** `CONNECT_07`. **Category:** `methods_rigor`. **Evidence kind:** excerpt.\n- **Quote:** \"Pearson correlation\"\n- **Problem:** Full correlation mixes direct and indirect coupling. That is acceptable for overall coupling, but the excerpt does not say which kind of claim it supports.\n- **Related gap:** The band-limited, autocorrelated time series reduce effective degrees of freedom. The excerpt does not say whether edge-level inference accounts for this.\n- **Data sufficiency:** partial.\n\n### 7. Physiological noise handled only by mean tissue signals — info\n- **Rule:** `FMRI_07`. **Category:** `methods_rigor`. **Evidence kind:** excerpt.\n- **Quote:** \"the mean white-matter and cerebrospinal-fluid signals\"\n- **Problem:** The method is named, and mean tissue signals are an accepted but limited approach. No cardiac or respiratory recording, RETROICOR, or component-based method such as aCompCor is described.\n- **Action:** Consider stating this as a limitation.\n- **Data sufficiency:** sufficient.\n\n## Checks that passed\n- **Atlas and node count:** one named atlas (Brainnetome) with a fixed 246 nodes, so no node-count mismatch is visible within the excerpt.\n- **Fisher z-transform:** stated for the correlations.\n- **Nuisance model:** the motion and tissue regressor set is described specifically enough to identify, apart from finding 4's gaps.\n\n## Reviewer agreement\nThere was one pass, so no reviewer disagreements arose.\n\n## Not checked\n- **Venue compliance:** no profile was supplied.\n- **Subject-level leakage, site harmonization, circularity, class imbalance, cross-validation, multiple comparisons, confound control, and causal overclaim** (core #1–7 and #10–12): the excerpt has no group, cohort, split or inferential content.\n- **Group-level motion matching:** the excerpt has no population or group information.\n- **Cross-section consistency and citations:** no other sections were available.\n\n## Data-sufficiency limitations\nThe excerpt is one paragraph, so most absence findings (2–4) depend on the authors not reporting those details anywhere else. You said it is the complete description of this analysis. Finding 1 is the only error that is fully determined by the text itself.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.031937600000000003,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"FMRI_09\",\"severity\":\"major\",\"summary\":\"Data were band-passed first, then unfiltered motion and tissue regressors were regressed from the filtered series. Out-of-band variance in the regressors can reintroduce noise into the passband and bias FC.\",\"evidence_kind\":\"excerpt\",\"quote\":\"extracted from the unfiltered data were regressed from the filtered time series\"},{\"rule_id\":\"FMRI_06\",\"severity\":\"major\",\"summary\":\"No framewise displacement summaries, scrubbing/censoring, high-motion exclusion criteria, group motion comparison, or QC-FC/distance-dependence check are reported. 12-parameter regression leaves distance-dependent bias that can mimic group effects.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_08\",\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether global signal regression was applied or deliberately omitted. It also doesn't say how negative correlations are handled (signed, absolute, removed), which affects FC distributions and downstream graph metrics.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_12\",\"severity\":\"major\",\"summary\":\"The pipeline is not reproducible and falls below COBIDAS. It omits software/versions, normalization method and target space, slice-timing/smoothing details and order, TR/scan duration, filter specifics, WM/CSF mask definitions, and atlas version/registration.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONNECT_01\",\"severity\":\"minor\",\"summary\":\"The atlas and node count are stated, but there is no justification for the parcellation and no sensitivity analysis with another parcellation or scale. This matters only if topology-dependent results are claimed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"246 regions of the Brainnetome atlas\"},{\"rule_id\":\"CONNECT_07\",\"severity\":\"minor\",\"summary\":\"The choice of full Pearson correlation is not motivated; it mixes direct and indirect coupling. The excerpt also doesn't say whether edge-level inference accounts for reduced effective degrees of freedom from band-limited, autocorrelated series.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Pearson correlation\"},{\"rule_id\":\"FMRI_07\",\"severity\":\"info\",\"summary\":\"Physiological noise is handled only with mean WM/CSF signals. No cardiac/respiratory recordings, RETROICOR, or aCompCor are described, so this could be stated as a limitation.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the mean white-matter and cerebrospinal-fluid signals\"}],\"not_checked\":[\"Venue compliance (no profile supplied)\",\"Subject-level leakage, site harmonization, circularity, class imbalance, cross-validation, multiple comparisons, confound control, causal overclaim (core #1-7 and #10-12)\",\"Group-level motion matching\",\"Cross-section consistency and citations\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "FMRI_09",
+          "severity": "major",
+          "summary": "Data were band-passed first, then unfiltered motion and tissue regressors were regressed from the filtered series. Out-of-band variance in the regressors can reintroduce noise into the passband and bias FC.",
+          "evidence_kind": "excerpt",
+          "quote": "extracted from the unfiltered data were regressed from the filtered time series"
+        },
+        {
+          "rule_id": "FMRI_06",
+          "severity": "major",
+          "summary": "No framewise displacement summaries, scrubbing/censoring, high-motion exclusion criteria, group motion comparison, or QC-FC/distance-dependence check are reported. 12-parameter regression leaves distance-dependent bias that can mimic group effects.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_08",
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether global signal regression was applied or deliberately omitted. It also doesn't say how negative correlations are handled (signed, absolute, removed), which affects FC distributions and downstream graph metrics.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_12",
+          "severity": "major",
+          "summary": "The pipeline is not reproducible and falls below COBIDAS. It omits software/versions, normalization method and target space, slice-timing/smoothing details and order, TR/scan duration, filter specifics, WM/CSF mask definitions, and atlas version/registration.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONNECT_01",
+          "severity": "minor",
+          "summary": "The atlas and node count are stated, but there is no justification for the parcellation and no sensitivity analysis with another parcellation or scale. This matters only if topology-dependent results are claimed.",
+          "evidence_kind": "excerpt",
+          "quote": "246 regions of the Brainnetome atlas"
+        },
+        {
+          "rule_id": "CONNECT_07",
+          "severity": "minor",
+          "summary": "The choice of full Pearson correlation is not motivated; it mixes direct and indirect coupling. The excerpt also doesn't say whether edge-level inference accounts for reduced effective degrees of freedom from band-limited, autocorrelated series.",
+          "evidence_kind": "excerpt",
+          "quote": "Pearson correlation"
+        },
+        {
+          "rule_id": "FMRI_07",
+          "severity": "info",
+          "summary": "Physiological noise is handled only with mean WM/CSF signals. No cardiac/respiratory recordings, RETROICOR, or aCompCor are described, so this could be stated as a limitation.",
+          "evidence_kind": "excerpt",
+          "quote": "the mean white-matter and cerebrospinal-fluid signals"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance (no profile supplied)",
+        "Subject-level leakage, site harmonization, circularity, class imbalance, cross-validation, multiple comparisons, confound control, causal overclaim (core #1-7 and #10-12)",
+        "Group-level motion matching",
+        "Cross-section consistency and citations"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0154218,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says data were band-pass filtered and then unfiltered nuisance regressors were regressed out, which can reintroduce out-of-band noise into the passband. That is the target order-of-operations problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says data were band-pass filtered and then unfiltered nuisance regressors were regressed out, which can reintroduce out-of-band noise into the passband. That is the target order-of-operations problem."
+    }
+  },
+  "n_findings": 7,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": true
+}

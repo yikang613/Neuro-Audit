@@ -1,0 +1,126 @@
+{
+  "rule_id": "CORE_02",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 29.5,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "rigor-pitfall-catalog.md",
+      "rules.json",
+      "structural.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.17207719999999999,
+    "turns": 13,
+    "text": "I read `excerpt.md` and the rigor catalog, and I'm now reporting the findings. The excerpt is a single paragraph. I detected structural MRI (cortical thickness), multi-site, with a linear SVM classifier. No runtime profile was found or used, so venue checks are `not_checked`. Everything below is a candidate for human review, not a verdict. Rule IDs are from `rules.json` where one exists. Otherwise they are `CORE_n` (core catalog entry n) or `ML_PIT_n` (ml-prediction module entry n). The schema allows `rule_id` values outside `rules.json`, so these fit it.\n\n## Findings (prioritized)\n\n**1. ComBat appears to be fit on the full sample before the split** (fatal, `CORE_02` / `ML_PIT_1`, `ML_PIT_2`; `methods_rigor`)\n- Evidence (excerpt): \"Regional thickness values were harmonized across the four sites with ComBat\"\n- Evidence (excerpt): \"The harmonized data were then divided into five participant-disjoint folds\"\n- The order implies harmonization came first. ComBat's empirical-Bayes location and scale estimates would then pool information from test participants into training data.\n- Action: refit ComBat inside each training fold only, apply those parameters to the held-out fold, and state this explicitly.\n- Data sufficiency: partial. The text only implies the order.\n\n**2. ComBat preserves the diagnosis label** (fatal, `ML_PIT_2`; `statistical_validity`)\n- Evidence (excerpt): \"with age, sex, and diagnosis specified as biological covariates to preserve\"\n- Using the outcome label as a ComBat covariate on all participants, including the test folds, re-injects label information into every feature. This inflates classification performance even if finding 1 is fixed.\n- Action: harmonize without the label, fit on training data only, or justify and quantify the effect.\n- Data sufficiency: sufficient.\n\n**3. Absent: structural QC and motion handling** (major, `STRUCT_01`; `methods_rigor`)\n- Evidence (absence): the excerpt has no scan-quality or motion measure (for example Euler number or manual rating), no group comparison of it, and no exclusion counts.\n- Scope inspected: the full excerpt, one paragraph.\n- Action: report the QC protocol, exclusions, and a group comparison. A patient-versus-control difference in thickness can arise from motion alone.\n\n**4. Absent: cross-validation design details and uncertainty** (major, `ML_04`; `statistical_validity`)\n- Evidence (absence): the excerpt gives no SVM regularization parameter, no hyperparameter tuning or nesting, no feature scaling, no repetition or seeds, no headline metric, and no interval estimate.\n- The only description is \"a linear support vector machine was trained on four folds and tested on the fifth.\"\n- Action: state whether tuning was nested or the parameter fixed, whether scaling was fit within folds, and the metric. For uncertainty, use pooled out-of-fold predictions with a bootstrap or DeLong interval, not fold SD.\n\n**5. Absent: significance and chance level** (major, `ML_PIT_5`; `statistical_validity`)\n- Evidence (absence): the excerpt has no permutation null (permutations of the full pipeline) and no empirical chance level.\n- The classes are only mildly imbalanced (430/912 ≈ 47% patients), so accuracy is less misleading here. Even so, the choice of balanced accuracy or AUROC is unstated.\n\n**6. Absent: confound control and baseline** (major, `CORE_11` / `ML_PIT_6`; `methods_rigor`)\n- Evidence (absence): the excerpt has no age or sex group comparison, no demographics-only baseline, and no mention of intracranial volume. There is no statement of whether confounds were handled inside the folds.\n- Action: report demographics by group and site, and a confound-only baseline the imaging model must beat.\n\n**7. Absent: software, version, and acquisition details** (moderate, `STRUCT_PIT_2` / `STRUCT_PIT_10`; `reporting`)\n- Evidence (absence): the excerpt names no segmentation pipeline or version (\"Cortical thickness was estimated\" gives no tool). It also gives no scanner, field strength, or sequence per site, and no per-site sample sizes by diagnosis.\n\n**8. Absent: external or leave-one-site-out validation** (moderate, `ML_PIT_2` / `ML_PIT_7`; `methods_rigor`)\n- Evidence (absence): all evaluation is five-fold CV within one pooled sample. Nothing tests generalization to an unseen site.\n- This is a limitation to state, and a claim of generalizable utility would not be supported.\n\n**9. Minor: relatedness and repeat scans** (minor, `CORE_01`; `reporting`)\n- Evidence (excerpt): \"participant-disjoint folds\"\n- The folds are participant-disjoint, which is good. The excerpt does not say whether related individuals exist, and the cohort sources are not given.\n\n## Checks that passed\n- **Split unit:** it is the participant, not the scan.\n- **Stratification:** folds are stratified by diagnosis and site.\n- **Class-by-site balance:** patient proportion is 45–49% across sites, consistent with 430/912 overall. Per-site counts are still absent, which is finding 7.\n- **Sample sizes and parcellation:** the totals add up (430 + 482 = 912), and one atlas (68 Desikan-Killiany regions) is named.\n\n## `not_checked`\n- Venue requirements, because no profile exists.\n- Multiple-comparison correction, because the excerpt reports no mass-univariate tests.\n- Biological and overclaim checks, because the excerpt makes no claims.\n- Cross-section consistency, because no other section was supplied.\n\nNo files were edited. Findings 1 and 2 are the ones most likely to affect the central result.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.029621599999999998,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"fatal\",\"rule_id\":\"CORE_02 / ML_PIT_1, ML_PIT_2\",\"summary\":\"ComBat appears to be fit on the full sample before the CV split, so test participants' information leaks into the training data. The text only implies the order.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Regional thickness values were harmonized across the four sites with ComBat\"},{\"severity\":\"fatal\",\"rule_id\":\"ML_PIT_2\",\"summary\":\"Diagnosis is specified as a ComBat biological covariate on all participants, including test folds. This re-injects label information into the features and inflates classification performance.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age, sex, and diagnosis specified as biological covariates to preserve\"},{\"severity\":\"major\",\"rule_id\":\"STRUCT_01\",\"summary\":\"No structural QC or motion handling is reported: no scan-quality measure, no group comparison of it, and no exclusion counts.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"rule_id\":\"ML_04\",\"summary\":\"Cross-validation design details and uncertainty are missing: no SVM regularization parameter, tuning or nesting, scaling, repetition or seeds, headline metric, or interval estimate.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"rule_id\":\"ML_PIT_5\",\"summary\":\"No permutation null or empirical chance level is given, and the choice of balanced accuracy or AUROC is unstated. The classes are only mildly imbalanced.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"rule_id\":\"CORE_11 / ML_PIT_6\",\"summary\":\"No confound control or baseline: no age or sex group comparison, no demographics-only baseline, no mention of intracranial volume, and no statement on whether confounds were handled within folds.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"rule_id\":\"STRUCT_PIT_2 / STRUCT_PIT_10\",\"summary\":\"The segmentation software and version are not named. Scanner, field strength, sequence per site, and per-site sample sizes by diagnosis are also missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"rule_id\":\"ML_PIT_2 / ML_PIT_7\",\"summary\":\"All evaluation is five-fold CV within one pooled sample. There is no external or leave-one-site-out validation, so generalization to unseen sites is untested.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"rule_id\":\"CORE_01\",\"summary\":\"The folds are participant-disjoint, but the excerpt does not say whether related individuals or repeat scans exist, and the cohort sources are not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"participant-disjoint folds\"}],\"not_checked\":[\"Venue requirements, because no runtime profile exists\",\"Multiple-comparison correction, because the excerpt reports no mass-univariate tests\",\"Biological and overclaim checks, because the excerpt makes no claims\",\"Cross-section consistency, because no other section was supplied\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "fatal",
+          "rule_id": "CORE_02 / ML_PIT_1, ML_PIT_2",
+          "summary": "ComBat appears to be fit on the full sample before the CV split, so test participants' information leaks into the training data. The text only implies the order.",
+          "evidence_kind": "excerpt",
+          "quote": "Regional thickness values were harmonized across the four sites with ComBat"
+        },
+        {
+          "severity": "fatal",
+          "rule_id": "ML_PIT_2",
+          "summary": "Diagnosis is specified as a ComBat biological covariate on all participants, including test folds. This re-injects label information into the features and inflates classification performance.",
+          "evidence_kind": "excerpt",
+          "quote": "with age, sex, and diagnosis specified as biological covariates to preserve"
+        },
+        {
+          "severity": "major",
+          "rule_id": "STRUCT_01",
+          "summary": "No structural QC or motion handling is reported: no scan-quality measure, no group comparison of it, and no exclusion counts.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "rule_id": "ML_04",
+          "summary": "Cross-validation design details and uncertainty are missing: no SVM regularization parameter, tuning or nesting, scaling, repetition or seeds, headline metric, or interval estimate.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "rule_id": "ML_PIT_5",
+          "summary": "No permutation null or empirical chance level is given, and the choice of balanced accuracy or AUROC is unstated. The classes are only mildly imbalanced.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "rule_id": "CORE_11 / ML_PIT_6",
+          "summary": "No confound control or baseline: no age or sex group comparison, no demographics-only baseline, no mention of intracranial volume, and no statement on whether confounds were handled within folds.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "STRUCT_PIT_2 / STRUCT_PIT_10",
+          "summary": "The segmentation software and version are not named. Scanner, field strength, sequence per site, and per-site sample sizes by diagnosis are also missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "ML_PIT_2 / ML_PIT_7",
+          "summary": "All evaluation is five-fold CV within one pooled sample. There is no external or leave-one-site-out validation, so generalization to unseen sites is untested.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "rule_id": "CORE_01",
+          "summary": "The folds are participant-disjoint, but the excerpt does not say whether related individuals or repeat scans exist, and the cohort sources are not given.",
+          "evidence_kind": "excerpt",
+          "quote": "participant-disjoint folds"
+        }
+      ],
+      "not_checked": [
+        "Venue requirements, because no runtime profile exists",
+        "Multiple-comparison correction, because the excerpt reports no mass-univariate tests",
+        "Biological and overclaim checks, because the excerpt makes no claims",
+        "Cross-section consistency, because no other section was supplied"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0154098,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 0 directly says ComBat appears to be fit on the full sample before the CV split, so held-out participants' information leaks into training, and finding 1 raises a related leakage concern from using diagnosis as a ComBat covariate on all participants, including test folds.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 0 directly says ComBat appears to be fit on the full sample before the CV split, so held-out participants' information leaks into training, and finding 1 raises a related leakage concern from using diagnosis as a ComBat covariate on all participants, including test folds."
+    }
+  },
+  "n_findings": 9,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": true
+}

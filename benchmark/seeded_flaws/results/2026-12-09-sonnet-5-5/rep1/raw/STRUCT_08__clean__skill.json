@@ -1,0 +1,115 @@
+{
+  "rule_id": "STRUCT_08",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 29.8,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "neuro-invariants.md",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md",
+      "structural.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1562805,
+    "turns": 13,
+    "text": "I read the excerpt, the skill workflow, the shared pitfall catalog and the structural pitfalls pack. The excerpt is one short methods paragraph on longitudinal hippocampal volumetry, so I ran the method and rigor pass myself instead of launching subagents. I edited no files. No `.neuro-audit/` profile was found, so venue checks are `not_checked`.\n\n**Detected scope:** methods paragraph, structural MRI (longitudinal FreeSurfer volumetry), observational group comparison. The excerpt is my only source.\n\n## Candidate findings\n\nAll findings are candidates for human review. Each absence finding cites the structural-pack pitfall or core catalog entry that makes the item required. Those entries are catalog headings, not registered `rule_id` values, so I left `rule_id` blank. I did not check `shared/evidence/rules.json` for matching IDs.\n\n| # | Sev. | Type | Finding |\n|---|---|---|---|\n| 1 | major | absence | **No QC protocol.** The excerpt has no segmentation or surface QC (manual review or Euler number), no exclusion counts, and no comparison of QC failure rates between amyloid groups. Failures are non-random by group (structural pitfall 9). Motion also biases volume downward (pitfall 1) and could differ by amyloid status. *Scope inspected: whole excerpt.* |\n| 2 | major | absence | **No statistical model or test.** The excerpt does not say which model was used (ANCOVA, linear regression, mixed model), the test, the alpha, or whether tests were one- or two-sided. It gives no effect size or CI plan. The only evidence is the quote below. |\n| 3 | major | absence | **Amyloid status is undefined.** There is no modality (PET or CSF), no tracer or assay, no threshold or its derivation, and no timing relative to the MRI. The grouping variable is the whole comparison. |\n| 4 | major | absence | **No sample description.** There is no N per group, population or diagnosis, recruitment, inclusion or exclusion criteria, attrition between baseline and 24 months, or handling of missing follow-up. No demographics are compared between groups (core #11). |\n| 5 | moderate | excerpt | **Covariate set is incomplete for a change outcome.** Baseline hippocampal volume, baseline age or follow-up age, and diagnosis or cognitive status are not included. Baseline-dependent change is exposed to regression to the mean (pitfall 8). Group differences in age or diagnosis could drive the effect. Quote: `with age, sex, and intracranial volume as covariates` |\n| 6 | moderate | excerpt | **Outcome definition is ambiguous.** The annualized percentage change formula is not given. It does not say whether the actual inter-scan interval or the nominal 24 months was used, or what the denominator is. It also does not say whether the formula was applied to the longitudinal stream's own change output (symmetrized percent change) or to separately computed volumes. Quote: `the annualized percentage change was compared` |\n| 7 | moderate | absence | **Hippocampal measure unspecified.** The excerpt does not say which segmentation was used (aseg or the hippocampal-subfield module), which hemispheres or whether they were averaged, or whether multiple hemispheres or subfields were tested. Multiplicity would be unaddressed if so (core #6). Quote: `Hippocampal volume was extracted at each timepoint` |\n| 8 | moderate | absence | **Software platform not stated.** FreeSurfer 7.3 is named, but the OS and build and a statement that all subjects and timepoints were processed on one platform are missing (pitfall 2). |\n| 9 | minor | absence | **Acquisition detail missing.** There are no MPRAGE parameters (resolution, TR/TE/TI) and no explicit statement that no scanner upgrade or protocol change occurred between visits (pitfall 10). `same 3 T scanner` partly mitigates this. Quote: `identical MPRAGE protocol` |\n| 10 | minor | absence | **ICV estimation method not given.** The source of ICV (FreeSurfer eTIV or another method) is not stated. Entering it as a covariate is appropriate (pitfall 7). |\n\nThe quote for finding 2 is the sentence `the annualized percentage change was compared between amyloid-positive and amyloid-negative participants`, which names a comparison but no method.\n\n## Checks that passed\n- **Longitudinal processing (pitfall 8):** an unbiased within-subject template with inverse-consistent registration, and identical treatment of both timepoints. This is the clean pattern.\n- **Scanner and field strength:** a single 3 T scanner for both timepoints, so a site or field-strength confound is unlikely.\n- **ICV handling:** ICV is used as a covariate, not a divide-by-ICV ratio.\n\n## Not checked\n- **Venue requirements:** no profile was available.\n- **Biology and overclaim:** the excerpt has no interpretive claims.\n- **Coherence with other sections:** none were supplied.\n- **Numerical values:** none were present.\n\n## Data sufficiency\nThe sufficiency rating is **partial**. The excerpt describes the processing well, but the cohort, exposure, outcome definition and statistics are absent. Findings 1 to 4 may be addressed elsewhere in the manuscript. You said this excerpt is the complete description, so I treated them as absent.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.027599600000000002,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"summary\":\"No QC protocol: no segmentation/surface QC, no exclusion counts, and no comparison of QC failure rates between amyloid groups; motion could bias volumes differently by group.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"No statistical model or test is specified (model type, test, alpha, sidedness, effect size/CI plan); the excerpt names a comparison but no method.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the annualized percentage change was compared between amyloid-positive and amyloid-negative participants\"},{\"severity\":\"major\",\"summary\":\"Amyloid status is undefined: no modality, tracer/assay, threshold or its derivation, or timing relative to MRI.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"No sample description: no N per group, population/diagnosis, recruitment, inclusion/exclusion criteria, attrition, missing follow-up handling, or demographic comparison between groups.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Covariate set is incomplete for a change outcome: baseline hippocampal volume, age at baseline/follow-up, and diagnosis or cognitive status are missing, leaving regression to the mean and group confounding.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age, sex, and intracranial volume as covariates\"},{\"severity\":\"moderate\",\"summary\":\"Outcome definition is ambiguous: no formula, no statement on actual versus nominal interval, denominator, or whether the longitudinal stream's symmetrized percent change was used.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the annualized percentage change was compared\"},{\"severity\":\"moderate\",\"summary\":\"Hippocampal measure unspecified: segmentation type, hemispheres/averaging, and subfields are not stated, and multiplicity would be unaddressed if several were tested.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Hippocampal volume was extracted at each timepoint\"},{\"severity\":\"moderate\",\"summary\":\"Software platform not fully stated: FreeSurfer 7.3 is named, but OS/build and single-platform processing for all subjects and timepoints are missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"Acquisition detail missing: no MPRAGE parameters and no explicit statement of no scanner upgrade or protocol change between visits, though the same 3 T scanner partly mitigates this.\",\"evidence_kind\":\"excerpt\",\"quote\":\"identical MPRAGE protocol\"},{\"severity\":\"minor\",\"summary\":\"ICV estimation method is not given (e.g., FreeSurfer eTIV or another method).\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "summary": "No QC protocol: no segmentation/surface QC, no exclusion counts, and no comparison of QC failure rates between amyloid groups; motion could bias volumes differently by group.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "No statistical model or test is specified (model type, test, alpha, sidedness, effect size/CI plan); the excerpt names a comparison but no method.",
+          "evidence_kind": "excerpt",
+          "quote": "the annualized percentage change was compared between amyloid-positive and amyloid-negative participants"
+        },
+        {
+          "severity": "major",
+          "summary": "Amyloid status is undefined: no modality, tracer/assay, threshold or its derivation, or timing relative to MRI.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "No sample description: no N per group, population/diagnosis, recruitment, inclusion/exclusion criteria, attrition, missing follow-up handling, or demographic comparison between groups.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Covariate set is incomplete for a change outcome: baseline hippocampal volume, age at baseline/follow-up, and diagnosis or cognitive status are missing, leaving regression to the mean and group confounding.",
+          "evidence_kind": "excerpt",
+          "quote": "with age, sex, and intracranial volume as covariates"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Outcome definition is ambiguous: no formula, no statement on actual versus nominal interval, denominator, or whether the longitudinal stream's symmetrized percent change was used.",
+          "evidence_kind": "excerpt",
+          "quote": "the annualized percentage change was compared"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Hippocampal measure unspecified: segmentation type, hemispheres/averaging, and subfields are not stated, and multiplicity would be unaddressed if several were tested.",
+          "evidence_kind": "excerpt",
+          "quote": "Hippocampal volume was extracted at each timepoint"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software platform not fully stated: FreeSurfer 7.3 is named, but OS/build and single-platform processing for all subjects and timepoints are missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "Acquisition detail missing: no MPRAGE parameters and no explicit statement of no scanner upgrade or protocol change between visits, though the same 3 T scanner partly mitigates this.",
+          "evidence_kind": "excerpt",
+          "quote": "identical MPRAGE protocol"
+        },
+        {
+          "severity": "minor",
+          "summary": "ICV estimation method is not given (e.g., FreeSurfer eTIV or another method).",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0160738,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding raises the independent per-timepoint processing (follow-up resampled to baseline) versus an unbiased within-subject template as a concern; finding 5 only asks whether the longitudinal stream's symmetrized percent change was used, which is about outcome definition, not the asymmetric processing bias.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding raises the independent per-timepoint processing (follow-up resampled to baseline) versus an unbiased within-subject template as a concern; finding 5 only asks whether the longitudinal stream's symmetrized percent change was used, which is about outcome definition, not the asymmetric processing bias."
+    }
+  },
+  "n_findings": 10,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

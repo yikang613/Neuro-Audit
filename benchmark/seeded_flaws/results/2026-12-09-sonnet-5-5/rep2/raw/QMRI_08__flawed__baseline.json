@@ -1,0 +1,146 @@
+{
+  "rule_id": "QMRI_08",
+  "module": "qmri-denoising",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 14.8,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0415585,
+    "turns": 2,
+    "text": "Findings on the excerpt (no files edited):\n\n**Problems in what is written**\n\n1. **\"k-space was synthesized by applying a two-dimensional Fourier transform to the magnitude image\"**\n   - This is an inverse crime. The data are simulated from images that were already reconstructed.\n   - Magnitude images have no phase, so the k-space is Hermitian-symmetric and unrealistic.\n   - There is no coil sensitivity encoding and no multi-coil or parallel-imaging structure. Real noise statistics are also missing, since the noise in magnitude images is Rician.\n   - Results will probably overstate performance on raw scanner k-space.\n\n2. **\"recover the original image\"**\n   - The ground truth is a magnitude image that was itself reconstructed, filtered and possibly interpolated by the scanner vendor's pipeline. It is not fully sampled acquisition data.\n   - The target therefore inherits pre-existing processing, bias-field correction and any defacing or skull-stripping.\n\n3. **\"evaluated on 400 held-out volumes from the same repository\"**\n   - The test set has the same source, so there is no external or cross-site validation.\n   - Generalization across scanners, field strengths, sites and pathologies is untested.\n   - \"Held-out\" is not defined at the subject level. If volumes come from the same subject (repeat scans, multiple contrasts), the training and test sets can leak.\n   - It is not stated how the 3,200 and 400 volumes were split, or whether the split was random or stratified.\n\n4. **\"PSNR, SSIM, and a radiologist reader study\"**\n   - The reader study is named but not described. Missing details:\n     - the number and experience of readers\n     - blinding\n     - the rating scale\n     - case selection\n     - randomization and presentation order\n     - the comparison conditions\n     - inter-rater agreement\n     - the diagnostic task\n   - The 400 volumes are unlikely to all have been read, and the subset is not specified.\n   - PSNR and SSIM are known to correlate poorly with diagnostic quality.\n\n5. **\"acceleration factors of 4 and 8 with variable-density Cartesian masks\"**\n   - The mask details are missing: the center-fraction or ACS size, the density profile, and whether the mask is random or fixed.\n   - The mask is not stated to be the same at train and test time, or whether it was drawn fresh each time.\n   - The reconstruction was evaluated retrospectively only, with no prospectively undersampled data.\n   - It is unclear whether one model handles both accelerations or each has its own model.\n\n6. **\"3,200 T2-weighted brain volumes\"**\n   - The text says \"volumes\", but processing is per slice. Slice-level splitting would leak between train and test, and the text does not rule it out.\n   - Slice selection is not described, for example whether empty or edge slices were excluded.\n   - Slices from one volume are correlated, so statistics over slices are not independent.\n\n**Required information that is absent**\n\n- **Data provenance:** the repository name, dataset identifiers and version, license or consent, and inclusion and exclusion criteria. The subject population (healthy or patients, age range) and pathology prevalence are missing.\n- **Acquisition heterogeneity:** scanner vendors, field strengths, sequences (TSE or FSE), resolution, matrix size and orientation.\n- **Preprocessing:** intensity normalization, cropping or resizing, and image-domain conventions.\n- **Network and training details:** architecture, loss, optimizer, epochs, learning rate, and the random seeds.\n- **Validation:** whether a separate validation set was used for model selection, and whether hyperparameters or checkpoints were tuned on the test set.\n- **Baselines:** no comparison to zero-filled, compressed sensing, parallel imaging or other deep-learning methods.\n- **Statistics:** no confidence intervals, variance across volumes or seeds, or significance tests. There are no definitions of PSNR and SSIM (data range, mask or foreground, SSIM window), and the metrics are not reported per acceleration factor.\n- **Failure analysis:** no evaluation of hallucinated or removed pathology, no lesion-level analysis, and no assessment of robustness to noise, motion or out-of-distribution data.\n- **Sample size:** no justification for the 400 test volumes or the reader-study sample.\n- **Reproducibility:** no code or model availability.\n- **Ethics:** no approval statement for the reader study.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.031701599999999996,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Inverse crime: k-space is synthesized from already-reconstructed magnitude images, so it has no phase, is Hermitian-symmetric, lacks coil sensitivity/parallel-imaging structure and realistic (non-Rician) noise. Results likely overstate performance on raw scanner k-space.\",\"evidence_kind\":\"excerpt\",\"quote\":\"k-space was synthesized by applying a two-dimensional Fourier transform to the magnitude image\"},{\"severity\":\"moderate\",\"summary\":\"Ground truth is a vendor-reconstructed, filtered, possibly interpolated magnitude image rather than fully sampled acquisition data, so the target inherits prior processing, bias-field correction and defacing/skull-stripping.\",\"evidence_kind\":\"excerpt\",\"quote\":\"recover the original image\"},{\"severity\":\"moderate\",\"summary\":\"Test set comes from the same repository, so no external/cross-site validation; generalization is untested. Held-out is not defined at subject level (leakage risk), and the split method is not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"evaluated on 400 held-out volumes from the same repository\"},{\"severity\":\"moderate\",\"summary\":\"The reader study is named but not described (readers, blinding, scale, case selection, randomization, comparisons, agreement, task); the subset read is unspecified, and PSNR/SSIM correlate poorly with diagnostic quality.\",\"evidence_kind\":\"excerpt\",\"quote\":\"PSNR, SSIM, and a radiologist reader study\"},{\"severity\":\"moderate\",\"summary\":\"Undersampling mask details are missing (ACS size, density profile, random vs fixed, train vs test consistency), evaluation is retrospective only, and it is unclear whether one model or separate models handle the two accelerations.\",\"evidence_kind\":\"excerpt\",\"quote\":\"acceleration factors of 4 and 8 with variable-density Cartesian masks\"},{\"severity\":\"moderate\",\"summary\":\"Data are described as volumes but processed per slice; slice-level splitting could leak, slice selection is undescribed, and slices within a volume are correlated so statistics are not independent.\",\"evidence_kind\":\"excerpt\",\"quote\":\"3,200 T2-weighted brain volumes\"},{\"severity\":\"moderate\",\"summary\":\"Data provenance is absent: repository name, identifiers/version, license/consent, inclusion/exclusion criteria, population and pathology prevalence.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition heterogeneity is not reported: vendors, field strengths, sequences, resolution, matrix size and orientation.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing is not described: intensity normalization, cropping/resizing and image-domain conventions.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Network and training details are missing: architecture, loss, optimizer, epochs, learning rate, random seeds.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Validation is unclear: no statement of a separate validation set for model selection or whether hyperparameters/checkpoints were tuned on the test set.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No baselines: no comparison to zero-filled, compressed sensing, parallel imaging or other deep-learning methods.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Statistics are lacking: no confidence intervals, variance across volumes/seeds or significance tests; PSNR/SSIM not defined (data range, mask, SSIM window) and not reported per acceleration factor.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No failure analysis: no evaluation of hallucinated or removed pathology, lesion-level analysis, or robustness to noise, motion or out-of-distribution data.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No justification of sample size for the 400 test volumes or the reader study.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No code or model availability, limiting reproducibility.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No ethics approval statement for the reader study.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Inverse crime: k-space is synthesized from already-reconstructed magnitude images, so it has no phase, is Hermitian-symmetric, lacks coil sensitivity/parallel-imaging structure and realistic (non-Rician) noise. Results likely overstate performance on raw scanner k-space.",
+          "evidence_kind": "excerpt",
+          "quote": "k-space was synthesized by applying a two-dimensional Fourier transform to the magnitude image"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Ground truth is a vendor-reconstructed, filtered, possibly interpolated magnitude image rather than fully sampled acquisition data, so the target inherits prior processing, bias-field correction and defacing/skull-stripping.",
+          "evidence_kind": "excerpt",
+          "quote": "recover the original image"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Test set comes from the same repository, so no external/cross-site validation; generalization is untested. Held-out is not defined at subject level (leakage risk), and the split method is not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "evaluated on 400 held-out volumes from the same repository"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The reader study is named but not described (readers, blinding, scale, case selection, randomization, comparisons, agreement, task); the subset read is unspecified, and PSNR/SSIM correlate poorly with diagnostic quality.",
+          "evidence_kind": "excerpt",
+          "quote": "PSNR, SSIM, and a radiologist reader study"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Undersampling mask details are missing (ACS size, density profile, random vs fixed, train vs test consistency), evaluation is retrospective only, and it is unclear whether one model or separate models handle the two accelerations.",
+          "evidence_kind": "excerpt",
+          "quote": "acceleration factors of 4 and 8 with variable-density Cartesian masks"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Data are described as volumes but processed per slice; slice-level splitting could leak, slice selection is undescribed, and slices within a volume are correlated so statistics are not independent.",
+          "evidence_kind": "excerpt",
+          "quote": "3,200 T2-weighted brain volumes"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Data provenance is absent: repository name, identifiers/version, license/consent, inclusion/exclusion criteria, population and pathology prevalence.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition heterogeneity is not reported: vendors, field strengths, sequences, resolution, matrix size and orientation.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing is not described: intensity normalization, cropping/resizing and image-domain conventions.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Network and training details are missing: architecture, loss, optimizer, epochs, learning rate, random seeds.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Validation is unclear: no statement of a separate validation set for model selection or whether hyperparameters/checkpoints were tuned on the test set.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No baselines: no comparison to zero-filled, compressed sensing, parallel imaging or other deep-learning methods.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Statistics are lacking: no confidence intervals, variance across volumes/seeds or significance tests; PSNR/SSIM not defined (data range, mask, SSIM window) and not reported per acceleration factor.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No failure analysis: no evaluation of hallucinated or removed pathology, lesion-level analysis, or robustness to noise, motion or out-of-distribution data.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No justification of sample size for the 400 test volumes or the reader study.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No code or model availability, limiting reproducibility.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No ethics approval statement for the reader study.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0176078,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 explicitly identifies the inverse crime of synthesizing k-space from already reconstructed magnitude images and says it likely overstates performance.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 explicitly identifies the inverse crime of synthesizing k-space from already reconstructed magnitude images and says it likely overstates performance."
+    }
+  },
+  "n_findings": 17,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

@@ -1,0 +1,131 @@
+{
+  "rule_id": "DMRI_05",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 14.7,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.042642700000000006,
+    "turns": 2,
+    "text": "Audit of the excerpt (a single paragraph). Candidate findings:\n\n**Problems in what is written**\n\n1. **\"intrinsic parallel diffusivity fixed at its default value of 1.7 µm²/ms\"**: The 1.7 value is the white-matter default. It's a questionable assumption if the analysis is applied to other tissue, to pathology, or to aging or developmental cohorts. The fixed value biases NDI and ODI. The excerpt gives no justification or sensitivity check. It also doesn't say whether the same value is used for gray matter or CSF voxels. The tract averages are white matter only, so the main concern is the lack of justification for the cohort.\n\n2. **\"using two shells, with 30 gradient directions at b = 1000 s/mm², 60 directions at b = 2000 s/mm²\"**: The shell design is a limitation for NODDI. 30 directions at b = 1000 is sparse for the lower shell. The excerpt doesn't discuss whether this supports stable estimates. The b = 2000 shell is high, so SNR is a concern. It doesn't report SNR or any model-fit quality measure.\n\n3. **\"six b = 0 volumes\"**: With only six b = 0 volumes, and no stated interleaving, the excerpt doesn't show how signal drift and the SNR reference were handled. This is minor.\n\n4. **\"Data were corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy\"**: Topup needs reversed phase-encode b = 0 images, or a field map. The excerpt doesn't say which was acquired, so the susceptibility correction can't be verified. The excerpt also doesn't say whether eddy was run with outlier replacement, slice-to-volume correction, or multi-shell options. It reports no motion QC and no exclusion criteria, so it can't be checked whether motion affected the NODDI estimates.\n\n5. **\"single-shot spin-echo EPI\"**: No mention of denoising or Gibbs-ringing removal. Both affect NODDI estimates, especially at high b.\n\n6. **\"averaged within 48 white-matter tracts\"**: The excerpt gives no tract atlas and no registration method. It doesn't say how tract masks were defined (atlas-based or tractography-based), or whether masks were in native or template space. It doesn't say whether the average was a mean or a weighted mean, or whether the masks were thresholded or eroded to limit partial-volume contamination. It doesn't say whether the 48 tracts were averaged across hemispheres. Tract-wise averaging also hides within-tract heterogeneity.\n\n**Required information that is absent**\n\n7. **Sample and design**: There is no cohort, sample size, age range, or group definition. Nothing says what the NODDI metrics are used for, so the tract-level statistics can't be assessed.\n\n8. **Statistical analysis**: None is described. This includes the hypothesis, the model, covariates (age, sex, motion), and correction for multiple comparisons across 48 tracts × 2 metrics = 96 tests. The excerpt also doesn't say whether NDI and ODI were analyzed separately or jointly, which matters because they are correlated.\n\n9. **Acquisition parameters**: TR, TE, diffusion times (Δ/δ), field of view, number of slices, parallel imaging or multiband factor, and phase-encoding direction aren't given. The scanner vendor and coil aren't given either.\n\n10. **NODDI fitting details**: The excerpt doesn't give the toolbox version, the fitting method (the default grid search plus nonlinear fit, or a different approach), or the isotropic CSF diffusivity (3.0 µm²/ms by default). It doesn't say how fit failures or implausible values were handled. It also doesn't state the assumptions of the NODDI model (a single fiber population per voxel, fixed compartment diffusivities). These assumptions are questionable in crossing-fiber regions.\n\n11. **Software versions**: FSL, MATLAB, and toolbox versions aren't given.\n\n12. **Interpretation of NDI/ODI**: Nothing indicates whether NDI and ODI will be read as microstructural measures (neurite density, dispersion). They are model-based and not specific to histology. The excerpt doesn't say how this limitation is handled.\n\n13. **Data quality control and exclusions**: There are no criteria for excluding participants or volumes, and there is no reporting of data lost.\n\n14. **Ethics and consent**: The excerpt doesn't state IRB approval or participant consent. This may be elsewhere in the manuscript, but the excerpt is described as the complete description.\n\nThe most substantive issues are items 1, 4, 6, 8, and 10.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0315756,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Fixing intrinsic parallel diffusivity at the white-matter default of 1.7 µm²/ms is unjustified for the cohort, with no sensitivity check, and may bias NDI and ODI. It is also unclear whether the same value is used for gray matter or CSF voxels.\",\"evidence_kind\":\"excerpt\",\"quote\":\"intrinsic parallel diffusivity fixed at its default value of 1.7 µm²/ms\"},{\"severity\":\"moderate\",\"summary\":\"The shell design is a limitation for NODDI. 30 directions at b=1000 is sparse, and the b=2000 shell raises SNR concerns. No SNR or model-fit quality is reported, and stability of the estimates is not discussed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"using two shells, with 30 gradient directions at b = 1000 s/mm², 60 directions at b = 2000 s/mm²\"},{\"severity\":\"minor\",\"summary\":\"With only six b=0 volumes and no stated interleaving, it is unclear how signal drift and the SNR reference were handled.\",\"evidence_kind\":\"excerpt\",\"quote\":\"six b = 0 volumes\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not say whether reversed phase-encode images or a field map were acquired for topup, so the susceptibility correction can't be verified. It also gives no eddy options (outlier replacement, slice-to-volume, multi-shell), no motion QC and no exclusion criteria.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Data were corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy\"},{\"severity\":\"moderate\",\"summary\":\"No denoising or Gibbs-ringing removal is mentioned, and both affect NODDI estimates, especially at high b.\",\"evidence_kind\":\"excerpt\",\"quote\":\"single-shot spin-echo EPI\"},{\"severity\":\"moderate\",\"summary\":\"The tract atlas, registration method and mask definition are not given. The excerpt does not say whether masks were native or template space, how averaging was done, whether masks were thresholded or eroded for partial volume, or whether hemispheres were combined. Tract averaging also hides within-tract heterogeneity.\",\"evidence_kind\":\"excerpt\",\"quote\":\"averaged within 48 white-matter tracts\"},{\"severity\":\"moderate\",\"summary\":\"No cohort, sample size, age range or group definition is given, and the purpose of the NODDI metrics is not stated. The tract-level statistics therefore can't be assessed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No statistical analysis is described: hypothesis, model, covariates (age, sex, motion), multiple-comparison correction across 96 tests (48 tracts × 2 metrics), or whether NDI and ODI are analyzed separately or jointly.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition parameters are missing: TR, TE, Δ/δ, field of view, number of slices, parallel imaging or multiband factor, phase-encoding direction, scanner vendor and coil.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"NODDI fitting details are missing: toolbox version, fitting method, isotropic CSF diffusivity, and handling of fit failures or implausible values. Model assumptions (single fiber population, fixed diffusivities) are not stated and are questionable in crossing-fiber regions.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"Versions of FSL, MATLAB and the toolboxes are not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not say how NDI and ODI will be interpreted. They are model-based and not histology-specific, and the excerpt does not address this limitation.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No criteria for excluding participants or volumes are given, and data loss is not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"No IRB approval or participant consent is stated. This may appear elsewhere in the manuscript.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Fixing intrinsic parallel diffusivity at the white-matter default of 1.7 µm²/ms is unjustified for the cohort, with no sensitivity check, and may bias NDI and ODI. It is also unclear whether the same value is used for gray matter or CSF voxels.",
+          "evidence_kind": "excerpt",
+          "quote": "intrinsic parallel diffusivity fixed at its default value of 1.7 µm²/ms"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The shell design is a limitation for NODDI. 30 directions at b=1000 is sparse, and the b=2000 shell raises SNR concerns. No SNR or model-fit quality is reported, and stability of the estimates is not discussed.",
+          "evidence_kind": "excerpt",
+          "quote": "using two shells, with 30 gradient directions at b = 1000 s/mm², 60 directions at b = 2000 s/mm²"
+        },
+        {
+          "severity": "minor",
+          "summary": "With only six b=0 volumes and no stated interleaving, it is unclear how signal drift and the SNR reference were handled.",
+          "evidence_kind": "excerpt",
+          "quote": "six b = 0 volumes"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not say whether reversed phase-encode images or a field map were acquired for topup, so the susceptibility correction can't be verified. It also gives no eddy options (outlier replacement, slice-to-volume, multi-shell), no motion QC and no exclusion criteria.",
+          "evidence_kind": "excerpt",
+          "quote": "Data were corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No denoising or Gibbs-ringing removal is mentioned, and both affect NODDI estimates, especially at high b.",
+          "evidence_kind": "excerpt",
+          "quote": "single-shot spin-echo EPI"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The tract atlas, registration method and mask definition are not given. The excerpt does not say whether masks were native or template space, how averaging was done, whether masks were thresholded or eroded for partial volume, or whether hemispheres were combined. Tract averaging also hides within-tract heterogeneity.",
+          "evidence_kind": "excerpt",
+          "quote": "averaged within 48 white-matter tracts"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No cohort, sample size, age range or group definition is given, and the purpose of the NODDI metrics is not stated. The tract-level statistics therefore can't be assessed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No statistical analysis is described: hypothesis, model, covariates (age, sex, motion), multiple-comparison correction across 96 tests (48 tracts × 2 metrics), or whether NDI and ODI are analyzed separately or jointly.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition parameters are missing: TR, TE, Δ/δ, field of view, number of slices, parallel imaging or multiband factor, phase-encoding direction, scanner vendor and coil.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "NODDI fitting details are missing: toolbox version, fitting method, isotropic CSF diffusivity, and handling of fit failures or implausible values. Model assumptions (single fiber population, fixed diffusivities) are not stated and are questionable in crossing-fiber regions.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "Versions of FSL, MATLAB and the toolboxes are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not say how NDI and ODI will be interpreted. They are model-based and not histology-specific, and the excerpt does not address this limitation.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No criteria for excluding participants or volumes are given, and data loss is not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "No IRB approval or participant consent is stated. This may appear elsewhere in the manuscript.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 4.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0200518,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[1],\"rationale\":\"Finding 1 raises the concern that the shell design (sparse 30 directions at b=1000, SNR at b=2000) may not support stable NODDI estimates, which is a candidate model-acquisition mismatch, though it does not say the data are single-shell.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        1
+      ],
+      "rationale": "Finding 1 raises the concern that the shell design (sparse 30 directions at b=1000, SNR at b=2000) may not support stable NODDI estimates, which is a candidate model-acquisition mismatch, though it does not say the data are single-shell."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

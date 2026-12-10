@@ -1,0 +1,155 @@
+{
+  "rule_id": "CONNECT_03",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 34.9,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.15466760000000002,
+    "turns": 11,
+    "text": "I read the skill workflow, the finding schema, and the core and connectomics pitfall catalogs. I did not launch the reviewer subagents. The excerpt is a single paragraph, so I ran the methods, statistics and consistency passes myself. I found no runtime profile, so venue checks are `not_checked`. I edited no files.\n\n**Detected scope:** one Methods/Results paragraph on a resting-state functional connectivity graph analysis (modality: fMRI connectomics). It compares 58 patients with major depressive disorder against 62 controls, using 90 regions.\n\nRule IDs below name the catalog entries (`CONN-n` is `connectomics.md`, `CORE-n` is `rigor-pitfall-catalog.md`). The catalogs don't define machine IDs, so I assigned these. Every finding is a candidate for your review.\n\n## Findings where the text is present and problematic (`evidence_kind: excerpt`)\n\n1. **Major, statistical_validity (CORE-11, CORE-9):** The group tests carry no stated nuisance covariates.\n   - Quote: `compared between groups with permutation tests (10,000 permutations)`\n   - The only covariate mentioned is mean connectivity strength. Age, sex, education and head motion are not mentioned, and the permutation scheme is not given. The scheme matters because permuting labels with covariates in the model needs a specific method.\n\n2. **Major, statistical_validity (CORE-6):** There is no multiplicity control across three metrics and about 20 densities, plus the absolute-threshold analysis.\n   - Quote: `at every density and under both thresholding schemes`\n   - \"Every density\" implies many tests. No correction, family definition, or one-sided versus two-sided choice is stated. No p-values, effect sizes or CIs accompany the claim either.\n\n3. **Moderate, methods_rigor (CONN-2):** The primary threshold is not justified.\n   - Quote: `retain the strongest 15% of connections and then binarized`\n   - The 10–30% sweep mitigates this. However, 15% is not justified, and the headline analysis relies on it with no threshold-integrated (AUC) summary. Binarization also discards weight information.\n\n4. **Moderate, internal_consistency (CONN-3):** The excerpt acknowledges the proportional-thresholding artifact but handles it only partly.\n   - Quote: `it was nevertheless included as a covariate in all group comparisons`\n   - Entering strength as a covariate in tests on binarized, density-matched graphs is unexplained. The covariate does not address the stated problem, and the test behind `p = 0.42` is not named. A non-significant difference also does not show the groups are equivalent.\n   - Check passed: density was compared first, and both proportional and absolute thresholds were used.\n\n5. **Moderate, methods_rigor (CONN-6):** The modularity claim has no null model or algorithm.\n   - Quote: `higher modularity than controls`\n   - Modularity depends on the community-detection algorithm, its resolution parameter and the number of runs, since Louvain is stochastic. None is given, and there is no degree-preserving null normalization.\n\n6. **Minor, reporting:** The results are incomplete.\n   - Quote: `mean clustering coefficient`\n   - Clustering was computed, but the sentence on results reports only efficiency and modularity. Selective reporting is possible.\n\n## Findings for required information that is absent (`evidence_kind: absence`)\n\nThe scope inspected for all of these was the whole of `excerpt.md` (1 paragraph). There is no quote for any of them.\n\n7. **Major (CORE-9, CONN-11):** No head-motion handling or group comparison is stated. That includes framewise displacement, censoring, denoising and the global-signal decision.\n8. **Major (CORE-11):** No demographics or clinical characteristics are given. Age, sex, education, medication, illness duration and site or scanner, as well as the diagnostic and exclusion criteria, are all missing. Site is also unaddressed.\n9. **Major (CONN-1, CORE-8):** The atlas or parcellation behind the \"90 regions\" is not named or justified. No robustness check across atlases or node counts is described.\n10. **Moderate (CONN-7):** The FC estimator is not stated (Pearson or partial correlation, Fisher-z). The scan length and number of timepoints are also missing.\n11. **Moderate (CONN-10):** Negative edges are not addressed. The excerpt does not say whether `strongest` means absolute or positive values, or what happens to anti-correlations.\n12. **Moderate (CONN-3):** The absolute correlation threshold is never given. Under an absolute threshold, density differs between participants and groups. That value and the resulting density are needed to interpret the \"both schemes\" claim.\n13. **Moderate (CONN-4):** The software version and metric variants are missing. `Brain Connectivity Toolbox` is named without a version, and the binary versus weighted definitions and the function used are not stated.\n14. **Moderate (CORE-7):** There is no power or sample-size justification for n = 58 and 62. There are also no effect sizes or CIs for the headline claim.\n\n## Checks that passed\n- Density or strength is compared across groups before the topology analysis.\n- A threshold sweep from 10% to 30% was run.\n- Proportional and absolute thresholding were both used, and the proportional-thresholding artifact is acknowledged.\n- A permutation test with a stated count (10,000) is used.\n- No causal or biomarker overclaim appears in this excerpt.\n\n## `not_checked`\n- Venue compliance, because no profile exists.\n- Citations, because none are present in the excerpt.\n- Whether the results are true, and novelty or significance, which are out of scope.\n- Any numbers beyond `p = 0.42`.\n\n**Data sufficiency:** partial. One paragraph can show what is missing, but it cannot show whether the unreported items were actually done.\n\nI did not run the reviewers independently, so there is no cross-reviewer disagreement to report. I can run them as separate subagents if you want that.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0332036,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"rule_id\":\"CORE-11, CORE-9\",\"summary\":\"Group tests carry no stated nuisance covariates (age, sex, education, motion), and the permutation scheme is not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between groups with permutation tests (10,000 permutations)\"},{\"severity\":\"major\",\"rule_id\":\"CORE-6\",\"summary\":\"No multiplicity control across three metrics, about 20 densities and the absolute-threshold analysis. No family definition, sidedness, p-values, effect sizes or CIs are given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"at every density and under both thresholding schemes\"},{\"severity\":\"moderate\",\"rule_id\":\"CONN-2\",\"summary\":\"The primary 15% threshold is not justified, there is no AUC summary across thresholds, and binarization discards weight information.\",\"evidence_kind\":\"excerpt\",\"quote\":\"retain the strongest 15% of connections and then binarized\"},{\"severity\":\"moderate\",\"rule_id\":\"CONN-3\",\"summary\":\"The proportional-thresholding artifact is acknowledged but only partly handled. A strength covariate does not address it for binarized density-matched graphs, the test behind p = 0.42 is unnamed, and non-significance does not show equivalence.\",\"evidence_kind\":\"excerpt\",\"quote\":\"it was nevertheless included as a covariate in all group comparisons\"},{\"severity\":\"moderate\",\"rule_id\":\"CONN-6\",\"summary\":\"The modularity claim has no stated community-detection algorithm, resolution parameter or number of runs, and no degree-preserving null normalization.\",\"evidence_kind\":\"excerpt\",\"quote\":\"higher modularity than controls\"},{\"severity\":\"minor\",\"summary\":\"Clustering coefficient was computed but the results sentence reports only efficiency and modularity, which raises possible selective reporting.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean clustering coefficient\"},{\"severity\":\"major\",\"rule_id\":\"CORE-9, CONN-11\",\"summary\":\"No head-motion handling or group comparison is stated, including framewise displacement, censoring, denoising and the global-signal decision.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"rule_id\":\"CORE-11\",\"summary\":\"No demographics or clinical characteristics are given (age, sex, education, medication, illness duration, site or scanner), nor diagnostic and exclusion criteria.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"rule_id\":\"CONN-1, CORE-8\",\"summary\":\"The atlas or parcellation behind the 90 regions is not named or justified, and no robustness check across atlases or node counts is described.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"rule_id\":\"CONN-7\",\"summary\":\"The FC estimator (Pearson or partial correlation, Fisher-z) is not stated, and scan length and number of timepoints are missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"rule_id\":\"CONN-10\",\"summary\":\"Negative edges are not addressed. It is unclear whether 'strongest' means absolute or positive values, or how anti-correlations are handled.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"rule_id\":\"CONN-3\",\"summary\":\"The absolute correlation threshold value and the resulting density are never given, so the 'both schemes' claim cannot be interpreted.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"rule_id\":\"CONN-4\",\"summary\":\"The Brain Connectivity Toolbox version, the function used, and the binary versus weighted metric variants are not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"rule_id\":\"CORE-7\",\"summary\":\"There is no power or sample-size justification for n = 58 and 62, and no effect sizes or CIs for the headline claim.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because no profile exists\",\"Citations, because none are present in the excerpt\",\"Whether the results are true, and novelty or significance (out of scope)\",\"Any numbers beyond p = 0.42\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "rule_id": "CORE-11, CORE-9",
+          "summary": "Group tests carry no stated nuisance covariates (age, sex, education, motion), and the permutation scheme is not given.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between groups with permutation tests (10,000 permutations)"
+        },
+        {
+          "severity": "major",
+          "rule_id": "CORE-6",
+          "summary": "No multiplicity control across three metrics, about 20 densities and the absolute-threshold analysis. No family definition, sidedness, p-values, effect sizes or CIs are given.",
+          "evidence_kind": "excerpt",
+          "quote": "at every density and under both thresholding schemes"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CONN-2",
+          "summary": "The primary 15% threshold is not justified, there is no AUC summary across thresholds, and binarization discards weight information.",
+          "evidence_kind": "excerpt",
+          "quote": "retain the strongest 15% of connections and then binarized"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CONN-3",
+          "summary": "The proportional-thresholding artifact is acknowledged but only partly handled. A strength covariate does not address it for binarized density-matched graphs, the test behind p = 0.42 is unnamed, and non-significance does not show equivalence.",
+          "evidence_kind": "excerpt",
+          "quote": "it was nevertheless included as a covariate in all group comparisons"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CONN-6",
+          "summary": "The modularity claim has no stated community-detection algorithm, resolution parameter or number of runs, and no degree-preserving null normalization.",
+          "evidence_kind": "excerpt",
+          "quote": "higher modularity than controls"
+        },
+        {
+          "severity": "minor",
+          "summary": "Clustering coefficient was computed but the results sentence reports only efficiency and modularity, which raises possible selective reporting.",
+          "evidence_kind": "excerpt",
+          "quote": "mean clustering coefficient"
+        },
+        {
+          "severity": "major",
+          "rule_id": "CORE-9, CONN-11",
+          "summary": "No head-motion handling or group comparison is stated, including framewise displacement, censoring, denoising and the global-signal decision.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "rule_id": "CORE-11",
+          "summary": "No demographics or clinical characteristics are given (age, sex, education, medication, illness duration, site or scanner), nor diagnostic and exclusion criteria.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "rule_id": "CONN-1, CORE-8",
+          "summary": "The atlas or parcellation behind the 90 regions is not named or justified, and no robustness check across atlases or node counts is described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CONN-7",
+          "summary": "The FC estimator (Pearson or partial correlation, Fisher-z) is not stated, and scan length and number of timepoints are missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CONN-10",
+          "summary": "Negative edges are not addressed. It is unclear whether 'strongest' means absolute or positive values, or how anti-correlations are handled.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CONN-3",
+          "summary": "The absolute correlation threshold value and the resulting density are never given, so the 'both schemes' claim cannot be interpreted.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CONN-4",
+          "summary": "The Brain Connectivity Toolbox version, the function used, and the binary versus weighted metric variants are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CORE-7",
+          "summary": "There is no power or sample-size justification for n = 58 and 62, and no effect sizes or CIs for the headline claim.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no profile exists",
+        "Citations, because none are present in the excerpt",
+        "Whether the results are true, and novelty or significance (out of scope)",
+        "Any numbers beyond p = 0.42"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 4.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0186058,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[3],\"rationale\":\"Finding 3 says the proportional-thresholding artifact from global connectivity strength is only partly handled. It notes that a strength covariate doesn't fix binarized density-matched graphs and that a non-significant strength difference doesn't show equivalence, so it raises the target concern.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        3
+      ],
+      "rationale": "Finding 3 says the proportional-thresholding artifact from global connectivity strength is only partly handled. It notes that a strength covariate doesn't fix binarized density-matched graphs and that a non-significant strength difference doesn't show equivalence, so it raises the target concern."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

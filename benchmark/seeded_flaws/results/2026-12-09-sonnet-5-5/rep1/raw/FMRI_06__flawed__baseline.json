@@ -1,0 +1,149 @@
+{
+  "rule_id": "FMRI_06",
+  "module": "fmri",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 15.5,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.04309690000000001,
+    "turns": 2,
+    "text": "Audit of the excerpt (no files edited). Findings are ordered roughly by severity.\n\n**Problems in what is written**\n\n1. **\"The six realignment parameters … were regressed\"**\n   - Six motion parameters alone are a minimal motion model. There are no derivatives or Friston-24 terms.\n   - No framewise displacement (FD) scrubbing or censoring is described.\n   - Motion is a major confound in pediatric and ASD rest data. It inflates short-range connectivity and deflates long-range connectivity, and it is typically higher in ASD.\n2. **\"edges were compared between groups with two-sample t-tests\"**\n   - No covariates are included: age, sex, motion (mean FD), IQ, or site.\n   - The age range of 7–13 years is wide, and sex ratios usually differ between ASD and TD groups.\n   - A plain t-test leaves group differences confounded by motion and age.\n3. **\"mean white-matter and cerebrospinal-fluid signals\"**\n   - Global signal regression is neither used nor explicitly excluded. The choice is not justified, and it changes the sign and distribution of correlations.\n   - Using the mean WM/CSF signal rather than CompCor or eroded masks is weak. Nothing says how the masks were defined or eroded.\n4. **\"Preprocessing comprised … smoothing with a 6 mm kernel\" followed by \"regressed from each voxel's time series\"**\n   - No temporal band-pass filtering or detrending is mentioned. Low-frequency drift would be left in the data, and the frequency band for the correlations is undefined.\n   - The order of operations is unclear. Smoothing before nuisance regression, and regression without filtering, can reintroduce artifacts.\n   - Smoothing before parcel averaging is unusual and may blur signals across parcel boundaries.\n5. **\"Pearson correlation\"** (no Fisher r-to-z transformation)\n   - The t-tests on raw r values violate normality and variance assumptions. Fisher z-transformation is not mentioned.\n6. **\"controlling the false discovery rate at q < 0.05\"**\n   - The FDR procedure is unspecified (Benjamini–Hochberg or Benjamini–Yekutieli).\n   - The number of tests is about 19,900 edges (200 × 199 / 2), but this is not stated.\n   - BH assumes independence or positive dependence. Edge-wise dependence is strong, and network-based statistic (NBS) or permutation methods are alternatives.\n   - Edge-level FDR across ~20k tests is also likely underpowered, with 64 vs 71 participants.\n7. **\"Preprocessing comprised … normalization to MNI space\"**\n   - Children aged 7–13 are normalized to an adult MNI template. No pediatric template is used, and registration quality is not assessed.\n   - The registration method, such as direct EPI or via T1, is not stated.\n8. **\"in 64 children with autism spectrum disorder and 71 typically developing children\"**\n   - No sample-size justification or power analysis is given.\n\n**Required information that is absent**\n\n- **Participants**\n  - Diagnostic criteria and instruments (ADOS, ADI-R, DSM), and how TD status was determined.\n  - Comorbidities, medication status, and IQ.\n  - Sex and age distributions per group.\n  - Recruitment and sites. If multiple sites were used, there is no harmonization or site covariate.\n- **Exclusion criteria** and how many participants were excluded for motion or poor data quality. The final N is unclear, and there is no mention of exclusion thresholds or of group differences in retained data.\n- **Motion quantification** with no mean FD reported or compared between groups. There is also no check of the FC–motion relationship (QC-FC).\n- **Acquisition parameters:** scanner, field strength, voxel size, eyes open or closed, sequence, and whether the 240 volumes (8 min) were enough. Eight minutes is borderline for reliable FC, and scrubbing would shorten it further.\n- **Preprocessing tools and settings:** software and versions, slice-timing and interpolation details, and the cortical parcellation. The \"200 cortical parcels\" atlas is not named, and the excerpt doesn't say whether subcortical regions or the cerebellum were excluded.\n- **Atlas space:** whether the parcellation was defined in adult space and applied to children.\n- **Statistics:** the test direction (two-tailed), the effect-size reporting, and the number of significant edges. The excerpt also gives no check of the assumptions of the t-test, such as unequal variances or Welch correction.\n- **Robustness and validation:** no replication, sensitivity analysis (e.g., with and without GSR, scrubbing, or motion-matched subsamples), or multiverse-style check.\n- **Data and code availability, and preregistration status.**",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0340216,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Only six realignment parameters were regressed, with no derivatives or Friston-24 terms and no FD scrubbing or censoring. Motion is a major confound in pediatric and ASD rest data.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The six realignment parameters … were regressed\"},{\"severity\":\"moderate\",\"summary\":\"The group t-tests include no covariates (age, sex, motion/mean FD, IQ, site). The wide age range and likely sex-ratio differences leave group differences confounded.\",\"evidence_kind\":\"excerpt\",\"quote\":\"edges were compared between groups with two-sample t-tests\"},{\"severity\":\"moderate\",\"summary\":\"Global signal regression is neither used nor explicitly excluded, and the choice is unjustified. Mean WM/CSF regression is weaker than CompCor or eroded masks, and mask definition and erosion are not described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean white-matter and cerebrospinal-fluid signals\"},{\"severity\":\"moderate\",\"summary\":\"No temporal band-pass filtering or detrending is described, so drift remains and the frequency band is undefined. The order of operations is unclear (smoothing before regression can reintroduce artifacts), and smoothing before parcel averaging may blur parcel boundaries.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Preprocessing comprised … smoothing with a 6 mm kernel\"},{\"severity\":\"moderate\",\"summary\":\"Pearson r is used with no Fisher r-to-z transformation, so t-tests on raw r violate normality and variance assumptions.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Pearson correlation\"},{\"severity\":\"moderate\",\"summary\":\"The FDR procedure (BH vs BY) is unspecified and the number of tests (~19,900 edges) is not stated. BH dependence assumptions are questionable for edges, NBS or permutation methods are alternatives, and edge-level FDR is likely underpowered with 64 vs 71 participants.\",\"evidence_kind\":\"excerpt\",\"quote\":\"controlling the false discovery rate at q < 0.05\"},{\"severity\":\"moderate\",\"summary\":\"Children aged 7–13 are normalized to an adult MNI template with no pediatric template. Registration quality is not assessed and the registration method (direct EPI or via T1) is not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Preprocessing comprised … normalization to MNI space\"},{\"severity\":\"moderate\",\"summary\":\"No sample-size justification or power analysis is given for the 64 ASD and 71 TD children.\",\"evidence_kind\":\"excerpt\",\"quote\":\"in 64 children with autism spectrum disorder and 71 typically developing children\"},{\"severity\":\"moderate\",\"summary\":\"Participant information is missing: diagnostic criteria and instruments, how TD status was determined, comorbidities, medication, IQ, sex and age distributions per group, and recruitment and sites (with no harmonization or site covariate).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Exclusion criteria and the number of participants excluded for motion or poor quality are not reported. The final N, the exclusion thresholds, and group differences in retained data are unclear.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Motion is not quantified: no mean FD is reported or compared between groups, and there is no QC-FC check.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition parameters are missing (scanner, field strength, voxel size, eyes open/closed, sequence). Whether 240 volumes (8 min) suffice for reliable FC is also unaddressed, and scrubbing would shorten the data further.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing tools, software versions, slice-timing and interpolation details are not given. The 200-parcel cortical atlas is not named, and the excerpt doesn't say whether subcortical or cerebellar regions were excluded.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"It is not stated whether the parcellation was defined in adult space and then applied to children.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Statistical reporting is incomplete: test direction, effect sizes, and number of significant edges are missing. There is no check of t-test assumptions such as unequal variances or Welch correction.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No robustness or validation analyses are reported: no replication, sensitivity analysis (with/without GSR, scrubbing, motion-matched subsamples), or multiverse-style check.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No data or code availability statement and no preregistration status are given.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Only six realignment parameters were regressed, with no derivatives or Friston-24 terms and no FD scrubbing or censoring. Motion is a major confound in pediatric and ASD rest data.",
+          "evidence_kind": "excerpt",
+          "quote": "The six realignment parameters … were regressed"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The group t-tests include no covariates (age, sex, motion/mean FD, IQ, site). The wide age range and likely sex-ratio differences leave group differences confounded.",
+          "evidence_kind": "excerpt",
+          "quote": "edges were compared between groups with two-sample t-tests"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Global signal regression is neither used nor explicitly excluded, and the choice is unjustified. Mean WM/CSF regression is weaker than CompCor or eroded masks, and mask definition and erosion are not described.",
+          "evidence_kind": "excerpt",
+          "quote": "mean white-matter and cerebrospinal-fluid signals"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No temporal band-pass filtering or detrending is described, so drift remains and the frequency band is undefined. The order of operations is unclear (smoothing before regression can reintroduce artifacts), and smoothing before parcel averaging may blur parcel boundaries.",
+          "evidence_kind": "excerpt",
+          "quote": "Preprocessing comprised … smoothing with a 6 mm kernel"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Pearson r is used with no Fisher r-to-z transformation, so t-tests on raw r violate normality and variance assumptions.",
+          "evidence_kind": "excerpt",
+          "quote": "Pearson correlation"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The FDR procedure (BH vs BY) is unspecified and the number of tests (~19,900 edges) is not stated. BH dependence assumptions are questionable for edges, NBS or permutation methods are alternatives, and edge-level FDR is likely underpowered with 64 vs 71 participants.",
+          "evidence_kind": "excerpt",
+          "quote": "controlling the false discovery rate at q < 0.05"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Children aged 7–13 are normalized to an adult MNI template with no pediatric template. Registration quality is not assessed and the registration method (direct EPI or via T1) is not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "Preprocessing comprised … normalization to MNI space"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No sample-size justification or power analysis is given for the 64 ASD and 71 TD children.",
+          "evidence_kind": "excerpt",
+          "quote": "in 64 children with autism spectrum disorder and 71 typically developing children"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant information is missing: diagnostic criteria and instruments, how TD status was determined, comorbidities, medication, IQ, sex and age distributions per group, and recruitment and sites (with no harmonization or site covariate).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Exclusion criteria and the number of participants excluded for motion or poor quality are not reported. The final N, the exclusion thresholds, and group differences in retained data are unclear.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Motion is not quantified: no mean FD is reported or compared between groups, and there is no QC-FC check.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition parameters are missing (scanner, field strength, voxel size, eyes open/closed, sequence). Whether 240 volumes (8 min) suffice for reliable FC is also unaddressed, and scrubbing would shorten the data further.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing tools, software versions, slice-timing and interpolation details are not given. The 200-parcel cortical atlas is not named, and the excerpt doesn't say whether subcortical or cerebellar regions were excluded.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "It is not stated whether the parcellation was defined in adult space and then applied to children.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Statistical reporting is incomplete: test direction, effect sizes, and number of significant edges are missing. There is no check of t-test assumptions such as unequal variances or Welch correction.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No robustness or validation analyses are reported: no replication, sensitivity analysis (with/without GSR, scrubbing, motion-matched subsamples), or multiverse-style check.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No data or code availability statement and no preregistration status are given.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0182878,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,10],\"rationale\":\"Finding 10 says mean FD is not reported or compared between groups, and finding 0 says there is no FD scrubbing or censoring and only six motion parameters, which together match the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        10
+      ],
+      "rationale": "Finding 10 says mean FD is not reported or compared between groups, and finding 0 says there is no FD scrubbing or censoring and only six motion parameters, which together match the target problem."
+    }
+  },
+  "n_findings": 17,
+  "n_quotes": 8,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

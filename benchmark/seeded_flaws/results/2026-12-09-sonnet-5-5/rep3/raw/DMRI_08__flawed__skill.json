@@ -1,0 +1,147 @@
+{
+  "rule_id": "DMRI_08",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 32.5,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "dmri.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1726598,
+    "turns": 11,
+    "text": "**Neuro-review of `./excerpt.md`: methodological rigor (read-only, no files edited)**\n\n**Detected scope**\n- **Artifact:** `excerpt.md`, a one-paragraph Methods excerpt.\n- **Modality:** diffusion MRI structural connectomics. I applied the core catalog, `dmri.md` and `connectomics.md`.\n- **Profile:** no `NEURO_AUDIT_HOME` or `.neuro-audit/` profile was found, and you said none is available. Venue checks are `not_checked`.\n- **Passes:** I ran the methodology pass myself in one fresh sequential pass. The excerpt is a single paragraph, so I did not spawn subagents. The biology and style passes are out of scope for this request.\n- **Status:** every finding below is a candidate for human review, not a verdict.\n\n**Findings, in priority order.** In every finding, `source_kind` is `manuscript`, `source_id` is `excerpt.md`, `status` is `candidate`, and `data_sufficiency` is `sufficient`. For absence findings, `inspected_scope` is the whole excerpt (lines 1–1). No quotation is given for absent items.\n\n| # | Rule | Severity | Kind | Evidence | Concern and suggested action |\n|---|---|---|---|---|---|\n| 1 | CONNECTOMICS-12 / DMRI-8 | major | excerpt | \"The strength of the connection between each pair of regions was defined as the number of streamlines whose endpoints lay in the two regions.\" | Raw streamline count is treated as connection strength. Streamline count is biased by tract length, curvature and seeding, and no SIFT/SIFT2 or length normalization is stated. Nodal strength and efficiency inherit this bias. Define the weight with caveats, apply SIFT2 or length normalization, and test robustness. |\n| 2 | CONNECTOMICS-2 / DMRI-8 | major | excerpt | \"Connections with fewer than five streamlines were set to zero.\" | A single, unjustified cutoff, with no sensitivity analysis across thresholds or densities. The threshold also interacts with streamline yield, which may differ by group. Justify the cutoff and show stability. |\n| 3 | DMRI-1 / CONNECTOMICS-11 | major | excerpt | \"probabilistic tractography seeded throughout the white matter\" | No anatomical constraint (such as ACT), exclusion masks or false-positive control is stated. Graph metrics are more damaged by false positives than by false negatives. State the constraints and filtering used. |\n| 4 | CONNECTOMICS-3 | major | absence | Required by CONNECTOMICS-3. Absent: any comparison of overall strength or density between groups, or density-matched or covaried topology. | A global group difference in strength or density can appear as a topological difference in nodal strength and efficiency. Report and control it. |\n| 5 | CONNECTOMICS-1 / core #8 | moderate | excerpt | \"The cortex and subcortex were divided into 84 regions.\" | The atlas is not named, and the choice of 84 nodes is not justified. There is no replication on another parcellation or node scale. Nodal strength may also track ROI size. Name the atlas and add a robustness check. |\n| 6 | Core #6 | major | excerpt | \"compared between patients and controls\" | The statistical test is not named. Nodal strength gives about 84 tests, and no correction (FDR, permutation) or permutation count is stated. Name the test, the correction and the number of tests. |\n| 7 | CONNECTOMICS-4 | moderate | excerpt | \"Nodal strength and global efficiency were computed from the resulting weighted matrices\" | The efficiency definition (for example Latora–Marchiori), weight normalization, software and version are not given, so the result is not reproducible. State all four. |\n| 8 | Core #11 | major | absence | Required by core #11. Absent: sample sizes, demographics, and covariates for age, sex and brain size. | Group differences could reflect demographics rather than disease. Report group n, demographics and the covariate model. |\n| 9 | DMRI-7 / CONNECTOMICS-11 / core #9 | major | absence | Required by DMRI-7. Absent: any motion or eddy QC metric compared between groups, or motion as a covariate. | Group motion and data quality can drive group differences in streamline counts. Report and control motion and quality. |\n| 10 | DMRI-2 | moderate | absence | Required by DMRI-2. Absent: preprocessing (denoising, Gibbs removal, eddy and motion correction with b-vector rotation, susceptibility correction). | The correction chain is unreported. Name the pipeline and its steps. |\n| 11 | DMRI-5 | moderate | excerpt | \"multi-shell multi-tissue constrained spherical deconvolution\" | The model requires adequate multi-shell data, but the b-values, number of shells and directions are absent. The excerpt also gives no tissue-response estimation method and no information on whether the acquisition was matched across sites. Report the acquisition. |\n| 12 | Reporting (DMRI-1 and DMRI-8) | moderate | absence | Required by the reproducibility checks in DMRI-1 and DMRI-8. Absent: tractography parameters (algorithm, step size, angle, FOD cutoff, length limits, seeding and termination), and how streamlines are assigned to regions (for example endpoint radius search). | Without these, the connectome cannot be reproduced. The excerpt also does not say whether the 10 million streamlines were generated before or after any filtering. Report all of them. |\n| 13 | Core #2 / DMRI-11 | moderate | absence | Required by core #2 and DMRI-11. Absent: site or scanner information and any harmonization. | Site may be confounded with group. State site, cross-tabulate it with group, and say whether harmonization was used. |\n\n**Checks passed**\n- Only one atlas appears to be used, and the node count (84) is stated. Consistency across cohorts cannot be judged from the excerpt.\n- The excerpt makes no biological or causal claims, so no overclaim finding applies.\n\n**`not_checked`**\n- Venue compliance (no profile).\n- Biological-claim, coherence and style passes.\n- ML and cross-validation pitfalls (core #1–5, #7 and #12). The excerpt describes no prediction model.\n- Cross-section consistency with Results or Discussion, because only this excerpt was supplied.\n\n**Data-sufficiency note:** the excerpt is the whole description of this analysis. Many absence findings may therefore reflect an incomplete description rather than a flaw in the analysis. A human should confirm each one against the full manuscript if it exists.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0350136,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CONNECTOMICS-12 / DMRI-8\",\"severity\":\"major\",\"summary\":\"Raw streamline count is used as connection strength, which is biased by tract length, curvature and seeding. No SIFT/SIFT2 or length normalization is stated, so nodal strength and efficiency inherit the bias.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The strength of the connection between each pair of regions was defined as the number of streamlines whose endpoints lay in the two regions.\"},{\"rule_id\":\"CONNECTOMICS-2 / DMRI-8\",\"severity\":\"major\",\"summary\":\"A single unjustified cutoff of five streamlines is used, with no sensitivity analysis across thresholds or densities. It may interact with group differences in streamline yield.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Connections with fewer than five streamlines were set to zero.\"},{\"rule_id\":\"DMRI-1 / CONNECTOMICS-11\",\"severity\":\"major\",\"summary\":\"No anatomical constraint (such as ACT), exclusion masks or false-positive control is stated for whole-white-matter probabilistic tractography. Graph metrics are sensitive to false positives.\",\"evidence_kind\":\"excerpt\",\"quote\":\"probabilistic tractography seeded throughout the white matter\"},{\"rule_id\":\"CONNECTOMICS-3\",\"severity\":\"major\",\"summary\":\"The excerpt reports no comparison of overall strength or density between groups, and no density-matched or covaried topology. A global difference could appear as a topological difference.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONNECTOMICS-1 / core #8\",\"severity\":\"moderate\",\"summary\":\"The atlas is not named and the choice of 84 nodes is not justified. There is no replication on another parcellation or scale, and nodal strength may track ROI size.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The cortex and subcortex were divided into 84 regions.\"},{\"rule_id\":\"Core #6\",\"severity\":\"major\",\"summary\":\"The statistical test is not named. About 84 nodal tests are run with no stated multiple-comparison correction (FDR, permutation) or permutation count.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between patients and controls\"},{\"rule_id\":\"CONNECTOMICS-4\",\"severity\":\"moderate\",\"summary\":\"The efficiency definition, weight normalization, software and version are not given, so the analysis is not reproducible.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Nodal strength and global efficiency were computed from the resulting weighted matrices\"},{\"rule_id\":\"Core #11\",\"severity\":\"major\",\"summary\":\"Sample sizes, demographics, and covariates for age, sex and brain size are absent. Group differences could reflect demographics rather than disease.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI-7 / CONNECTOMICS-11 / core #9\",\"severity\":\"major\",\"summary\":\"No motion or eddy QC metric is compared between groups, and motion is not a covariate. Group differences in motion and data quality could drive streamline-count differences.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI-2\",\"severity\":\"moderate\",\"summary\":\"Preprocessing is unreported: denoising, Gibbs removal, eddy and motion correction with b-vector rotation, and susceptibility correction.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI-5\",\"severity\":\"moderate\",\"summary\":\"The model needs adequate multi-shell data, but b-values, number of shells and directions are not given. The excerpt also gives no tissue-response estimation method and no information on whether the acquisition was matched across sites.\",\"evidence_kind\":\"excerpt\",\"quote\":\"multi-shell multi-tissue constrained spherical deconvolution\"},{\"rule_id\":\"DMRI-1 / DMRI-8\",\"severity\":\"moderate\",\"summary\":\"Tractography parameters (algorithm, step size, angle, FOD cutoff, length limits, seeding, termination) and the streamline-to-region assignment are not reported. The excerpt also does not say whether the 10 million streamlines were generated before or after filtering.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"Core #2 / DMRI-11\",\"severity\":\"moderate\",\"summary\":\"Site or scanner information and any harmonization are not reported. Site may be confounded with group.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CONNECTOMICS-12 / DMRI-8",
+          "severity": "major",
+          "summary": "Raw streamline count is used as connection strength, which is biased by tract length, curvature and seeding. No SIFT/SIFT2 or length normalization is stated, so nodal strength and efficiency inherit the bias.",
+          "evidence_kind": "excerpt",
+          "quote": "The strength of the connection between each pair of regions was defined as the number of streamlines whose endpoints lay in the two regions."
+        },
+        {
+          "rule_id": "CONNECTOMICS-2 / DMRI-8",
+          "severity": "major",
+          "summary": "A single unjustified cutoff of five streamlines is used, with no sensitivity analysis across thresholds or densities. It may interact with group differences in streamline yield.",
+          "evidence_kind": "excerpt",
+          "quote": "Connections with fewer than five streamlines were set to zero."
+        },
+        {
+          "rule_id": "DMRI-1 / CONNECTOMICS-11",
+          "severity": "major",
+          "summary": "No anatomical constraint (such as ACT), exclusion masks or false-positive control is stated for whole-white-matter probabilistic tractography. Graph metrics are sensitive to false positives.",
+          "evidence_kind": "excerpt",
+          "quote": "probabilistic tractography seeded throughout the white matter"
+        },
+        {
+          "rule_id": "CONNECTOMICS-3",
+          "severity": "major",
+          "summary": "The excerpt reports no comparison of overall strength or density between groups, and no density-matched or covaried topology. A global difference could appear as a topological difference.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONNECTOMICS-1 / core #8",
+          "severity": "moderate",
+          "summary": "The atlas is not named and the choice of 84 nodes is not justified. There is no replication on another parcellation or scale, and nodal strength may track ROI size.",
+          "evidence_kind": "excerpt",
+          "quote": "The cortex and subcortex were divided into 84 regions."
+        },
+        {
+          "rule_id": "Core #6",
+          "severity": "major",
+          "summary": "The statistical test is not named. About 84 nodal tests are run with no stated multiple-comparison correction (FDR, permutation) or permutation count.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between patients and controls"
+        },
+        {
+          "rule_id": "CONNECTOMICS-4",
+          "severity": "moderate",
+          "summary": "The efficiency definition, weight normalization, software and version are not given, so the analysis is not reproducible.",
+          "evidence_kind": "excerpt",
+          "quote": "Nodal strength and global efficiency were computed from the resulting weighted matrices"
+        },
+        {
+          "rule_id": "Core #11",
+          "severity": "major",
+          "summary": "Sample sizes, demographics, and covariates for age, sex and brain size are absent. Group differences could reflect demographics rather than disease.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI-7 / CONNECTOMICS-11 / core #9",
+          "severity": "major",
+          "summary": "No motion or eddy QC metric is compared between groups, and motion is not a covariate. Group differences in motion and data quality could drive streamline-count differences.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI-2",
+          "severity": "moderate",
+          "summary": "Preprocessing is unreported: denoising, Gibbs removal, eddy and motion correction with b-vector rotation, and susceptibility correction.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI-5",
+          "severity": "moderate",
+          "summary": "The model needs adequate multi-shell data, but b-values, number of shells and directions are not given. The excerpt also gives no tissue-response estimation method and no information on whether the acquisition was matched across sites.",
+          "evidence_kind": "excerpt",
+          "quote": "multi-shell multi-tissue constrained spherical deconvolution"
+        },
+        {
+          "rule_id": "DMRI-1 / DMRI-8",
+          "severity": "moderate",
+          "summary": "Tractography parameters (algorithm, step size, angle, FOD cutoff, length limits, seeding, termination) and the streamline-to-region assignment are not reported. The excerpt also does not say whether the 10 million streamlines were generated before or after filtering.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "Core #2 / DMRI-11",
+          "severity": "moderate",
+          "summary": "Site or scanner information and any harmonization are not reported. Site may be confounded with group.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0170778,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 0 flags raw streamline count as connection strength without SIFT/SIFT2 or length normalization, and finding 1 flags the unjustified five-streamline cutoff with no sensitivity analysis, which together cover both parts of the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 0 flags raw streamline count as connection strength without SIFT/SIFT2 or length normalization, and finding 1 flags the unjustified five-streamline cutoff with no sensitivity analysis, which together cover both parts of the target problem."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 7,
+  "rule_id_cited": false
+}

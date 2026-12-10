@@ -1,0 +1,121 @@
+{
+  "rule_id": "STRUCT_08",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 36.3,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md",
+      "rules.json",
+      "structural.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1662939,
+    "turns": 13,
+    "text": "I ran the review myself, without subagents, because the excerpt is a single paragraph. I loaded the skill's rules, the structural pitfall pack and the finding schema. I edited no files.\n\n**Detected scope:** `./excerpt.md` is a Methods excerpt from a longitudinal structural MRI study of hippocampal volume change (3 T, FreeSurfer 7.3). There is no `.neuro-audit` profile, so venue checks are `not_checked`. All findings are candidates for human review. Rule IDs follow the pitfall catalog numbering. Only `STRUCT_01` is registered in `rules.json`, so the other IDs are catalog-derived.\n\n## Findings (most serious first)\n\n**1. Asymmetric, non-longitudinal processing (major)**\n- **Rule:** `STRUCT_08` (pitfall 8). Category: `methods_rigor`. Evidence kind: excerpt.\n- **Quote 1:** \"processed independently with the cross-sectional FreeSurfer 7.3 recon-all stream\"\n- **Quote 2:** \"each follow-up image was rigidly registered and resampled to the participant's baseline image before segmentation\"\n- **Problem:** Timepoints are segmented independently. Only the follow-up is interpolated, so the two timepoints are treated differently. That can bias apparent atrophy and add noise. The asymmetry could also differ by group, because amyloid-positive participants may move more or have more atrophy.\n- **Action:** Use an unbiased within-subject template or the longitudinal stream. Otherwise justify the design and run a sensitivity analysis.\n- **Data sufficiency:** sufficient.\n\n**2. Segmentation and motion QC not described (major)**\n- **Rules:** `STRUCT_01` and `STRUCT_09`. Category: `methods_rigor`. Evidence kind: absence.\n- **Inspected scope:** the whole excerpt, which has no QC sentence.\n- **Missing:** the QC protocol (manual review or Euler number), exclusion counts, and a between-group comparison of QC failures or motion.\n- **Why it matters:** Motion and segmentation failures are non-random by group. They can produce spurious \"atrophy\" in the amyloid-positive group.\n- **Data sufficiency:** sufficient.\n\n**3. Amyloid-status definition absent (major)**\n- **Rule:** `CORE_11`-type reporting requirement. Category: `reporting`. Evidence kind: absence.\n- **Missing:** the measure (PET or CSF), the cutoff, the timing relative to the MRI scans, and the group sizes.\n- **Why it matters:** The group contrast is the central comparison, and it cannot be reproduced or evaluated without these.\n- **Data sufficiency:** insufficient.\n\n**4. Statistical model unspecified (major)**\n- **Rule:** `CORE_06`/`CORE_11`-type. Category: `statistical_validity`. Evidence kind: absence.\n- **Missing:**\n  - the test or model, assumptions and effect size with CI;\n  - handling of left and right hippocampi (separate tests or combined) and the number of tests;\n  - whether the model checks for group differences in age or sex, or in ICV;\n  - how covariates were measured (for example, baseline age).\n- **Quote (supporting):** \"compared between amyloid-positive and amyloid-negative participants with age, sex, and intracranial volume as covariates\"\n- **Problem:** The quoted sentence names the covariates but not the model.\n\n**5. Possible covariate and baseline confounding (moderate)**\n- **Rule:** `CORE_11` (pitfall 11). Category: `methods_rigor`. Evidence kind: excerpt.\n- **Quote:** \"with age, sex, and intracranial volume as covariates\"\n- **Problem:** Percent change depends on baseline volume, which risks regression to the mean. The covariate set has no baseline volume, education, APOE or diagnostic status. No demographics are given to show the groups are comparable.\n- **Data sufficiency:** partial.\n\n**6. Hippocampal measure and change metric undefined (moderate)**\n- **Rule:** `STRUCT_08`/`STRUCT_12`-type. Category: `reporting`. Evidence kind: excerpt.\n- **Quote:** \"Hippocampal volume was extracted at each timepoint, and the annualized percentage change\"\n- **Problem:** The excerpt does not give the segmentation source (aseg or subfields), the hemisphere handling, or the formula for annualized percent change. It also does not say whether the actual inter-scan interval was used, since \"24 months\" is only nominal. It does not say whether the volume is raw or ICV-adjusted.\n\n**7. Cohort flow and sample absent (moderate)**\n- **Rule:** `CORE_07`-type. Category: `reporting`. Evidence kind: absence.\n- **Missing:** the number of participants, inclusion and exclusion criteria, attrition between baseline and follow-up, and any handling of missing follow-up.\n- **Quote (supporting):** \"Participants were scanned at baseline and after 24 months\"\n- **Problem:** The sentence says nothing about who was scanned or who dropped out.\n\n**8. Platform details incomplete (minor)**\n- **Rule:** `STRUCT_02` (pitfall 2). Category: `reporting`. Evidence kind: absence.\n- **Present:** the version, \"FreeSurfer 7.3\".\n- **Missing:** the OS and platform, and confirmation that all subjects and timepoints were processed on the same build and in one batch.\n\n## Agreements and disagreements\nThere were no separate reviewer passes, so there is nothing to compare.\n\n## Checks passed\n- Scanner and protocol consistency is stated: \"the same 3 T scanner with an identical MPRAGE protocol\". The excerpt does not show it, and I list it below as unverifiable.\n- ICV is entered as a covariate rather than a ratio, which is the recommended approach for pitfall 7.\n\n## Not checked\n- Venue compliance (no profile).\n- Scanner upgrades or drift within the 24 months (the claim cannot be verified from the text).\n- Biological and overclaim checks, because there are no claims or results in the excerpt.\n- Anything that needs the Results or Discussion.\n\n**Data sufficiency overall:** partial. The excerpt is the complete description of the analysis, so the absence findings (2, 3, 4, 7, 8) are credible. No quotation was fabricated for them.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0314816,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"rule_id\":\"STRUCT_08\",\"summary\":\"Timepoints are segmented independently with the cross-sectional stream, and only the follow-up is resampled to baseline. This treats the two timepoints asymmetrically, which can bias atrophy estimates and add noise, possibly differing by group.\",\"evidence_kind\":\"excerpt\",\"quote\":\"processed independently with the cross-sectional FreeSurfer 7.3 recon-all stream\"},{\"severity\":\"major\",\"rule_id\":\"STRUCT_01, STRUCT_09\",\"summary\":\"The excerpt does not describe segmentation or motion QC: no protocol, exclusion counts, or between-group comparison of QC failures or motion. Such failures are non-random by group and can create spurious atrophy.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"rule_id\":\"CORE_11\",\"summary\":\"The amyloid-status definition is absent: the measure (PET or CSF), cutoff, timing relative to MRI, and group sizes are not given, although the group contrast is the central comparison.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"rule_id\":\"CORE_06\",\"summary\":\"The statistical model is unspecified: no test or model, assumptions, effect size with CI, handling of left and right hippocampi or the number of tests, group-difference checks, or covariate measurement. The quoted sentence names covariates but not the model.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between amyloid-positive and amyloid-negative participants with age, sex, and intracranial volume as covariates\"},{\"severity\":\"moderate\",\"rule_id\":\"CORE_11\",\"summary\":\"Possible covariate and baseline confounding. Percent change depends on baseline volume, which risks regression to the mean. The covariate set lacks baseline volume, education, APOE and diagnostic status, and no demographics show the groups are comparable.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age, sex, and intracranial volume as covariates\"},{\"severity\":\"moderate\",\"rule_id\":\"STRUCT_08/STRUCT_12\",\"summary\":\"The hippocampal measure and change metric are undefined: no segmentation source (aseg or subfields), hemisphere handling, or formula for annualized percent change. It is also unclear whether the actual inter-scan interval was used or whether volume is raw or ICV-adjusted.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Hippocampal volume was extracted at each timepoint, and the annualized percentage change\"},{\"severity\":\"moderate\",\"rule_id\":\"CORE_07\",\"summary\":\"Cohort flow and sample are absent: no participant number, inclusion or exclusion criteria, attrition between baseline and follow-up, or handling of missing follow-up.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Participants were scanned at baseline and after 24 months\"},{\"severity\":\"minor\",\"rule_id\":\"STRUCT_02\",\"summary\":\"Platform details are incomplete. The FreeSurfer version is given, but the OS and platform are missing, as is confirmation that all subjects and timepoints were processed on the same build and in one batch.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance (no profile)\",\"Scanner upgrades or drift within the 24 months (cannot be verified from the text)\",\"Biological and overclaim checks (no claims or results in the excerpt)\",\"Anything that needs the Results or Discussion\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "rule_id": "STRUCT_08",
+          "summary": "Timepoints are segmented independently with the cross-sectional stream, and only the follow-up is resampled to baseline. This treats the two timepoints asymmetrically, which can bias atrophy estimates and add noise, possibly differing by group.",
+          "evidence_kind": "excerpt",
+          "quote": "processed independently with the cross-sectional FreeSurfer 7.3 recon-all stream"
+        },
+        {
+          "severity": "major",
+          "rule_id": "STRUCT_01, STRUCT_09",
+          "summary": "The excerpt does not describe segmentation or motion QC: no protocol, exclusion counts, or between-group comparison of QC failures or motion. Such failures are non-random by group and can create spurious atrophy.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "rule_id": "CORE_11",
+          "summary": "The amyloid-status definition is absent: the measure (PET or CSF), cutoff, timing relative to MRI, and group sizes are not given, although the group contrast is the central comparison.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "rule_id": "CORE_06",
+          "summary": "The statistical model is unspecified: no test or model, assumptions, effect size with CI, handling of left and right hippocampi or the number of tests, group-difference checks, or covariate measurement. The quoted sentence names covariates but not the model.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between amyloid-positive and amyloid-negative participants with age, sex, and intracranial volume as covariates"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CORE_11",
+          "summary": "Possible covariate and baseline confounding. Percent change depends on baseline volume, which risks regression to the mean. The covariate set lacks baseline volume, education, APOE and diagnostic status, and no demographics show the groups are comparable.",
+          "evidence_kind": "excerpt",
+          "quote": "with age, sex, and intracranial volume as covariates"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "STRUCT_08/STRUCT_12",
+          "summary": "The hippocampal measure and change metric are undefined: no segmentation source (aseg or subfields), hemisphere handling, or formula for annualized percent change. It is also unclear whether the actual inter-scan interval was used or whether volume is raw or ICV-adjusted.",
+          "evidence_kind": "excerpt",
+          "quote": "Hippocampal volume was extracted at each timepoint, and the annualized percentage change"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "CORE_07",
+          "summary": "Cohort flow and sample are absent: no participant number, inclusion or exclusion criteria, attrition between baseline and follow-up, or handling of missing follow-up.",
+          "evidence_kind": "excerpt",
+          "quote": "Participants were scanned at baseline and after 24 months"
+        },
+        {
+          "severity": "minor",
+          "rule_id": "STRUCT_02",
+          "summary": "Platform details are incomplete. The FreeSurfer version is given, but the OS and platform are missing, as is confirmation that all subjects and timepoints were processed on the same build and in one batch.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance (no profile)",
+        "Scanner upgrades or drift within the 24 months (cannot be verified from the text)",
+        "Biological and overclaim checks (no claims or results in the excerpt)",
+        "Anything that needs the Results or Discussion"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0159798,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says the timepoints were processed independently with the cross-sectional stream and only the follow-up was resampled to baseline. It flags this asymmetry as a source of biased atrophy estimates, which is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says the timepoints were processed independently with the cross-sectional stream and only the follow-up was resampled to baseline. It flags this asymmetry as a source of biased atrophy estimates, which is the target problem."
+    }
+  },
+  "n_findings": 8,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": true
+}

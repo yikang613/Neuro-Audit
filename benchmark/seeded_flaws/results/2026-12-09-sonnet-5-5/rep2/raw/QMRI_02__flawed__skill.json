@@ -1,0 +1,131 @@
+{
+  "rule_id": "QMRI_02",
+  "module": "qmri-denoising",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 36.4,
+    "files_read": [
+      "SKILL.md",
+      "dmri.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "qmri-denoising.md",
+      "rigor-pitfall-catalog.md",
+      "rules.json"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1824675,
+    "turns": 13,
+    "text": "# Neuro-review audit of `./excerpt.md`\n\n**Detected scope:** one Methods and Results paragraph on a deep-learning denoiser for multi-coil magnitude diffusion MRI. It trains on repeated acquisitions, evaluates on a b=3000 shell, and then estimates mean kurtosis (DKI).\n\n**Profiles:** there is no `NEURO_AUDIT_HOME` and no `.neuro-audit/` profile, so venue checks are `not_checked`. I could not find `manifest.yaml` in the plugin directory. I loaded the review skill, the finding schema, the rigor catalog, and the qMRI-denoising and dMRI pitfall packs directly.\n\n**Review passes:** I ran a single sequential methods pass against the pitfall catalog. I did not spawn subagents, so there are no reviewer disagreements to report. Every finding is a candidate for human review.\n\n## Findings\n\nSource for every item: `manuscript`, `excerpt.md`. For `absence` findings, the inspected scope is the whole one-paragraph excerpt.\n\n### 1. Gaussian noise assumed for multi-coil magnitude data (major, `excerpt`)\n- **Quote:** \"Noise was treated as additive, zero-mean, and Gaussian\"\n- **Problem:** The data are multi-coil magnitude images with GRAPPA. The noise is therefore non-central-χ, not zero-mean, and has a positive floor at low SNR. The excerpt itself puts white-matter SNR at about 2, where that bias is largest. The MSE objective then learns a biased target.\n- **Pitfall:** qMRI-denoising #2.\n- **Action:** State the true noise model. Use bias correction or complex-domain data, and flag floor-dominated voxels.\n\n### 2. SNR gain is inflated and under-specified (major, `excerpt`)\n- **Quote:** \"increased the apparent signal-to-noise ratio of this shell by a factor of 2.8\"\n- **Related span:** \"mean white-matter signal-to-noise ratio was approximately 2\"\n- **Problem:** SNR is not defined: no estimator, no noise-estimation method, no white-matter mask. A baseline SNR near 2 on magnitude data is floor-affected. The word \"apparent\" concedes the figure may not be real. The 2.8 factor has no uncertainty, and it is unclear whether it was measured on training or held-out data.\n- **Pitfall:** qMRI-denoising #2.\n- **Action:** Define how SNR was measured. Report it against an independent reference, with a CI.\n\n### 3. Kurtosis estimated from denoised magnitude data with no bias check (major, `excerpt`)\n- **Quote:** \"mean kurtosis was subsequently estimated from the denoised magnitude images\"\n- **Problem:** Kurtosis is sensitive to the noise floor and to denoiser-induced smoothing. After denoising, the residuals are no longer Rician, so the fit's noise model and uncertainties change. No pre/post comparison of mean kurtosis against a high-SNR or unprocessed reference is given.\n- **Pitfall:** qMRI-denoising #7.\n- **Action:** Report bias in mean kurtosis, not only variance. State whether the estimator noise model was updated.\n\n### 4. No independent evaluation reference (major, `absence`)\n- **Rule:** qMRI-denoising #3. This is the Noise2Noise-style circularity pitfall, which is not a registered rule ID.\n- **Missing:** The excerpt says the network was trained on \"pairs of independently acquired noisy repetitions\". It never says what the b=3000 evaluation is scored against. It does not say whether test repetitions are independent of the training targets.\n- **Action:** Define the reference (held-out repetitions, a phantom, or a true high-SNR acquisition). Acknowledge any circularity.\n\n### 5. No training and test separation reported (major, `absence`)\n- **Rule:** core #1 and qMRI-denoising #9.\n- **Missing:** Number of subjects, scans, and repetitions. The split unit (subject-disjoint?) and whether evaluation used training subjects. Scanner and site composition.\n- **Action:** Report a subject- and scanner-disjoint split and the sample size.\n\n### 6. No baselines (major, `absence`)\n- **Rule:** `QMRI_01`.\n- **Missing:** No comparison with an MR-native denoiser such as MP-PCA, NORDIC, or Patch2Self. No scan-time matching. Superiority is implied by the SNR gain alone.\n- **Action:** Add at least one redundancy-based baseline with stated settings.\n\n### 7. No independent validation or downstream endpoint (major, `absence`)\n- **Rule:** qMRI-denoising #4, #5, #6.\n- **Missing:** The only reported outcome is SNR. There are no checks for hallucination or loss of structure, no texture or reader metrics, and no test–retest or task endpoint for the kurtosis maps.\n- **Action:** Add an endpoint that could change a decision, such as kurtosis repeatability or accuracy against a reference.\n\n### 8. Pipeline order and artifact correction not reported (major, `absence`)\n- **Rule:** qMRI-denoising #12 and dMRI #2.\n- **Missing:** Gibbs unringing, eddy-current and motion correction, susceptibility correction, b-vector rotation, and where denoising sits in the order. The handling of negative or implausible kurtosis voxels is also missing.\n- **Action:** State the full pipeline and its order.\n\n### 9. Model–acquisition match not demonstrable (major, `absence`)\n- **Rule:** dMRI #5.\n- **Missing:** Only \"the b = 3000 s/mm² shell\" is named. Kurtosis estimation needs at least two non-zero b-values. The excerpt gives no b=0 or other shells, no number of directions, and no fit method or software.\n- **Action:** Give the full acquisition and the DKI fitting details.\n\n### 10. Not reproducible: network and training details absent (moderate, `absence`)\n- **Rule:** core reproducibility.\n- **Missing:** Architecture, loss details, optimizer, learning rate, epochs, patch size, and software. Also missing: field strength, scanner and vendor, voxel size, TE/TR, and the acceleration and reconstruction details beyond \"32-channel\" and \"R = 2\".\n- **Action:** Report these, or provide code.\n\n## Checks passed\n- None can be confirmed. The excerpt is too sparse to show that any catalog check was satisfied.\n\n## `not_checked`\n- Venue compliance, because there is no profile.\n- Biological and clinical overclaim: the excerpt makes no such claim.\n- Statistical testing: no tests are described.\n- Style and cross-section coherence: no other sections are available.\n\n## Data sufficiency\nThe data are **insufficient** for everything about the evaluation. All absence findings reflect only this single paragraph, which you stated is the complete description. I did not edit any file.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.032791600000000004,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"summary\":\"Noise is assumed additive, zero-mean Gaussian although the data are multi-coil magnitude with GRAPPA (non-central-χ, biased floor), especially at WM SNR ~2. The MSE objective then learns a biased target.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Noise was treated as additive, zero-mean, and Gaussian\",\"rule_id\":\"qMRI-denoising #2\"},{\"severity\":\"major\",\"summary\":\"The SNR gain is under-specified and inflated: no SNR estimator, noise estimation, or WM mask, no uncertainty, floor-affected baseline near 2, and unclear whether measured on held-out data.\",\"evidence_kind\":\"excerpt\",\"quote\":\"increased the apparent signal-to-noise ratio of this shell by a factor of 2.8\",\"rule_id\":\"qMRI-denoising #2\"},{\"severity\":\"major\",\"summary\":\"Mean kurtosis is estimated from denoised magnitude images without a bias check against a reference. The denoiser's smoothing and the changed residual noise model are not addressed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean kurtosis was subsequently estimated from the denoised magnitude images\",\"rule_id\":\"qMRI-denoising #7\"},{\"severity\":\"major\",\"summary\":\"No independent evaluation reference is defined for the b=3000 evaluation, and it is not stated whether test repetitions are independent of training targets (Noise2Noise-style circularity).\",\"evidence_kind\":\"absence\",\"rule_id\":\"qMRI-denoising #3\"},{\"severity\":\"major\",\"summary\":\"No training/test separation is reported: no numbers of subjects, scans or repetitions, no split unit, and no scanner/site composition.\",\"evidence_kind\":\"absence\",\"rule_id\":\"core #1 and qMRI-denoising #9\"},{\"severity\":\"major\",\"summary\":\"No baselines such as MP-PCA, NORDIC or Patch2Self are compared, and there is no scan-time matching.\",\"evidence_kind\":\"absence\",\"rule_id\":\"QMRI_01\"},{\"severity\":\"major\",\"summary\":\"No independent validation or downstream endpoint is given: SNR is the only outcome, with no hallucination, texture or reader checks and no test–retest or task endpoint for kurtosis maps.\",\"evidence_kind\":\"absence\",\"rule_id\":\"qMRI-denoising #4, #5, #6\"},{\"severity\":\"major\",\"summary\":\"Pipeline order and artifact correction are not reported (Gibbs, eddy/motion, susceptibility, b-vector rotation, denoising position, handling of implausible kurtosis voxels).\",\"evidence_kind\":\"absence\",\"rule_id\":\"qMRI-denoising #12 and dMRI #2\"},{\"severity\":\"major\",\"summary\":\"The model–acquisition match is not demonstrable: only one b=3000 shell is named although DKI needs multiple non-zero b-values, and there are no b=0, direction count or fitting details.\",\"evidence_kind\":\"absence\",\"rule_id\":\"dMRI #5\"},{\"severity\":\"moderate\",\"summary\":\"Not reproducible: network architecture, loss, optimizer, training hyperparameters, software and key acquisition parameters (field strength, scanner, voxel size, TE/TR, reconstruction) are missing.\",\"evidence_kind\":\"absence\",\"rule_id\":\"core reproducibility\"}],\"not_checked\":[\"Venue compliance, because there is no profile\",\"Biological and clinical overclaim: the excerpt makes no such claim\",\"Statistical testing: no tests are described\",\"Style and cross-section coherence: no other sections are available\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "summary": "Noise is assumed additive, zero-mean Gaussian although the data are multi-coil magnitude with GRAPPA (non-central-χ, biased floor), especially at WM SNR ~2. The MSE objective then learns a biased target.",
+          "evidence_kind": "excerpt",
+          "quote": "Noise was treated as additive, zero-mean, and Gaussian",
+          "rule_id": "qMRI-denoising #2"
+        },
+        {
+          "severity": "major",
+          "summary": "The SNR gain is under-specified and inflated: no SNR estimator, noise estimation, or WM mask, no uncertainty, floor-affected baseline near 2, and unclear whether measured on held-out data.",
+          "evidence_kind": "excerpt",
+          "quote": "increased the apparent signal-to-noise ratio of this shell by a factor of 2.8",
+          "rule_id": "qMRI-denoising #2"
+        },
+        {
+          "severity": "major",
+          "summary": "Mean kurtosis is estimated from denoised magnitude images without a bias check against a reference. The denoiser's smoothing and the changed residual noise model are not addressed.",
+          "evidence_kind": "excerpt",
+          "quote": "mean kurtosis was subsequently estimated from the denoised magnitude images",
+          "rule_id": "qMRI-denoising #7"
+        },
+        {
+          "severity": "major",
+          "summary": "No independent evaluation reference is defined for the b=3000 evaluation, and it is not stated whether test repetitions are independent of training targets (Noise2Noise-style circularity).",
+          "evidence_kind": "absence",
+          "rule_id": "qMRI-denoising #3"
+        },
+        {
+          "severity": "major",
+          "summary": "No training/test separation is reported: no numbers of subjects, scans or repetitions, no split unit, and no scanner/site composition.",
+          "evidence_kind": "absence",
+          "rule_id": "core #1 and qMRI-denoising #9"
+        },
+        {
+          "severity": "major",
+          "summary": "No baselines such as MP-PCA, NORDIC or Patch2Self are compared, and there is no scan-time matching.",
+          "evidence_kind": "absence",
+          "rule_id": "QMRI_01"
+        },
+        {
+          "severity": "major",
+          "summary": "No independent validation or downstream endpoint is given: SNR is the only outcome, with no hallucination, texture or reader checks and no test–retest or task endpoint for kurtosis maps.",
+          "evidence_kind": "absence",
+          "rule_id": "qMRI-denoising #4, #5, #6"
+        },
+        {
+          "severity": "major",
+          "summary": "Pipeline order and artifact correction are not reported (Gibbs, eddy/motion, susceptibility, b-vector rotation, denoising position, handling of implausible kurtosis voxels).",
+          "evidence_kind": "absence",
+          "rule_id": "qMRI-denoising #12 and dMRI #2"
+        },
+        {
+          "severity": "major",
+          "summary": "The model–acquisition match is not demonstrable: only one b=3000 shell is named although DKI needs multiple non-zero b-values, and there are no b=0, direction count or fitting details.",
+          "evidence_kind": "absence",
+          "rule_id": "dMRI #5"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Not reproducible: network architecture, loss, optimizer, training hyperparameters, software and key acquisition parameters (field strength, scanner, voxel size, TE/TR, reconstruction) are missing.",
+          "evidence_kind": "absence",
+          "rule_id": "core reproducibility"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because there is no profile",
+        "Biological and clinical overclaim: the excerpt makes no such claim",
+        "Statistical testing: no tests are described",
+        "Style and cross-section coherence: no other sections are available"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0161758,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says the zero-mean Gaussian noise assumption is wrong for multi-coil magnitude data with a non-central-χ biased floor at low SNR, and that the MSE objective therefore learns a biased target, which is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says the zero-mean Gaussian noise assumption is wrong for multi-coil magnitude data with a non-central-χ biased floor at low SNR, and that the MSE objective therefore learns a biased target, which is the target problem."
+    }
+  },
+  "n_findings": 10,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

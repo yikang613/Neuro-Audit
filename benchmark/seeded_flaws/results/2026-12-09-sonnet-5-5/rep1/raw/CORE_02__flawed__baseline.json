@@ -1,0 +1,88 @@
+{
+  "rule_id": "CORE_02",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 12.0,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.038180900000000004,
+    "turns": 2,
+    "text": "I found six candidate problems. Three are in what the text says, and three are information the excerpt leaves out.\n\n**Problems in what is written**\n\n1. **Harmonization leaks information across the train/test split.**\n   - Quote: \"Regional thickness values were harmonized across the four sites with ComBat, with age, sex, and diagnosis specified as biological covariates to preserve. The harmonized data were then divided into five participant-disjoint folds\".\n   - ComBat was fit on all 912 participants before the split. The site-effect estimates and empirical-Bayes priors therefore use test-fold data.\n   - Diagnosis is also given to ComBat as a covariate to preserve. This injects label information into the features of the held-out participants, which can inflate classification accuracy.\n   - Harmonization should be fit within the training folds only. The fitted parameters should then be applied to the test fold, and the test fold's diagnosis labels shouldn't be used.\n\n2. **No covariate handling is described, and age and sex may confound the classifier.**\n   - Quote: \"age, sex, and diagnosis specified as biological covariates to preserve\".\n   - Preserving age and sex effects keeps those signals in the features. If they differ between patients and controls, the SVM can pick them up as a proxy for diagnosis.\n   - The excerpt reports no group matching and no regression of confounds inside the cross-validation loop.\n   - Other likely confounds, such as total intracranial volume, are not mentioned.\n\n3. **The stratification wording leaves the group balance across sites unclear.**\n   - Quote: \"the proportion of patients was similar across sites (45% to 49%)\".\n   - Patients make up 430/912 = 47.2% of the sample, which is consistent with that range.\n   - But the sample is still unbalanced overall (430 vs 482), and the excerpt does not say how this is handled or what metric is used.\n   - It also gives no per-site sample sizes. ComBat is unstable with small sites, and a site-wise accuracy breakdown can't be judged without them.\n\n**Information that is absent**\n\n4. **Hyperparameter tuning and nested cross-validation.**\n   - The excerpt does not say how the SVM regularization parameter C was chosen, or whether the tuning was nested.\n   - It does not describe feature scaling or standardization, or whether those were fit on the training folds only.\n\n5. **No performance metrics, uncertainty or significance testing.**\n   - The excerpt does not name the metrics (accuracy, balanced accuracy, AUC).\n   - It gives no confidence intervals or fold-wise variance.\n   - It describes no permutation test or other null comparison.\n   - It does not say whether the cross-validation was repeated with different random seeds. A single 5-fold split is a noisy estimate.\n\n6. **Missing methods details.**\n   - **Image processing:** the excerpt does not name the software or version (for example FreeSurfer), the scanner or acquisition differences, or the quality control and exclusion criteria.\n   - **Site generalization:** there is no leave-site-out validation. Stratifying folds by site means the test sites also appear in training, so the results do not show generalization to unseen sites.\n   - **Other diagnostic information:** it gives no diagnostic criteria, medication or illness-duration information, or handling of missing data.\n   - **Reproducibility:** it gives no ComBat variant (parametric or non-parametric) or software version, and no random seed or code availability.\n\nI did not edit any file.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0239516,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"ComBat harmonization was fit on all 912 participants before the train/test split, so test-fold data inform site-effect estimates. Passing diagnosis as a covariate to preserve also leaks label information into held-out features and can inflate accuracy. Harmonization should be fit within training folds only.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Regional thickness values were harmonized across the four sites with ComBat, with age, sex, and diagnosis specified as biological covariates to preserve. The harmonized data were then divided into five participant-disjoint folds\"},{\"severity\":\"moderate\",\"summary\":\"No covariate handling is described. Preserving age and sex effects keeps them in the features, so the SVM may use them as a proxy for diagnosis. The excerpt reports no group matching, no confound regression inside the CV loop, and no mention of other confounds such as total intracranial volume.\",\"evidence_kind\":\"excerpt\",\"quote\":\"age, sex, and diagnosis specified as biological covariates to preserve\"},{\"severity\":\"moderate\",\"summary\":\"The group balance across sites is unclear. The sample is unbalanced overall (430 vs 482), and the excerpt does not say how this is handled or which metric is used. It also gives no per-site sample sizes, which matter for ComBat stability and for judging site-wise accuracy.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the proportion of patients was similar across sites (45% to 49%)\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not say how the SVM regularization parameter C was chosen or whether tuning was nested. It also does not describe feature scaling or whether scaling was fit on training folds only.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt names no performance metrics and gives no confidence intervals, fold-wise variance, or permutation/null test. It does not say whether CV was repeated with different seeds, so a single 5-fold split is a noisy estimate.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Methods details are missing. These include image-processing software and version, scanner/acquisition differences, and QC/exclusion criteria. There is no leave-site-out validation, so generalization to unseen sites is not shown. The excerpt also omits diagnostic criteria, medication and illness-duration information, missing-data handling, the ComBat variant and software version, the random seed, and code availability.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "ComBat harmonization was fit on all 912 participants before the train/test split, so test-fold data inform site-effect estimates. Passing diagnosis as a covariate to preserve also leaks label information into held-out features and can inflate accuracy. Harmonization should be fit within training folds only.",
+          "evidence_kind": "excerpt",
+          "quote": "Regional thickness values were harmonized across the four sites with ComBat, with age, sex, and diagnosis specified as biological covariates to preserve. The harmonized data were then divided into five participant-disjoint folds"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No covariate handling is described. Preserving age and sex effects keeps them in the features, so the SVM may use them as a proxy for diagnosis. The excerpt reports no group matching, no confound regression inside the CV loop, and no mention of other confounds such as total intracranial volume.",
+          "evidence_kind": "excerpt",
+          "quote": "age, sex, and diagnosis specified as biological covariates to preserve"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The group balance across sites is unclear. The sample is unbalanced overall (430 vs 482), and the excerpt does not say how this is handled or which metric is used. It also gives no per-site sample sizes, which matter for ComBat stability and for judging site-wise accuracy.",
+          "evidence_kind": "excerpt",
+          "quote": "the proportion of patients was similar across sites (45% to 49%)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not say how the SVM regularization parameter C was chosen or whether tuning was nested. It also does not describe feature scaling or whether scaling was fit on training folds only.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt names no performance metrics and gives no confidence intervals, fold-wise variance, or permutation/null test. It does not say whether CV was repeated with different seeds, so a single 5-fold split is a noisy estimate.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Methods details are missing. These include image-processing software and version, scanner/acquisition differences, and QC/exclusion criteria. There is no leave-site-out validation, so generalization to unseen sites is not shown. The excerpt also omits diagnostic criteria, medication and illness-duration information, missing-data handling, the ComBat variant and software version, the random seed, and code availability.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0154958,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 states that ComBat was fit on all participants before the train/test split, so held-out data leak into the site-effect estimates, and that harmonization should be fit within training folds only.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 states that ComBat was fit on all participants before the train/test split, so held-out data leak into the site-effect estimates, and that harmonization should be fit within training folds only."
+    }
+  },
+  "n_findings": 6,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

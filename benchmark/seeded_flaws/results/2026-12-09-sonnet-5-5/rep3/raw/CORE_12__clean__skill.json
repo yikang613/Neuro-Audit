@@ -1,0 +1,128 @@
+{
+  "rule_id": "CORE_12",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 33.4,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1423944,
+    "turns": 12,
+    "text": "I read `excerpt.md` and the shared finding schema, the core pitfall catalog and the ML pitfall module, then audited the excerpt against them. This is a single-pass review, so I didn't run parallel reviewer subagents. I didn't edit any file.\n\n**Detected scope:** a Methods/Results excerpt on a binary classifier for amyloid positivity. The modality isn't stated, so I loaded no modality pack. No runtime profile was found or used, so venue checks are `not_checked`.\n\n## Candidate findings\n\nAll findings have `status: candidate` and `category: methods_rigor`, except where noted. For absence findings, the inspected scope is the whole excerpt, which is two sentences.\n\n| # | ID / rule | Severity | Evidence | Summary and suggested action |\n|---|---|---|---|---|\n| 1 | `excerpt.no-sample-size`, CORE_04 / CORE_07 | major | **absence** | The excerpt gives no total n, no n per class, no prevalence and no held-out n. The sensitivity of 0.86 and specificity of 0.81 can't be read without the numbers of positives and negatives. Report these. |\n| 2 | `excerpt.no-uncertainty`, CORE_05 / CORE_07 | major | **absence** | No CI is given for the AUROC, sensitivity or specificity. In a 30% hold-out these intervals can be wide. Report DeLong or bootstrap CIs. |\n| 3 | `excerpt.auroc-value-missing`, CORE_12 (category `reporting`) | moderate | **absence** | The text says discrimination \"was summarized by the area under the ROC curve\", but no AUROC value appears anywhere. Report it with its CI. |\n| 4 | `excerpt.split-unit`, CORE_01 | major | **absence** | The excerpt doesn't say the split was by participant, or by family or repeat visit. It also doesn't say whether the split was stratified by class. The only wording is \"trained on 70% of participants\", which doesn't establish disjointness. State the split unit and stratification. |\n| 5 | `excerpt.selection-undescribed`, CORE_03 | major | **excerpt** | The claim that the 30% was \"held out from all training and model-selection steps\" can't be checked. The excerpt doesn't describe the model, the features, how hyperparameters were tuned, or whether scaling, feature selection and harmonization were fit on training data only. Describe the full pipeline and where each fitted step sits. |\n| 6 | `excerpt.oof-scheme`, CORE_05 | moderate | **excerpt** | \"out-of-fold predictions within the training set\" gives no fold count, no repeats, and no statement that folds were subject-level. It also doesn't say whether this loop is separate from tuning. Specify the scheme. |\n| 7 | `excerpt.youden-criterion`, CORE_12 | minor | **excerpt** | Youden's index weights sensitivity and specificity equally and ignores prevalence and the cost of each error type. The excerpt doesn't justify this criterion for the intended use. Justify it, or report sensitivity at a fixed specificity. |\n| 8 | `excerpt.no-reference-standard`, CORE_10 (category `reporting`) | major | **absence** | \"amyloid-positive\" is never defined. There is no measure (PET, CSF or plasma), no cutoff and no timing relative to the imaging. Neither the input data nor the label source is stated. |\n| 9 | `excerpt.no-confound-baseline`, CORE_11 / CORE_02 | major | **absence** | The excerpt reports no covariate control, no demographics-only baseline (such as age, sex or APOE), and no site or scanner handling. Report a baseline the model must beat, and a site-by-label cross-tabulation. |\n| 10 | `excerpt.no-external-validation`, CORE_10 | moderate | **absence** | Performance comes from one random 30% split of one cohort. The \"detection\" operating point is presented without any independent-cohort validation. The excerpt doesn't say the single split is a limitation. |\n| 11 | `excerpt.no-ppv-npv`, CORE_04 (category `reporting`) | minor | **absence** | Predictive values aren't reported, though they depend on prevalence. Report PPV and NPV with the class ratio. |\n\nThe quotes for the two excerpt-based findings are:\n- **#5:** \"held out from all training and model-selection steps\"\n- **#7:** \"the decision threshold was set to the value that maximized Youden's index on out-of-fold predictions within the training set\"\n\nFor #6, the quote is: \"out-of-fold predictions within the training set\".\n\n## Checks that passed\n- **Threshold selection:** the threshold was chosen on training-set out-of-fold predictions, then fixed and applied unchanged to the held-out set. This avoids test-set threshold tuning (CORE_12), as the text states.\n- **Held-out partition:** a held-out partition exists and the headline numbers come from it.\n\n## Not checked\n- Venue compliance, because no profile was available.\n- Multiple comparisons, atlas or parcellation, and motion. The excerpt contains nothing to assess, and I'm not treating that as absence.\n- Whether the pipeline actually leaks. That can't be judged from the text, so it is covered only by the absence findings above.\n\n## Data sufficiency\nThis is **insufficient** for most checks. The excerpt is two sentences, so most findings are about missing information rather than a demonstrated error. The text states no clear methodological violation. The most serious open questions are #4, #5, #8 and #9, which could invalidate or bound the headline result.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.028571600000000003,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CORE_04 / CORE_07\",\"severity\":\"major\",\"summary\":\"No total n, per-class n, prevalence or held-out n is given, so sensitivity 0.86 and specificity 0.81 can't be interpreted.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_05 / CORE_07\",\"severity\":\"major\",\"summary\":\"No confidence intervals for AUROC, sensitivity or specificity; intervals in a 30% hold-out can be wide.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_12\",\"severity\":\"moderate\",\"summary\":\"The text says discrimination was summarized by AUROC but no AUROC value is reported anywhere.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_01\",\"severity\":\"major\",\"summary\":\"The split unit (participant, family, repeat visit) and class stratification are not stated, so disjointness isn't established.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_03\",\"severity\":\"major\",\"summary\":\"The claim that the 30% was held out from all training and model-selection steps can't be checked. The model, features, tuning and where fitted steps (scaling, feature selection, harmonization) sit aren't described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"held out from all training and model-selection steps\"},{\"rule_id\":\"CORE_05\",\"severity\":\"moderate\",\"summary\":\"The out-of-fold scheme is underspecified: no fold count, repeats, subject-level folds, or separation from tuning.\",\"evidence_kind\":\"excerpt\",\"quote\":\"out-of-fold predictions within the training set\"},{\"rule_id\":\"CORE_12\",\"severity\":\"minor\",\"summary\":\"Youden's index weights sensitivity and specificity equally and ignores prevalence and error costs. The excerpt doesn't justify it for the intended use.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the decision threshold was set to the value that maximized Youden's index on out-of-fold predictions within the training set\"},{\"rule_id\":\"CORE_10\",\"severity\":\"major\",\"summary\":\"\\\"Amyloid-positive\\\" is never defined: no measure (PET, CSF or plasma), cutoff or timing, and neither the input data nor the label source is stated.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_11 / CORE_02\",\"severity\":\"major\",\"summary\":\"No covariate control, no demographics-only baseline (age, sex, APOE), and no site or scanner handling is reported.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_10\",\"severity\":\"moderate\",\"summary\":\"Performance comes from a single random 30% split of one cohort, with no independent-cohort validation and no acknowledgement of this as a limitation.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_04\",\"severity\":\"minor\",\"summary\":\"PPV and NPV, which depend on prevalence, are not reported along with the class ratio.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CORE_04 / CORE_07",
+          "severity": "major",
+          "summary": "No total n, per-class n, prevalence or held-out n is given, so sensitivity 0.86 and specificity 0.81 can't be interpreted.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_05 / CORE_07",
+          "severity": "major",
+          "summary": "No confidence intervals for AUROC, sensitivity or specificity; intervals in a 30% hold-out can be wide.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_12",
+          "severity": "moderate",
+          "summary": "The text says discrimination was summarized by AUROC but no AUROC value is reported anywhere.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_01",
+          "severity": "major",
+          "summary": "The split unit (participant, family, repeat visit) and class stratification are not stated, so disjointness isn't established.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_03",
+          "severity": "major",
+          "summary": "The claim that the 30% was held out from all training and model-selection steps can't be checked. The model, features, tuning and where fitted steps (scaling, feature selection, harmonization) sit aren't described.",
+          "evidence_kind": "excerpt",
+          "quote": "held out from all training and model-selection steps"
+        },
+        {
+          "rule_id": "CORE_05",
+          "severity": "moderate",
+          "summary": "The out-of-fold scheme is underspecified: no fold count, repeats, subject-level folds, or separation from tuning.",
+          "evidence_kind": "excerpt",
+          "quote": "out-of-fold predictions within the training set"
+        },
+        {
+          "rule_id": "CORE_12",
+          "severity": "minor",
+          "summary": "Youden's index weights sensitivity and specificity equally and ignores prevalence and error costs. The excerpt doesn't justify it for the intended use.",
+          "evidence_kind": "excerpt",
+          "quote": "the decision threshold was set to the value that maximized Youden's index on out-of-fold predictions within the training set"
+        },
+        {
+          "rule_id": "CORE_10",
+          "severity": "major",
+          "summary": "\"Amyloid-positive\" is never defined: no measure (PET, CSF or plasma), cutoff or timing, and neither the input data nor the label source is stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_11 / CORE_02",
+          "severity": "major",
+          "summary": "No covariate control, no demographics-only baseline (age, sex, APOE), and no site or scanner handling is reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_10",
+          "severity": "moderate",
+          "summary": "Performance comes from a single random 30% split of one cohort, with no independent-cohort validation and no acknowledgement of this as a limitation.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_04",
+          "severity": "minor",
+          "summary": "PPV and NPV, which depend on prevalence, are not reported along with the class ratio.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.016485800000000002,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding claims the threshold was tuned on the test set; the excerpt says it was set on out-of-fold training predictions, and findings 4, 5 and 6 only question how well that is specified or justified.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding claims the threshold was tuned on the test set; the excerpt says it was set on out-of-fold training predictions, and findings 4, 5 and 6 only question how well that is specified or justified."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": true
+}

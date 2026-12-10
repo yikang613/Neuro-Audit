@@ -1,0 +1,142 @@
+{
+  "rule_id": "STRUCT_05",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 28.7,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "neuro-invariants.md",
+      "rigor-pitfall-catalog.md",
+      "structural.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1546807,
+    "turns": 13,
+    "text": "**Scope detected:** `./excerpt.md`, a Methods and Results fragment (one paragraph). The modality is structural MRI (T1 VBM), and the design is a cross-sectional patient-vs-control group comparison. No `.neuro-audit/` profile exists, so venue checks are `not_checked`. I ran the methodology and biology passes myself, in sequence, against the rigor catalog and `structural.md`. I did not start separate subagents.\n\nEvery finding below is a candidate for human review, not a verdict.\n\n## Prioritized findings\n\nAll evidence uses `source_kind: manuscript`, `source_id: excerpt.md`, and `status: candidate`.\n\n| # | Rule | Kind | Severity | Finding |\n|---|---|---|---|---|\n| 1 | STRUCT_05 | excerpt | major | Modulation and terminology mismatch. The quote is \"without Jacobian modulation\" (locator: sentence 2). It conflicts with the later \"significantly lower gray-matter volume\" (sentence 4). Unmodulated VBM measures gray-matter concentration or density, not volume. **Action:** either use modulated images or reword the result as \"concentration/density\". |\n| 2 | STRUCT_09 | absence | major | No segmentation or registration QC is described, and no exclusion counts are given. Inspected scope: the whole excerpt (4 sentences). The catalog requires a stated QC protocol, such as manual inspection or the Euler number, with pass/fail counts and group-balanced failure rates. |\n| 3 | STRUCT_01 | absence | major | No motion or image-quality proxy is compared or controlled between groups. Patients may move more, which biases gray-matter estimates downward. The \"patients showed significantly lower\" claim has no such control. |\n| 4 | STRUCT_03 | absence | major | Registration quality is not assessed or compared across groups. The headline clusters, \"bilateral hippocampus and the left insula\", are in the medial temporal lobe and insula. These are regions where normalization is prone to fail, so a misregistration artifact is plausible. No ROI or surface confirmation is given. |\n| 5 | STRUCT_04 | absence | major | The DARTEL template is unspecified: its source, the population it was built from, and whether it was built symmetrically from patients and controls. |\n| 6 | STRUCT_11 / catalog #6 | excerpt | moderate | The quote is \"familywise-error-corrected voxel threshold of p < 0.05\". The correction method is unnamed, for example RFT or permutation. The number of tests and the mask are missing. Parametric assumptions are not checked, and cluster-level inference is not addressed. |\n| 7 | catalog #11 | absence | major | There is no demographics table and no group comparison of age, sex or TIV. The sample sizes per group are missing, so the models can't be judged for adequacy. The covariates are listed, but how TIV was estimated is not stated. |\n| 8 | STRUCT_06 | excerpt | minor | The quote is \"smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel\". There is no a priori justification and no robustness check. |\n| 9 | reporting | absence | moderate | The cohort and acquisition are unreported: diagnosis and inclusion criteria, site and scanner, field strength, sequence, and any multi-site structure. Site or scanner confounding with group can't be assessed (STRUCT_10). |\n| 10 | reporting | absence | moderate | There is no effect-size or statistics reporting: no peak t or Z, MNI coordinates, cluster extent or cluster p-values. \"significantly lower\" has no quantification. |\n| 11 | STRUCT_02 | absence | minor | The SPM12 version and build, MATLAB version and platform are not stated. |\n| 12 | internal_consistency | excerpt | minor | The quote is \"resampled to 1.5 mm isotropic voxels\". No justification is given, and the native acquisition resolution is unknown. It is also unstated whether segmentation used the default tissue priors. |\n| 13 | catalog #10 | excerpt | info | Language: the claim \"Patients showed significantly lower gray-matter volume\" is associational, which is fine. The excerpt makes no causal or biomarker overclaim. |\n\nFor absence findings, `inspected_scope` is \"entire excerpt.md\". Each rule ID is the catalog or `structural.md` entry named in the table. Only `STRUCT_01` appears in `rules.json`. The pitfall IDs are my own labels and need checking against the registry before schema export.\n\n## Checks that passed\n- A nonlinear high-dimensional registration (DARTEL) is used.\n- TIV, age and sex are modeled as covariates, rather than TIV being used as a ratio.\n- The smoothing kernel and voxel size are stated.\n- No causal language appears.\n\n## Reviewer agreement and disagreement\nBoth passes agree on findings 1 to 5. The biology pass added no independent findings beyond the terminology issue in finding 1 and the plausibility concern in finding 4. I found no disagreements.\n\n## Not checked\n- Venue requirements, since no profile is available.\n- Citations: none appear, and I asserted no statistics from memory.\n- Longitudinal pitfalls, which don't apply because the design is cross-sectional.\n- Whether the results are true, and novelty or significance, which are out of scope.\n\n## Data-sufficiency limits\nData sufficiency is `partial`. The excerpt is the only artifact, so many items are absences that other manuscript sections might cover. No results artifact exists to ground any number. I edited no files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0309536,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"STRUCT_05\",\"severity\":\"major\",\"summary\":\"Modulation and terminology mismatch: images are described as unmodulated, yet the result is reported as gray-matter volume. Unmodulated VBM measures concentration/density, so either use modulated images or reword.\",\"evidence_kind\":\"excerpt\",\"quote\":\"without Jacobian modulation\"},{\"rule_id\":\"STRUCT_09\",\"severity\":\"major\",\"summary\":\"No segmentation or registration QC protocol is described and no exclusion counts or group-balanced failure rates are given.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_01\",\"severity\":\"major\",\"summary\":\"No motion or image-quality proxy is compared or controlled between groups. Patients may move more, which biases gray-matter estimates downward.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_03\",\"severity\":\"major\",\"summary\":\"Registration quality is not assessed or compared across groups. The headline clusters are in regions prone to normalization failure, and no ROI or surface confirmation is given.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_04\",\"severity\":\"major\",\"summary\":\"The DARTEL template is unspecified: its source, its population, and whether it was built symmetrically from patients and controls.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_11\",\"severity\":\"moderate\",\"summary\":\"The FWE correction method is unnamed (e.g., RFT or permutation). The number of tests and the mask are missing, parametric assumptions are unchecked, and cluster-level inference is not addressed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"familywise-error-corrected voxel threshold of p < 0.05\"},{\"rule_id\":\"catalog #11\",\"severity\":\"major\",\"summary\":\"There is no demographics table and no group comparison of age, sex or TIV. Per-group sample sizes are missing, and how TIV was estimated is not stated.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_06\",\"severity\":\"minor\",\"summary\":\"The 8 mm smoothing kernel has no a priori justification and no robustness check.\",\"evidence_kind\":\"excerpt\",\"quote\":\"smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel\"},{\"severity\":\"moderate\",\"summary\":\"The cohort and acquisition are unreported: diagnosis and inclusion criteria, site and scanner, field strength, sequence, and multi-site structure. Site or scanner confounding with group can't be assessed (STRUCT_10).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no effect-size or statistics reporting: no peak t or Z, MNI coordinates, cluster extent or cluster p-values. 'Significantly lower' is not quantified.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_02\",\"severity\":\"minor\",\"summary\":\"The SPM12 version and build, MATLAB version and platform are not stated.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"internal_consistency\",\"severity\":\"minor\",\"summary\":\"The 1.5 mm isotropic resampling has no justification and the native resolution is unknown. It is also unstated whether segmentation used the default tissue priors.\",\"evidence_kind\":\"excerpt\",\"quote\":\"resampled to 1.5 mm isotropic voxels\"},{\"rule_id\":\"catalog #10\",\"severity\":\"info\",\"summary\":\"Language check: the claim is associational, which is fine. There is no causal or biomarker overclaim.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed significantly lower gray-matter volume\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "STRUCT_05",
+          "severity": "major",
+          "summary": "Modulation and terminology mismatch: images are described as unmodulated, yet the result is reported as gray-matter volume. Unmodulated VBM measures concentration/density, so either use modulated images or reword.",
+          "evidence_kind": "excerpt",
+          "quote": "without Jacobian modulation"
+        },
+        {
+          "rule_id": "STRUCT_09",
+          "severity": "major",
+          "summary": "No segmentation or registration QC protocol is described and no exclusion counts or group-balanced failure rates are given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_01",
+          "severity": "major",
+          "summary": "No motion or image-quality proxy is compared or controlled between groups. Patients may move more, which biases gray-matter estimates downward.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_03",
+          "severity": "major",
+          "summary": "Registration quality is not assessed or compared across groups. The headline clusters are in regions prone to normalization failure, and no ROI or surface confirmation is given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_04",
+          "severity": "major",
+          "summary": "The DARTEL template is unspecified: its source, its population, and whether it was built symmetrically from patients and controls.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_11",
+          "severity": "moderate",
+          "summary": "The FWE correction method is unnamed (e.g., RFT or permutation). The number of tests and the mask are missing, parametric assumptions are unchecked, and cluster-level inference is not addressed.",
+          "evidence_kind": "excerpt",
+          "quote": "familywise-error-corrected voxel threshold of p < 0.05"
+        },
+        {
+          "rule_id": "catalog #11",
+          "severity": "major",
+          "summary": "There is no demographics table and no group comparison of age, sex or TIV. Per-group sample sizes are missing, and how TIV was estimated is not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_06",
+          "severity": "minor",
+          "summary": "The 8 mm smoothing kernel has no a priori justification and no robustness check.",
+          "evidence_kind": "excerpt",
+          "quote": "smoothed with an 8 mm full-width-at-half-maximum Gaussian kernel"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The cohort and acquisition are unreported: diagnosis and inclusion criteria, site and scanner, field strength, sequence, and multi-site structure. Site or scanner confounding with group can't be assessed (STRUCT_10).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no effect-size or statistics reporting: no peak t or Z, MNI coordinates, cluster extent or cluster p-values. 'Significantly lower' is not quantified.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_02",
+          "severity": "minor",
+          "summary": "The SPM12 version and build, MATLAB version and platform are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "internal_consistency",
+          "severity": "minor",
+          "summary": "The 1.5 mm isotropic resampling has no justification and the native resolution is unknown. It is also unstated whether segmentation used the default tissue priors.",
+          "evidence_kind": "excerpt",
+          "quote": "resampled to 1.5 mm isotropic voxels"
+        },
+        {
+          "rule_id": "catalog #10",
+          "severity": "info",
+          "summary": "Language check: the claim is associational, which is fine. There is no causal or biomarker overclaim.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed significantly lower gray-matter volume"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0161238,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says the images are unmodulated, so they measure concentration/density, yet the result is reported as gray-matter volume. That is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says the images are unmodulated, so they measure concentration/density, yet the result is reported as gray-matter volume. That is the target problem."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": true
+}

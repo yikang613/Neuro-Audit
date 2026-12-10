@@ -1,0 +1,126 @@
+{
+  "rule_id": "STRUCT_08",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 14.0,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.040000900000000006,
+    "turns": 2,
+    "text": "Findings for the excerpt, in order of importance:\n\n**Problems in what is written**\n\n1. **\"processed independently with the cross-sectional FreeSurfer 7.3 recon-all stream\"**\n   - Longitudinal change was measured with the cross-sectional pipeline. FreeSurfer provides a longitudinal stream for this: an unbiased within-subject template, with the template used to initialize each timepoint.\n   - Independent processing adds timepoint-specific segmentation noise. That noise is large compared with the annual change in hippocampal volume, so it reduces power and can bias the group comparison.\n\n2. **\"each follow-up image was rigidly registered and resampled to the participant's baseline image before segmentation\"**\n   - Only the follow-up image is resampled, so it is interpolated and the baseline is not. The two timepoints are therefore treated asymmetrically. This is the known source of bias that a midpoint or unbiased template avoids.\n   - Resampling also changes the smoothness and noise of the follow-up image relative to the baseline image. That can shift segmentation and volume estimates in a systematic way.\n   - It is also unclear what the registration is for. Each timepoint was processed \"independently\" and volumes come from native-space segmentation, so the registration does not obviously affect the result.\n\n3. **\"the annualized percentage change was compared between amyloid-positive and amyloid-negative participants\"**\n   - The statistical model is not specified. It could be a t-test, an ANCOVA, or a mixed model.\n   - Baseline hippocampal volume is not a covariate, and percent change is not tied to a defined formula. The formula is not given, including whether it is relative to baseline or to the mean of the two timepoints.\n   - \"Annualized\" is not defined. Scan intervals are described as nominal 24 months, but the actual intervals are not given.\n\n4. **\"with age, sex, and intracranial volume as covariates\"**\n   - Intracranial volume is not needed for a percentage change in volume. It is also unclear how it was estimated, and whether the baseline or follow-up value was used.\n   - Several plausible confounders are absent: education, APOE ε4, diagnosis or cognitive status, and the time interval between scans.\n   - It is not stated whether age is baseline age.\n\n5. **\"on the same 3 T scanner with an identical MPRAGE protocol\"**\n   - This is a strength, but it is unverified. The scanner model, the vendor, and any software or hardware upgrades over 24 months are not stated.\n   - Without those details, drift cannot be ruled out as a confound.\n\n**Required information that is absent**\n\n- **Sample:** sample size, how participants were recruited, inclusion and exclusion criteria, and attrition between baseline and follow-up. The cohort and its diagnosis are not described.\n- **Amyloid status:** the modality (PET or CSF), the tracer or assay, the threshold, and the timing relative to the MRI. Amyloid status is not described as a binary or a continuous measure, and nothing says whether it was measured at baseline or follow-up.\n- **Acquisition details:** voxel size, TR/TE/TI, and head coil.\n- **Quality control:**\n  - There is no description of visual QC of the recon-all output, such as segmentation or surface errors, or of exclusions.\n  - Motion is not mentioned.\n  - No manual edits are reported.\n- **Hippocampal measure:** how it was defined, such as the aseg hippocampus label or the subfield segmentation. It is also unclear whether left and right were combined or analyzed separately.\n- **Multiple comparisons and inference:** there is no correction or hypothesis count if several regions or hemispheres were tested. No effect sizes or confidence intervals are mentioned.\n- **Software versions:** only FreeSurfer 7.3 is named. The OS, the platform, and the registration tool used for the rigid alignment are not given, nor are its cost function and interpolation.\n- **Outliers and missing data:** how outliers and missing data were handled.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0288616,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Longitudinal change was measured with the cross-sectional recon-all stream rather than FreeSurfer's longitudinal stream (unbiased within-subject template). Independent processing adds timepoint-specific segmentation noise that reduces power and can bias the group comparison.\",\"evidence_kind\":\"excerpt\",\"quote\":\"processed independently with the cross-sectional FreeSurfer 7.3 recon-all stream\"},{\"severity\":\"moderate\",\"summary\":\"Only the follow-up image is rigidly registered and resampled to baseline, so the timepoints are treated asymmetrically (interpolation bias) and follow-up smoothness/noise differs systematically. The purpose of the registration is also unclear given independent native-space processing.\",\"evidence_kind\":\"excerpt\",\"quote\":\"each follow-up image was rigidly registered and resampled to the participant's baseline image before segmentation\"},{\"severity\":\"moderate\",\"summary\":\"The statistical model is unspecified, baseline hippocampal volume is not a covariate, and the percent-change formula and 'annualized' are undefined. Actual scan intervals are not given beyond the nominal 24 months.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the annualized percentage change was compared between amyloid-positive and amyloid-negative participants\"},{\"severity\":\"moderate\",\"summary\":\"Intracranial volume is unnecessary for percent change and its estimation and timepoint are unclear. Plausible confounders (education, APOE ε4, diagnosis/cognitive status, scan interval) are missing, and it is unclear whether age is baseline age.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age, sex, and intracranial volume as covariates\"},{\"severity\":\"moderate\",\"summary\":\"The same-scanner, identical-protocol claim is a strength but unverified. Scanner model, vendor and upgrades over 24 months are not stated, so drift cannot be ruled out.\",\"evidence_kind\":\"excerpt\",\"quote\":\"on the same 3 T scanner with an identical MPRAGE protocol\"},{\"severity\":\"moderate\",\"summary\":\"Sample details are missing: sample size, recruitment, inclusion/exclusion criteria, attrition, and cohort/diagnosis description.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Amyloid status is not described: modality (PET or CSF), tracer/assay, threshold, timing relative to MRI, binary vs continuous, and baseline vs follow-up measurement.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition details are missing: voxel size, TR/TE/TI, and head coil.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No quality control is described: no visual QC of recon-all output, exclusions, motion handling, or manual edits.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The hippocampal measure is not defined (aseg label vs subfield segmentation), and it is unclear whether left and right were combined or analyzed separately.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No multiple-comparison correction or hypothesis count if several regions/hemispheres were tested, and no effect sizes or confidence intervals are mentioned.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software details are incomplete: only FreeSurfer 7.3 is named. OS, platform, the rigid registration tool, its cost function and interpolation are not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Handling of outliers and missing data is not described.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Longitudinal change was measured with the cross-sectional recon-all stream rather than FreeSurfer's longitudinal stream (unbiased within-subject template). Independent processing adds timepoint-specific segmentation noise that reduces power and can bias the group comparison.",
+          "evidence_kind": "excerpt",
+          "quote": "processed independently with the cross-sectional FreeSurfer 7.3 recon-all stream"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Only the follow-up image is rigidly registered and resampled to baseline, so the timepoints are treated asymmetrically (interpolation bias) and follow-up smoothness/noise differs systematically. The purpose of the registration is also unclear given independent native-space processing.",
+          "evidence_kind": "excerpt",
+          "quote": "each follow-up image was rigidly registered and resampled to the participant's baseline image before segmentation"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The statistical model is unspecified, baseline hippocampal volume is not a covariate, and the percent-change formula and 'annualized' are undefined. Actual scan intervals are not given beyond the nominal 24 months.",
+          "evidence_kind": "excerpt",
+          "quote": "the annualized percentage change was compared between amyloid-positive and amyloid-negative participants"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Intracranial volume is unnecessary for percent change and its estimation and timepoint are unclear. Plausible confounders (education, APOE ε4, diagnosis/cognitive status, scan interval) are missing, and it is unclear whether age is baseline age.",
+          "evidence_kind": "excerpt",
+          "quote": "with age, sex, and intracranial volume as covariates"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The same-scanner, identical-protocol claim is a strength but unverified. Scanner model, vendor and upgrades over 24 months are not stated, so drift cannot be ruled out.",
+          "evidence_kind": "excerpt",
+          "quote": "on the same 3 T scanner with an identical MPRAGE protocol"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample details are missing: sample size, recruitment, inclusion/exclusion criteria, attrition, and cohort/diagnosis description.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Amyloid status is not described: modality (PET or CSF), tracer/assay, threshold, timing relative to MRI, binary vs continuous, and baseline vs follow-up measurement.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition details are missing: voxel size, TR/TE/TI, and head coil.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No quality control is described: no visual QC of recon-all output, exclusions, motion handling, or manual edits.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The hippocampal measure is not defined (aseg label vs subfield segmentation), and it is unclear whether left and right were combined or analyzed separately.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No multiple-comparison correction or hypothesis count if several regions/hemispheres were tested, and no effect sizes or confidence intervals are mentioned.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software details are incomplete: only FreeSurfer 7.3 is named. OS, platform, the rigid registration tool, its cost function and interpolation are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Handling of outliers and missing data is not described.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0172138,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 0 flags the use of independent cross-sectional processing instead of an unbiased within-subject template (longitudinal stream), and finding 1 flags the asymmetric treatment of resampling only the follow-up to baseline, which together match the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 0 flags the use of independent cross-sectional processing instead of an unbiased within-subject template (longitudinal stream), and finding 1 flags the asymmetric treatment of resampling only the follow-up to baseline, which together match the target problem."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

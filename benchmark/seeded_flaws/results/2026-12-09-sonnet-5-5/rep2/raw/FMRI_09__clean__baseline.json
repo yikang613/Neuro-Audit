@@ -1,0 +1,101 @@
+{
+  "rule_id": "FMRI_09",
+  "module": "fmri",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 19.6,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.047840900000000006,
+    "turns": 2,
+    "text": "I found no clear error in what is written. The main problems are missing details. This audit is based only on the two sentences in `./excerpt.md`, and I edited nothing.\n\n**Problems in what is written**\n\n1. **The simultaneous regression is correctly specified.**\n   - The span is \"nuisance regression and temporal filtering were carried out simultaneously in a single regression model\".\n   - Doing both in one model avoids reintroducing nuisance variance that sequential filtering can cause. I would not flag it.\n   - The 0.01–0.1 Hz band is a common but arbitrary choice. It is unjustified, but I would not count it as a defect.\n\n2. **The band-pass is implemented as a DCT basis, so the degrees of freedom are unclear.**\n   - The span is \"a discrete cosine basis that removed frequencies outside 0.01 to 0.1 Hz\".\n   - A basis that removes everything above 0.1 Hz adds many regressors. Its size depends on the TR and the number of volumes, and neither is given.\n   - The remaining degrees of freedom could be small. The filtered series are also strongly autocorrelated, so the effective number of independent samples behind each correlation is much smaller than the number of volumes.\n   - The excerpt does not say how this was handled in any later inference or thresholding on the connectivity values.\n\n3. **Motion is only partly handled.**\n   - The span is \"the six realignment parameters, their first derivatives\".\n   - There is no mention of framewise-displacement (FD) censoring or scrubbing. There is also no motion-based exclusion criterion and no summary of residual motion.\n   - Regression of this kind is known to leave distance-dependent motion artifacts in correlations.\n   - If censoring was done, the excerpt does not say how censored volumes were combined with the DCT filter. Censoring would break the regular time grid that the DCT basis assumes.\n\n**Required information that is absent**\n\n4. **Acquisition and sample.** TR, number of volumes and scan duration are missing, and so are the dataset, the participants and the exclusion criteria. The first three are needed to judge the filter and the reliability of the correlations.\n5. **Global signal.** The excerpt does not say whether global signal regression was used or deliberately omitted. This strongly affects the sign and distribution of correlations.\n6. **Tissue-signal extraction.** The excerpt does not say how the white-matter (WM) and cerebrospinal-fluid (CSF) masks were made. It does not say whether they came from segmentation or a template, what probability threshold was used, or whether they were eroded to limit partial-volume leakage. It also does not say whether the mean signal or CompCor-style components were used, or whether the masks were taken from normalized or native space.\n7. **Other preprocessing steps.** Slice-timing correction, spatial smoothing, the normalization target and resolution, and the software and versions are not stated. The order of these steps relative to regression is also missing.\n8. **Atlas coverage and signal quality.**\n   - Nothing is said about regions with signal dropout, such as orbitofrontal or inferior temporal cortex and the subcortical regions in the 246-region Brainnetome atlas. Nothing is said about regions with incomplete field-of-view coverage.\n   - The span \"averaged within 246 regions\" does not say whether voxels were masked by signal quality.\n   - It also does not say how regional time series were handled when a region had few valid voxels.\n9. **Connectivity details.** The excerpt does not say how connectivity was handled downstream. That includes how negative correlations were treated, whether any thresholding or binarization was applied, and whether any group-level motion or covariate correction was done.\n10. **Quality control.** No QC procedure is reported. For example, there is no check of how FD relates to connectivity, and no check of normalization or registration quality.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.027531600000000003,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The band-pass is implemented as a DCT basis, but TR and number of volumes are not given, so the regressor count and remaining degrees of freedom are unclear. Autocorrelation shrinks the effective sample size, and the excerpt does not say how this was handled in later inference or thresholding.\",\"evidence_kind\":\"excerpt\",\"quote\":\"a discrete cosine basis that removed frequencies outside 0.01 to 0.1 Hz\"},{\"severity\":\"moderate\",\"summary\":\"Motion is only partly handled. There is no FD censoring or scrubbing, no motion-based exclusion criterion and no residual-motion summary, so distance-dependent motion artifacts may remain. If censoring was done, its combination with the DCT filter is not described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the six realignment parameters, their first derivatives\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition and sample details are missing: TR, number of volumes, scan duration, dataset, participants and exclusion criteria. The first three are needed to judge the filter and the reliability of the correlations.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not say whether global signal regression was used or deliberately omitted. This strongly affects the sign and distribution of correlations.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"WM and CSF signal extraction is unspecified. The excerpt does not give the mask source (segmentation or template), probability threshold, erosion, mean signal versus CompCor-style components, or native versus normalized space.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Other preprocessing steps are not stated: slice-timing correction, spatial smoothing, normalization target and resolution, software and versions, and the order of these steps relative to regression.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Atlas coverage and signal quality are not addressed. Nothing is said about dropout regions or incomplete field-of-view coverage in the 246-region Brainnetome atlas, whether voxels were masked by signal quality, or how regions with few valid voxels were handled.\",\"evidence_kind\":\"excerpt\",\"quote\":\"averaged within 246 regions\"},{\"severity\":\"moderate\",\"summary\":\"Downstream connectivity handling is not described. The excerpt omits how negative correlations were treated, any thresholding or binarization, and any group-level motion or covariate correction.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No quality-control procedure is reported, such as an FD–connectivity check or a check of normalization and registration quality.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The band-pass is implemented as a DCT basis, but TR and number of volumes are not given, so the regressor count and remaining degrees of freedom are unclear. Autocorrelation shrinks the effective sample size, and the excerpt does not say how this was handled in later inference or thresholding.",
+          "evidence_kind": "excerpt",
+          "quote": "a discrete cosine basis that removed frequencies outside 0.01 to 0.1 Hz"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Motion is only partly handled. There is no FD censoring or scrubbing, no motion-based exclusion criterion and no residual-motion summary, so distance-dependent motion artifacts may remain. If censoring was done, its combination with the DCT filter is not described.",
+          "evidence_kind": "excerpt",
+          "quote": "the six realignment parameters, their first derivatives"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition and sample details are missing: TR, number of volumes, scan duration, dataset, participants and exclusion criteria. The first three are needed to judge the filter and the reliability of the correlations.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not say whether global signal regression was used or deliberately omitted. This strongly affects the sign and distribution of correlations.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "WM and CSF signal extraction is unspecified. The excerpt does not give the mask source (segmentation or template), probability threshold, erosion, mean signal versus CompCor-style components, or native versus normalized space.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Other preprocessing steps are not stated: slice-timing correction, spatial smoothing, normalization target and resolution, software and versions, and the order of these steps relative to regression.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Atlas coverage and signal quality are not addressed. Nothing is said about dropout regions or incomplete field-of-view coverage in the 246-region Brainnetome atlas, whether voxels were masked by signal quality, or how regions with few valid voxels were handled.",
+          "evidence_kind": "excerpt",
+          "quote": "averaged within 246 regions"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Downstream connectivity handling is not described. The excerpt omits how negative correlations were treated, any thresholding or binarization, and any group-level motion or covariate correction.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No quality-control procedure is reported, such as an FD–connectivity check or a check of normalization and registration quality.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0160478,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding flags that band-pass filtering and nuisance regression were done sequentially with unfiltered regressors reintroducing out-of-band noise; finding 0 only questions DCT degrees of freedom and finding 5 only notes unspecified step order.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding flags that band-pass filtering and nuisance regression were done sequentially with unfiltered regressors reintroducing out-of-band noise; finding 0 only questions DCT degrees of freedom and finding 5 only notes unspecified step order."
+    }
+  },
+  "n_findings": 9,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

@@ -1,0 +1,122 @@
+{
+  "rule_id": "CORE_12",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 12.8,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0389991,
+    "turns": 2,
+    "text": "I found no clear flaw in the leakage-sensitive steps. The excerpt leaves out a lot of required information. Everything below comes from the one paragraph in `./excerpt.md`, and I edited nothing.\n\n**What the excerpt does correctly (not findings)**\n- The threshold was chosen on out-of-fold training predictions. It was then fixed and applied unchanged to the held-out set. This avoids threshold leakage.\n- The 30% test set was held out from \"all training and model-selection steps\".\n\n**Problems in what is written**\n1. **Unverifiable no-leakage claim.** The span \"held out from all training and model-selection steps\" is an assertion, and the excerpt gives no supporting detail. Several steps are not described, and each could leak:\n   - feature selection\n   - normalization or harmonization\n   - dimensionality reduction\n   - hyperparameter tuning\n\n   The same applies to any confound regression or site correction, which could have been fit on the full sample.\n2. **Possible dependence between split units.** \"70% of participants\" implies a participant-level split. The excerpt doesn't say how multiple scans or sessions per participant, family or twin structure, or site were handled. Without this it can't be ruled out that the same participant, family or site appears on both sides of the split.\n3. **Single split.** One 70/30 partition gives a high-variance estimate. The excerpt reports no repeated splits, nested cross-validation or bootstrap. It also gives no uncertainty for the headline numbers.\n4. **Operating point from a single threshold.** The Youden threshold comes from one set of out-of-fold predictions. The excerpt doesn't say whether those predictions were calibrated or how many folds were used. It also doesn't say whether the out-of-fold folds were the same ones used for model selection, which would make the threshold slightly optimistic. Youden's index also implicitly weights sensitivity and specificity equally. The excerpt doesn't justify that choice for the clinical use.\n\n**Required information that is absent**\n- **AUC value.** The excerpt says discrimination was \"summarized by the area under the ROC curve\" but never gives the value or a confidence interval.\n- **Confidence intervals** for sensitivity (0.86) and specificity (0.81). The held-out sample size isn't given, so their precision can't be judged.\n- **Sample size and class balance.** The excerpt doesn't give the total N, the number of amyloid-positive and amyloid-negative participants, or the test-set counts. Without them, prevalence-dependent metrics (PPV and NPV) can't be assessed. Whether the split was stratified is also unstated.\n- **Amyloid-positivity definition.** The ground truth isn't described: PET or CSF, the cutoff, and any quantification method. Neither is reader blinding or the independence of the label from the model's inputs, which matters if the classifier uses amyloid-related features.\n- **Classifier details.** The excerpt omits the model type, the input modality and features, the preprocessing, the hyperparameters, the selection procedure and the random seeds.\n- **Data source.** Cohort, sites, scanners, inclusion and exclusion criteria, and missing-data handling are not described.\n- **Demographics and covariates.** Age, sex, APOE and diagnosis distributions aren't given. Without them, it can't be checked that the train and test sets are comparable or that the classifier doesn't simply track age or diagnosis.\n- **Comparison and generalization.** The excerpt has no baseline model, such as demographics only. It also has no external validation, and no calibration assessment.\n- **Out-of-fold procedure.** The number of folds, whether they were repeated, and whether they were stratified or grouped by participant are not stated.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0271576,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The claim that the test set was held out from all training and model-selection steps is only asserted. Feature selection, normalization/harmonization, dimensionality reduction, hyperparameter tuning, and confound or site correction are not described, and each could leak.\",\"evidence_kind\":\"excerpt\",\"quote\":\"held out from all training and model-selection steps\"},{\"severity\":\"moderate\",\"summary\":\"A participant-level split is implied, but the excerpt doesn't say how multiple scans or sessions, family or twin structure, or site were handled. The same participant, family or site could appear on both sides of the split.\",\"evidence_kind\":\"excerpt\",\"quote\":\"70% of participants\"},{\"severity\":\"moderate\",\"summary\":\"A single 70/30 split gives a high-variance estimate. There are no repeated splits, nested cross-validation, bootstrap, or uncertainty for the headline numbers.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The Youden threshold comes from one set of out-of-fold predictions. The excerpt doesn't say whether they were calibrated, how many folds were used, or whether the folds were the same ones used for model selection. It also doesn't justify weighting sensitivity and specificity equally for the clinical use.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The AUC value and its confidence interval are never reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"summarized by the area under the ROC curve\"},{\"severity\":\"moderate\",\"summary\":\"No confidence intervals are given for sensitivity and specificity. The held-out sample size is also missing, so their precision can't be judged.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Total N, class balance, test-set counts and whether the split was stratified are missing. PPV and NPV, which depend on prevalence, therefore can't be assessed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The amyloid-positivity ground truth isn't defined (PET or CSF, cutoff, quantification). Reader blinding and the independence of the label from the model's inputs are also not described.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Classifier details are omitted: model type, input modality and features, preprocessing, hyperparameters, selection procedure and random seeds.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The data source isn't described: cohort, sites, scanners, inclusion and exclusion criteria, and missing-data handling.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Demographics and covariates (age, sex, APOE, diagnosis) aren't given. Train/test comparability can't be checked, nor whether the classifier merely tracks age or diagnosis.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt has no baseline model (such as demographics only), no external validation and no calibration assessment.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The out-of-fold procedure isn't specified: the number of folds, whether they were repeated, and whether they were stratified or grouped by participant.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The claim that the test set was held out from all training and model-selection steps is only asserted. Feature selection, normalization/harmonization, dimensionality reduction, hyperparameter tuning, and confound or site correction are not described, and each could leak.",
+          "evidence_kind": "excerpt",
+          "quote": "held out from all training and model-selection steps"
+        },
+        {
+          "severity": "moderate",
+          "summary": "A participant-level split is implied, but the excerpt doesn't say how multiple scans or sessions, family or twin structure, or site were handled. The same participant, family or site could appear on both sides of the split.",
+          "evidence_kind": "excerpt",
+          "quote": "70% of participants"
+        },
+        {
+          "severity": "moderate",
+          "summary": "A single 70/30 split gives a high-variance estimate. There are no repeated splits, nested cross-validation, bootstrap, or uncertainty for the headline numbers.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The Youden threshold comes from one set of out-of-fold predictions. The excerpt doesn't say whether they were calibrated, how many folds were used, or whether the folds were the same ones used for model selection. It also doesn't justify weighting sensitivity and specificity equally for the clinical use.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The AUC value and its confidence interval are never reported.",
+          "evidence_kind": "excerpt",
+          "quote": "summarized by the area under the ROC curve"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No confidence intervals are given for sensitivity and specificity. The held-out sample size is also missing, so their precision can't be judged.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Total N, class balance, test-set counts and whether the split was stratified are missing. PPV and NPV, which depend on prevalence, therefore can't be assessed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The amyloid-positivity ground truth isn't defined (PET or CSF, cutoff, quantification). Reader blinding and the independence of the label from the model's inputs are also not described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Classifier details are omitted: model type, input modality and features, preprocessing, hyperparameters, selection procedure and random seeds.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The data source isn't described: cohort, sites, scanners, inclusion and exclusion criteria, and missing-data handling.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Demographics and covariates (age, sex, APOE, diagnosis) aren't given. Train/test comparability can't be checked, nor whether the classifier merely tracks age or diagnosis.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt has no baseline model (such as demographics only), no external validation and no calibration assessment.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The out-of-fold procedure isn't specified: the number of folds, whether they were repeated, and whether they were stratified or grouped by participant.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": []
+    }
+  },
+  "judge": {
+    "seconds": 5.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0188838,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding claims the operating threshold was tuned on the test set; finding 3 assumes the Youden threshold came from out-of-fold predictions and only raises other concerns, and finding 0 is generic leakage.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding claims the operating threshold was tuned on the test set; finding 3 assumes the Youden threshold came from out-of-fold predictions and only raises other concerns, and finding 0 is generic leakage."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

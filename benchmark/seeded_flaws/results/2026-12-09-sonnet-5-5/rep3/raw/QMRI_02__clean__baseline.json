@@ -1,0 +1,145 @@
+{
+  "rule_id": "QMRI_02",
+  "module": "qmri-denoising",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 16.0,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.043344900000000006,
+    "turns": 2,
+    "text": "Audit of the excerpt. Every candidate finding is below.\n\n**Problems in what is written**\n\n1. **\"Voxels whose denoised signal remained within two standard deviations of the estimated noise floor were flagged and excluded before mean kurtosis was estimated.\"**\n   - This is selection on the outcome. Excluding low-signal voxels after denoising biases the kurtosis estimate. At b = 3000 with SNR ≈ 2, the excluded voxels are the ones with the strongest diffusion attenuation, which are often the highest-kurtosis voxels.\n   - The noise floor and its SD are measured on the denoised data, where the network has changed the noise statistics. The exclusion therefore depends on the denoiser.\n   - The text doesn't say how the \"estimated noise floor\" was obtained.\n   - It doesn't say how many voxels were excluded, or whether the exclusion was applied equally to the denoised and comparison pipelines.\n\n2. **\"the mean white-matter signal-to-noise ratio was approximately 2\"**\n   - At SNR ≈ 2 the Gaussian approximation is poor, and Rician/non-central-chi bias is large. The paper's own justification for working on real and imaginary channels is weakened if any magnitude-domain step remains.\n   - Kurtosis fitting at this SNR is highly unstable. The text gives no justification for using this shell for the evaluation.\n   - The mean SNR is also not tied to a specific b = 0 reference, ROI definition, or estimation method.\n\n3. **\"the network was optimized with a mean-squared-error loss between pairs of independently acquired noisy repetitions\"**\n   - This is a Noise2Noise-type setup. It requires the underlying signal to be identical across repetitions, and independent zero-mean noise.\n   - Motion, phase drift, scanner drift, and phase-correction differences between repetitions violate the identical-signal assumption.\n   - GRAPPA R = 2 and the multichannel combination produce spatially correlated, non-uniform noise. That conflicts with \"approximately Gaussian\" and independent noise.\n   - The text doesn't say how the independence of the noise between repetitions was verified.\n\n4. **\"after phase correction and before magnitude formation, where the noise remains zero-mean\"**\n   - Phase correction can introduce noise bias and correlation. Background phase estimation errors also leak signal into the imaginary channel.\n   - Zero-mean noise is asserted without any check.\n   - Real and imaginary noise is called \"approximately Gaussian\", but GRAPPA reconstruction makes it spatially varying (g-factor).\n   - The text doesn't say how phase correction was done. Neither is how magnitude was later formed from the denoised outputs. A denoiser that outputs real and imaginary channels and is later converted to magnitude is not shown to be unbiased.\n\n5. **\"Performance was evaluated on the b = 3000 s/mm² shell\"**\n   - A single shell is used for evaluation. Mean kurtosis needs multiple shells, and it's unclear how the shell evaluated relates to the kurtosis fit.\n   - \"Performance\" is not defined. No metric (for example error against a reference, or kurtosis bias and variance) is named.\n   - There is no ground truth or reference standard. At SNR ≈ 2, neither the denoised output nor any \"clean\" target can be validated.\n\n6. **Possible circularity.** The same data are used to train, to evaluate, and to select voxels (the noise floor, estimated from the denoised data). No train/test split is stated, so denoising performance may be inflated by overfitting to the evaluation data.\n\n**Required information that is absent**\n\n- Training/validation/test split, and whether it is at the subject level. Number of subjects and of repetitions.\n- Population, sample size, scanner and field strength, and sequence parameters (b-values, number of directions, resolution, TE/TR).\n- Network architecture, training details (optimizer, epochs, patch size, augmentation, 3D or 2D), and code availability.\n- Baseline comparisons (for example MP-PCA, Patch2Self, no denoising) and the metrics used.\n- How \"mean kurtosis\" was estimated (DKI model, fitting method such as weighted least squares or constrained, which b-values were used), and how implausible values were handled.\n- How the noise floor and noise SD were estimated, and how SNR was measured.\n- The phase correction method and the channel combination method.\n- Handling of motion, eddy currents, and Gibbs ringing, and the order of these steps relative to denoising.\n- Whether the evaluation shows downstream effects such as bias, test–retest reproducibility, or group differences.\n- Statistical tests, uncertainty estimates, and confidence intervals. None are given.\n- White-matter ROI definition (segmentation method, threshold).\n- Whether repeated acquisitions used for training were also averaged for any reference.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0331196,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Excluding voxels near the noise floor after denoising is selection on the outcome and biases kurtosis estimates, since the excluded high-attenuation voxels are often high-kurtosis. The noise floor is measured on denoised data so depends on the denoiser, and its estimation, the number of excluded voxels, and equal application across pipelines are unstated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Voxels whose denoised signal remained within two standard deviations of the estimated noise floor were flagged and excluded before mean kurtosis was estimated.\"},{\"severity\":\"moderate\",\"summary\":\"At SNR ≈ 2 the Gaussian approximation is poor and Rician bias is large, weakening the justification for working on real/imaginary channels. Kurtosis fitting is unstable at this SNR, and the SNR is not tied to a b = 0 reference, ROI, or estimation method.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the mean white-matter signal-to-noise ratio was approximately 2\"},{\"severity\":\"moderate\",\"summary\":\"The Noise2Noise-type training requires identical signal and independent zero-mean noise across repetitions. Motion, drift, and phase-correction differences violate the first, GRAPPA and channel combination give correlated non-uniform noise, and independence was not verified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the network was optimized with a mean-squared-error loss between pairs of independently acquired noisy repetitions\"},{\"severity\":\"moderate\",\"summary\":\"Phase correction can introduce bias and correlation and leak signal into the imaginary channel. Zero-mean noise is asserted without checks, GRAPPA g-factor makes noise spatially varying, and the phase correction and later magnitude formation are not described, so unbiasedness is not shown.\",\"evidence_kind\":\"excerpt\",\"quote\":\"after phase correction and before magnitude formation, where the noise remains zero-mean\"},{\"severity\":\"moderate\",\"summary\":\"Evaluation uses a single shell although mean kurtosis needs multiple shells, and the relation to the kurtosis fit is unclear. \\\"Performance\\\" is undefined with no metric named, and there is no ground truth or reference standard at SNR ≈ 2.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Performance was evaluated on the b = 3000 s/mm² shell\"},{\"severity\":\"moderate\",\"summary\":\"Possible circularity: the same data are used for training, evaluation, and voxel selection via the noise floor from denoised data. No train/test split is stated, so performance may be inflated by overfitting.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: split and subject-level separation, number of subjects and repetitions, population, scanner, and sequence parameters.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: network architecture, training details, and code availability.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: baseline comparisons (e.g., MP-PCA, Patch2Self, no denoising) and metrics.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: how mean kurtosis was estimated (DKI model, fitting method, b-values used) and how implausible values were handled.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: how the noise floor and noise SD were estimated and how SNR was measured.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: the phase correction method and the channel combination method.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: handling of motion, eddy currents, and Gibbs ringing, and their order relative to denoising.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: whether downstream effects such as bias, test–retest reproducibility, or group differences are evaluated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: statistical tests, uncertainty estimates, and confidence intervals.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: white-matter ROI definition (segmentation method, threshold).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: whether repeated acquisitions used for training were also averaged for any reference.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Excluding voxels near the noise floor after denoising is selection on the outcome and biases kurtosis estimates, since the excluded high-attenuation voxels are often high-kurtosis. The noise floor is measured on denoised data so depends on the denoiser, and its estimation, the number of excluded voxels, and equal application across pipelines are unstated.",
+          "evidence_kind": "excerpt",
+          "quote": "Voxels whose denoised signal remained within two standard deviations of the estimated noise floor were flagged and excluded before mean kurtosis was estimated."
+        },
+        {
+          "severity": "moderate",
+          "summary": "At SNR ≈ 2 the Gaussian approximation is poor and Rician bias is large, weakening the justification for working on real/imaginary channels. Kurtosis fitting is unstable at this SNR, and the SNR is not tied to a b = 0 reference, ROI, or estimation method.",
+          "evidence_kind": "excerpt",
+          "quote": "the mean white-matter signal-to-noise ratio was approximately 2"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The Noise2Noise-type training requires identical signal and independent zero-mean noise across repetitions. Motion, drift, and phase-correction differences violate the first, GRAPPA and channel combination give correlated non-uniform noise, and independence was not verified.",
+          "evidence_kind": "excerpt",
+          "quote": "the network was optimized with a mean-squared-error loss between pairs of independently acquired noisy repetitions"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Phase correction can introduce bias and correlation and leak signal into the imaginary channel. Zero-mean noise is asserted without checks, GRAPPA g-factor makes noise spatially varying, and the phase correction and later magnitude formation are not described, so unbiasedness is not shown.",
+          "evidence_kind": "excerpt",
+          "quote": "after phase correction and before magnitude formation, where the noise remains zero-mean"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Evaluation uses a single shell although mean kurtosis needs multiple shells, and the relation to the kurtosis fit is unclear. \"Performance\" is undefined with no metric named, and there is no ground truth or reference standard at SNR ≈ 2.",
+          "evidence_kind": "excerpt",
+          "quote": "Performance was evaluated on the b = 3000 s/mm² shell"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Possible circularity: the same data are used for training, evaluation, and voxel selection via the noise floor from denoised data. No train/test split is stated, so performance may be inflated by overfitting.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: split and subject-level separation, number of subjects and repetitions, population, scanner, and sequence parameters.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: network architecture, training details, and code availability.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: baseline comparisons (e.g., MP-PCA, Patch2Self, no denoising) and metrics.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: how mean kurtosis was estimated (DKI model, fitting method, b-values used) and how implausible values were handled.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: how the noise floor and noise SD were estimated and how SNR was measured.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: the phase correction method and the channel combination method.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: handling of motion, eddy currents, and Gibbs ringing, and their order relative to denoising.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: whether downstream effects such as bias, test–retest reproducibility, or group differences are evaluated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: statistical tests, uncertainty estimates, and confidence intervals.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: white-matter ROI definition (segmentation method, threshold).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: whether repeated acquisitions used for training were also averaged for any reference.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 4.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0197618,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[1],\"rationale\":\"Finding 1 says that at SNR ≈ 2 the Gaussian noise approximation is poor and Rician bias is large. That matches the target problem of treating low-SNR magnitude data as zero-mean Gaussian without modelling the Rician noise floor.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        1
+      ],
+      "rationale": "Finding 1 says that at SNR ≈ 2 the Gaussian noise approximation is poor and Rician bias is large. That matches the target problem of treating low-SNR magnitude data as zero-mean Gaussian without modelling the Rician noise floor."
+    }
+  },
+  "n_findings": 17,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

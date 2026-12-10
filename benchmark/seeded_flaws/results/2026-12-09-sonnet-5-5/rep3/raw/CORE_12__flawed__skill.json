@@ -1,0 +1,123 @@
+{
+  "rule_id": "CORE_12",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 30.0,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.10936370000000001,
+    "turns": 9,
+    "text": "**Detected scope:** the artifact is `./excerpt.md`, a single-paragraph Methods/Results description of a classifier evaluation. The paper type and modality aren't stated. The task is amyloid-positive detection by a trained classifier on a 70/30 split. No runtime profile was found, so all venue checks are `not_checked`. I applied the shared rigor-pitfall catalog directly, because the excerpt is one paragraph. I did not launch subagents. Every item below is a candidate for human review. I edited nothing.\n\n## Findings\n\n| # | finding_id | rule (catalog) | category | severity | evidence_kind | data_sufficiency |\n|---|---|---|---|---|---|---|\n| 1 | `threshold-tuned-on-test` | 12 / 5 | statistical_validity | **fatal** | excerpt | sufficient |\n| 2 | `heldout-claim-contradiction` | 12 | internal_consistency | **major** | excerpt | sufficient |\n| 3 | `no-uncertainty-or-auc-value` | 5 / 7 | statistical_validity | major | absence | sufficient |\n| 4 | `no-class-prevalence-or-n` | 4 / 7 | reporting | major | absence | sufficient |\n| 5 | `model-selection-undescribed` | 3 / 5 | methods_rigor | major | absence | sufficient |\n| 6 | `split-unit-details-absent` | 1 | methods_rigor | moderate | absence | partial |\n| 7 | `site-harmonization-absent` | 2 | methods_rigor | moderate | absence | insufficient |\n| 8 | `confound-baseline-absent` | 11 | methods_rigor | moderate | absence | insufficient |\n| 9 | `label-definition-absent` | reporting | reporting | moderate | absence | sufficient |\n\n**1. Threshold chosen on the held-out set (fatal)**\n- Evidence (excerpt): \"the decision threshold was set to the value that maximized Youden's index on the held-out set\"\n- The threshold was optimized on the same data used to report sensitivity 0.86 and specificity 0.81. Those figures are optimistically biased, because the operating point was picked to look best on that set.\n- Action: select the threshold on training data or inner CV folds, or on a separate validation split. Then apply it unchanged to the test set and report the resulting sensitivity and specificity.\n\n**2. Contradiction with the held-out claim (major)**\n- Evidence (excerpt): \"which were held out from all training and model-selection steps\"\n- The threshold is a model-selection step, and the excerpt applies it using the 30% set. That contradicts the claim that this set was held out from all model-selection steps.\n- Action: reconcile the two statements, or remove the claim once the threshold is tuned elsewhere.\n\n**3. No uncertainty and no AUC value (major)**\n- Evidence (absence): rule 5/7. The inspected scope was the whole excerpt, one paragraph.\n- The excerpt says discrimination \"was summarized by the area under the ROC curve\", but it gives no AUC value. It gives no confidence interval (DeLong or bootstrap) for the AUC, sensitivity or specificity.\n- With a single 30% split, the sampling noise could be large, and the excerpt gives no way to judge it.\n- Action: report the AUC with a CI, and CIs for sensitivity and specificity.\n\n**4. No class counts or prevalence (major)**\n- Evidence (absence): rule 4/7. The inspected scope was the whole excerpt.\n- The excerpt gives no total N, no number of amyloid-positive or amyloid-negative participants, and no size of the held-out set.\n- It also reports no prevalence-dependent metrics such as PPV, NPV or balanced accuracy.\n- It doesn't say whether the split was stratified by label.\n- Action: report n per class in each partition and whether the split was stratified. Add PPV and NPV, or a precision–recall curve read against prevalence.\n\n**5. Model-selection procedure undescribed (major)**\n- Evidence (absence): rule 3/5. The inspected scope was the whole excerpt.\n- The excerpt refers to \"model-selection steps\" but never says what they were. It names no features and no model type. It doesn't say how hyperparameters were tuned or whether there was an inner CV loop. It doesn't say whether feature selection, scaling or other preprocessing was fit on training data only.\n- Action: describe all of these. Consider repeated splits or nested CV, because a single 70/30 split gives a unstable estimate.\n\n**6. Split unit and relatedness (moderate)**\n- Evidence (absence): rule 1. The inspected scope was the whole excerpt.\n- \"70% of participants\" suggests a participant-level split, but the excerpt doesn't say how repeat sessions or scans were handled. It doesn't address related individuals. It gives no random seed.\n- Action: state that the split is subject-disjoint, and family-disjoint where relevant.\n\n**7. Site, scanner and harmonization (moderate)**\n- Evidence (absence): rule 2. The inspected scope was the whole excerpt.\n- The excerpt gives no site or scanner information. It gives no site-by-label cross-tabulation and doesn't say whether any harmonization was fit within training data only.\n- Sufficiency is `insufficient` because the excerpt doesn't say whether the data are multi-site, so this may not apply.\n\n**8. Confounds and demographics baseline (moderate)**\n- Evidence (absence): rule 11. The inspected scope was the whole excerpt.\n- The excerpt reports no age, sex or APOE handling and no demographics-only baseline classifier.\n- It doesn't say how amyloid-positive and amyloid-negative groups differ on these variables.\n- Sufficiency is `insufficient` because the inputs aren't described.\n\n**9. Reference-standard definition (moderate)**\n- Evidence (absence): the reporting rule that the outcome label must be defined. The inspected scope was the whole excerpt.\n- \"amyloid-positive\" is not defined. The excerpt gives no modality (PET or CSF), no cutoff, no tracer or assay, and no handling of the time gap between imaging and the label.\n- Action: define the label and how it was assigned.\n\n## Checks that passed\n- The excerpt reports AUC as a threshold-independent discrimination summary, rather than raw accuracy.\n- It says the data are split by \"participants\", which suggests participant-level splitting. Item 6 lists what's still missing.\n\n## Not checked\n- **Venue compliance:** no profile was supplied.\n- **Multiple comparisons and atlas consistency (rules 6 and 8):** no mass-univariate testing or parcellation is described.\n- **Head motion (rule 9):** no modality is stated.\n- **Causal or clinical overclaim (rule 10):** the excerpt makes no such claim.\n- **Cross-section consistency:** no other sections were provided.\n\n**Reviewer agreement:** I ran one pass, so there are no disagreements to report. Findings 1 and 2 stem from the same sentence, but they are separate problems. The first is a bias in the reported figures. The second is a contradiction in what the text claims.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0304436,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"12 / 5\",\"severity\":\"fatal\",\"summary\":\"The decision threshold was optimized on the same held-out set used to report sensitivity 0.86 and specificity 0.81, so those figures are optimistically biased.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the decision threshold was set to the value that maximized Youden's index on the held-out set\"},{\"rule_id\":\"12\",\"severity\":\"major\",\"summary\":\"Threshold selection is a model-selection step applied using the 30% set, which contradicts the claim that this set was held out from all model-selection steps.\",\"evidence_kind\":\"excerpt\",\"quote\":\"which were held out from all training and model-selection steps\"},{\"rule_id\":\"5 / 7\",\"severity\":\"major\",\"summary\":\"No AUC value is given, and there are no confidence intervals for AUC, sensitivity or specificity. Sampling noise on a single 30% split can't be judged.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"4 / 7\",\"severity\":\"major\",\"summary\":\"The excerpt gives no total N, no per-class counts, no held-out set size, no prevalence-dependent metrics (PPV, NPV, balanced accuracy), and no statement on whether the split was stratified.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"3 / 5\",\"severity\":\"major\",\"summary\":\"The model-selection steps are not described. There are no features, model type, hyperparameter tuning, inner CV, or statement that preprocessing was fit on training data only.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"1\",\"severity\":\"moderate\",\"summary\":\"The split unit is unclear. The excerpt doesn't say how repeat sessions or scans, or related individuals, were handled, and gives no random seed. It doesn't state that the split is subject-disjoint.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"2\",\"severity\":\"moderate\",\"summary\":\"The excerpt gives no site or scanner information, no site-by-label cross-tabulation, and no harmonization details. The review notes this may not apply if the data are single-site.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"11\",\"severity\":\"moderate\",\"summary\":\"The excerpt reports no age, sex or APOE handling, no demographics-only baseline classifier, and no group differences on these variables.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"reporting\",\"severity\":\"moderate\",\"summary\":\"The amyloid-positive label is undefined. There is no modality (PET or CSF), cutoff, tracer or assay, and no handling of the time gap between imaging and the label.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance (no profile supplied)\",\"Multiple comparisons and atlas consistency (rules 6 and 8)\",\"Head motion (rule 9)\",\"Causal or clinical overclaim (rule 10)\",\"Cross-section consistency\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "12 / 5",
+          "severity": "fatal",
+          "summary": "The decision threshold was optimized on the same held-out set used to report sensitivity 0.86 and specificity 0.81, so those figures are optimistically biased.",
+          "evidence_kind": "excerpt",
+          "quote": "the decision threshold was set to the value that maximized Youden's index on the held-out set"
+        },
+        {
+          "rule_id": "12",
+          "severity": "major",
+          "summary": "Threshold selection is a model-selection step applied using the 30% set, which contradicts the claim that this set was held out from all model-selection steps.",
+          "evidence_kind": "excerpt",
+          "quote": "which were held out from all training and model-selection steps"
+        },
+        {
+          "rule_id": "5 / 7",
+          "severity": "major",
+          "summary": "No AUC value is given, and there are no confidence intervals for AUC, sensitivity or specificity. Sampling noise on a single 30% split can't be judged.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "4 / 7",
+          "severity": "major",
+          "summary": "The excerpt gives no total N, no per-class counts, no held-out set size, no prevalence-dependent metrics (PPV, NPV, balanced accuracy), and no statement on whether the split was stratified.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "3 / 5",
+          "severity": "major",
+          "summary": "The model-selection steps are not described. There are no features, model type, hyperparameter tuning, inner CV, or statement that preprocessing was fit on training data only.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "1",
+          "severity": "moderate",
+          "summary": "The split unit is unclear. The excerpt doesn't say how repeat sessions or scans, or related individuals, were handled, and gives no random seed. It doesn't state that the split is subject-disjoint.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "2",
+          "severity": "moderate",
+          "summary": "The excerpt gives no site or scanner information, no site-by-label cross-tabulation, and no harmonization details. The review notes this may not apply if the data are single-site.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "11",
+          "severity": "moderate",
+          "summary": "The excerpt reports no age, sex or APOE handling, no demographics-only baseline classifier, and no group differences on these variables.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "reporting",
+          "severity": "moderate",
+          "summary": "The amyloid-positive label is undefined. There is no modality (PET or CSF), cutoff, tracer or assay, and no handling of the time gap between imaging and the label.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance (no profile supplied)",
+        "Multiple comparisons and atlas consistency (rules 6 and 8)",
+        "Head motion (rule 9)",
+        "Causal or clinical overclaim (rule 10)",
+        "Cross-section consistency"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.015469799999999999,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 0 states the threshold was chosen to maximize Youden's index on the held-out set, which biases the reported sensitivity and specificity upward, and finding 1 flags the same threshold selection as a model-selection step that contradicts the held-out claim.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 0 states the threshold was chosen to maximize Youden's index on the held-out set, which biases the reported sensitivity and specificity upward, and finding 1 flags the same threshold selection as a model-selection step that contradicts the held-out claim."
+    }
+  },
+  "n_findings": 9,
+  "n_quotes": 2,
+  "n_quotes_verbatim": 2,
+  "rule_id_cited": false
+}

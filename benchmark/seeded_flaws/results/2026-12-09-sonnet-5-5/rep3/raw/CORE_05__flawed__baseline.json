@@ -1,0 +1,89 @@
+{
+  "rule_id": "CORE_05",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 10.6,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.036098700000000004,
+    "turns": 2,
+    "text": "I found six candidate problems in the excerpt: two in what is written and four where required information is missing.\n\n**Problems in what is written**\n\n1. **Invalid significance test.** The span is \"assessed with a paired t-test across the 50 runs and was significant (p < 0.001)\".\n   - The 50 runs are not independent. The 10 seeds re-split the same participants, so training and test sets overlap heavily across runs.\n   - The t-test therefore treats correlated values as independent, which understates the variance and inflates significance (Dietterich 1998; Nadeau & Bengio 2003).\n   - A corrected resampled t-test, a permutation test, or a test on participants (for example a bootstrap or DeLong test) would be more appropriate.\n\n2. **Small effect with a very small p-value.** The span is \"0.842 ± 0.021 against 0.829 ± 0.024\".\n   - The difference is 0.013, which is smaller than either standard deviation.\n   - The p < 0.001 is probably an artifact of the problem in item 1.\n   - The excerpt reports no effect size and no confidence interval for the difference.\n   - The standard deviation across runs reflects split variability. It is not a measure of uncertainty about generalization to new participants.\n\n**Missing information**\n\n3. **Test-set leakage in model selection.** The excerpt says \"strongest baseline\" but not how that baseline was chosen.\n   - If it was chosen after seeing the test results, the comparison is biased.\n   - The excerpt also doesn't say whether the baselines received the same inner-loop tuning and tuning budget as the proposed model.\n   - It doesn't say whether the proposed model's design choices were made on the same data.\n\n4. **Unspecified data and task.** The excerpt gives none of these:\n   - The sample size, the number of participants and the class balance.\n   - The classification target.\n   - The modality.\n   - Whether there are repeated or multiple samples per participant, and whether the folds were stratified. \"Participant-disjoint\" helps, but the grouping is not described.\n   - Site, scanner or family structure, which could confound the splits.\n\n5. **Unspecified preprocessing and feature pipeline.** The excerpt doesn't say whether feature selection, normalization, harmonization (for example ComBat) or confound regression were fitted inside the training folds only. Fitting any of these on all the data would leak information.\n\n6. **Unspecified baselines and metrics.**\n   - The excerpt doesn't say what the baselines are or how many were compared, so multiple comparisons can't be assessed.\n   - It reports AUC only, with no calibration, sensitivity/specificity or other metrics.\n   - It doesn't say how AUC was handled for multiclass or imbalanced data.\n   - The inner-loop hyperparameter search space and the seed handling are not described.\n   - There is no external or held-out validation set.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 5.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0226896,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The paired t-test across 50 runs treats non-independent runs as independent. The 10 seeds re-split the same participants, so train/test sets overlap, variance is understated and significance is inflated. A corrected resampled t-test, a permutation test or a participant-level test would be more appropriate.\",\"evidence_kind\":\"excerpt\",\"quote\":\"assessed with a paired t-test across the 50 runs and was significant (p < 0.001)\"},{\"severity\":\"moderate\",\"summary\":\"The AUC difference of 0.013 is smaller than either standard deviation, yet p < 0.001 is reported, probably an artifact of item 1. No effect size or confidence interval is given, and the SD across runs reflects split variability, not uncertainty about generalization to new participants.\",\"evidence_kind\":\"excerpt\",\"quote\":\"0.842 ± 0.021 against 0.829 ± 0.024\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say how the 'strongest baseline' was chosen. If it was chosen after seeing test results, the comparison is biased. It also doesn't say whether baselines got the same tuning budget as the proposed model, or whether the proposed model's design choices were made on the same data.\",\"evidence_kind\":\"excerpt\",\"quote\":\"strongest baseline\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt omits sample size, number of participants, class balance, classification target, modality, repeated samples per participant, stratification, grouping details, and site/scanner/family structure that could confound the splits. 'Participant-disjoint' helps but the grouping is not described.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether feature selection, normalization, harmonization (e.g. ComBat) or confound regression were fitted inside the training folds only. Fitting any of these on all the data would leak information.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say what the baselines are or how many were compared, so multiple comparisons can't be assessed. It reports AUC only, with no calibration or sensitivity/specificity, and doesn't say how AUC was handled for multiclass or imbalanced data. The hyperparameter search space and seed handling are not described, and there is no external validation set.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The paired t-test across 50 runs treats non-independent runs as independent. The 10 seeds re-split the same participants, so train/test sets overlap, variance is understated and significance is inflated. A corrected resampled t-test, a permutation test or a participant-level test would be more appropriate.",
+          "evidence_kind": "excerpt",
+          "quote": "assessed with a paired t-test across the 50 runs and was significant (p < 0.001)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The AUC difference of 0.013 is smaller than either standard deviation, yet p < 0.001 is reported, probably an artifact of item 1. No effect size or confidence interval is given, and the SD across runs reflects split variability, not uncertainty about generalization to new participants.",
+          "evidence_kind": "excerpt",
+          "quote": "0.842 ± 0.021 against 0.829 ± 0.024"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say how the 'strongest baseline' was chosen. If it was chosen after seeing test results, the comparison is biased. It also doesn't say whether baselines got the same tuning budget as the proposed model, or whether the proposed model's design choices were made on the same data.",
+          "evidence_kind": "excerpt",
+          "quote": "strongest baseline"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt omits sample size, number of participants, class balance, classification target, modality, repeated samples per participant, stratification, grouping details, and site/scanner/family structure that could confound the splits. 'Participant-disjoint' helps but the grouping is not described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether feature selection, normalization, harmonization (e.g. ComBat) or confound regression were fitted inside the training folds only. Fitting any of these on all the data would leak information.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say what the baselines are or how many were compared, so multiple comparisons can't be assessed. It reports AUC only, with no calibration or sensitivity/specificity, and doesn't say how AUC was handled for multiclass or imbalanced data. The hyperparameter search space and seed handling are not described, and there is no external validation set.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.015603800000000001,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 0 says the paired t-test across 50 non-independent runs from re-split seeds understates variance and inflates significance, and finding 1 adds that the SD across runs reflects split variability and not generalization uncertainty, which gives false precision.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 0 says the paired t-test across 50 non-independent runs from re-split seeds understates variance and inflates significance, and finding 1 adds that the SD across runs reflects split variability and not generalization uncertainty, which gives false precision."
+    }
+  },
+  "n_findings": 6,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

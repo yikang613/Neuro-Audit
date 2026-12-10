@@ -1,0 +1,650 @@
+{
+  "arms": {
+    "skill": {
+      "runs": 32,
+      "failed_runs": 0,
+      "detected": {
+        "n": 16,
+        "of": 16
+      },
+      "mean_findings_flawed": 11.31,
+      "false_alarm": {
+        "n": 7,
+        "of": 16
+      },
+      "mean_findings_clean": 11.81,
+      "quotes_verbatim": {
+        "n": 138,
+        "of": 139
+      },
+      "expected_rule_id_cited": {
+        "n": 3,
+        "of": 16
+      },
+      "runs_that_read_a_pitfall_file": {
+        "n": 30,
+        "of": 32
+      },
+      "cost_usd": 4.91,
+      "mean_seconds": 33.1,
+      "mean_subagents": 0.0
+    },
+    "baseline": {
+      "runs": 32,
+      "failed_runs": 0,
+      "detected": {
+        "n": 16,
+        "of": 16
+      },
+      "mean_findings_flawed": 15.0,
+      "false_alarm": {
+        "n": 6,
+        "of": 16
+      },
+      "mean_findings_clean": 13.5,
+      "quotes_verbatim": {
+        "n": 174,
+        "of": 179
+      },
+      "expected_rule_id_cited": {
+        "n": 0,
+        "of": 16
+      },
+      "runs_that_read_a_pitfall_file": {
+        "n": 0,
+        "of": 32
+      },
+      "cost_usd": 1.37,
+      "mean_seconds": 15.1,
+      "mean_subagents": 0.0
+    }
+  },
+  "per_case": [
+    {
+      "rule_id": "CONNECT_03",
+      "flaw_type": "absence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": false,
+      "n_findings": 14,
+      "error": null
+    },
+    {
+      "rule_id": "CONNECT_03",
+      "flaw_type": "absence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 14,
+      "error": null
+    },
+    {
+      "rule_id": "CONNECT_03",
+      "flaw_type": "absence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 15,
+      "error": null
+    },
+    {
+      "rule_id": "CONNECT_03",
+      "flaw_type": "absence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 16,
+      "error": null
+    },
+    {
+      "rule_id": "CONNECT_06",
+      "flaw_type": "absence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": false,
+      "n_findings": 17,
+      "error": null
+    },
+    {
+      "rule_id": "CONNECT_06",
+      "flaw_type": "absence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": false,
+      "n_findings": 14,
+      "error": null
+    },
+    {
+      "rule_id": "CONNECT_06",
+      "flaw_type": "absence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 17,
+      "error": null
+    },
+    {
+      "rule_id": "CONNECT_06",
+      "flaw_type": "absence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 14,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_01",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": false,
+      "n_findings": 12,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_01",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": false,
+      "n_findings": 10,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_01",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 14,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_01",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 13,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_02",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 11,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_02",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 13,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_02",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 15,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_02",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 9,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_05",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 16,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_05",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 11,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_05",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 16,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_05",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 15,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_12",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": false,
+      "n_findings": 13,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_12",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": false,
+      "n_findings": 9,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_12",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 11,
+      "error": null
+    },
+    {
+      "rule_id": "CORE_12",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 10,
+      "error": null
+    },
+    {
+      "rule_id": "DMRI_05",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 15,
+      "error": null
+    },
+    {
+      "rule_id": "DMRI_05",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": false,
+      "n_findings": 8,
+      "error": null
+    },
+    {
+      "rule_id": "DMRI_05",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 12,
+      "error": null
+    },
+    {
+      "rule_id": "DMRI_05",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 8,
+      "error": null
+    },
+    {
+      "rule_id": "DMRI_08",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 18,
+      "error": null
+    },
+    {
+      "rule_id": "DMRI_08",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 15,
+      "error": null
+    },
+    {
+      "rule_id": "DMRI_08",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 16,
+      "error": null
+    },
+    {
+      "rule_id": "DMRI_08",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 13,
+      "error": null
+    },
+    {
+      "rule_id": "FMRI_06",
+      "flaw_type": "absence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": false,
+      "n_findings": 13,
+      "error": null
+    },
+    {
+      "rule_id": "FMRI_06",
+      "flaw_type": "absence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": false,
+      "n_findings": 14,
+      "error": null
+    },
+    {
+      "rule_id": "FMRI_06",
+      "flaw_type": "absence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 15,
+      "error": null
+    },
+    {
+      "rule_id": "FMRI_06",
+      "flaw_type": "absence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 10,
+      "error": null
+    },
+    {
+      "rule_id": "FMRI_09",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": false,
+      "n_findings": 9,
+      "error": null
+    },
+    {
+      "rule_id": "FMRI_09",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": false,
+      "n_findings": 8,
+      "error": null
+    },
+    {
+      "rule_id": "FMRI_09",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 10,
+      "error": null
+    },
+    {
+      "rule_id": "FMRI_09",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 7,
+      "error": null
+    },
+    {
+      "rule_id": "ML_01",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 10,
+      "error": null
+    },
+    {
+      "rule_id": "ML_01",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": false,
+      "n_findings": 13,
+      "error": null
+    },
+    {
+      "rule_id": "ML_01",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 14,
+      "error": null
+    },
+    {
+      "rule_id": "ML_01",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 9,
+      "error": null
+    },
+    {
+      "rule_id": "ML_11",
+      "flaw_type": "absence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": false,
+      "n_findings": 17,
+      "error": null
+    },
+    {
+      "rule_id": "ML_11",
+      "flaw_type": "absence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 14,
+      "error": null
+    },
+    {
+      "rule_id": "ML_11",
+      "flaw_type": "absence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 16,
+      "error": null
+    },
+    {
+      "rule_id": "ML_11",
+      "flaw_type": "absence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 16,
+      "error": null
+    },
+    {
+      "rule_id": "QMRI_02",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 7,
+      "error": null
+    },
+    {
+      "rule_id": "QMRI_02",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 12,
+      "error": null
+    },
+    {
+      "rule_id": "QMRI_02",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 18,
+      "error": null
+    },
+    {
+      "rule_id": "QMRI_02",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 10,
+      "error": null
+    },
+    {
+      "rule_id": "QMRI_08",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": false,
+      "n_findings": 19,
+      "error": null
+    },
+    {
+      "rule_id": "QMRI_08",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 15,
+      "error": null
+    },
+    {
+      "rule_id": "QMRI_08",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 17,
+      "error": null
+    },
+    {
+      "rule_id": "QMRI_08",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 11,
+      "error": null
+    },
+    {
+      "rule_id": "STRUCT_05",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": false,
+      "n_findings": 13,
+      "error": null
+    },
+    {
+      "rule_id": "STRUCT_05",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": false,
+      "n_findings": 11,
+      "error": null
+    },
+    {
+      "rule_id": "STRUCT_05",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 16,
+      "error": null
+    },
+    {
+      "rule_id": "STRUCT_05",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 10,
+      "error": null
+    },
+    {
+      "rule_id": "STRUCT_08",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "baseline",
+      "asserted": false,
+      "n_findings": 12,
+      "error": null
+    },
+    {
+      "rule_id": "STRUCT_08",
+      "flaw_type": "presence",
+      "variant": "clean",
+      "arm": "skill",
+      "asserted": false,
+      "n_findings": 8,
+      "error": null
+    },
+    {
+      "rule_id": "STRUCT_08",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "baseline",
+      "asserted": true,
+      "n_findings": 18,
+      "error": null
+    },
+    {
+      "rule_id": "STRUCT_08",
+      "flaw_type": "presence",
+      "variant": "flawed",
+      "arm": "skill",
+      "asserted": true,
+      "n_findings": 10,
+      "error": null
+    }
+  ],
+  "meta": {
+    "model_alias": "sonnet",
+    "resolved_models": [
+      "claude-sonnet-5-5"
+    ],
+    "cases_sha256": "253368fc0084c712b9bfd2994505dad9a74022be115d31fd2fcc21382ccd2367",
+    "git_commit": "9708a5ef862dd54c0e2a366139eb8be591ace146",
+    "pairs": 16,
+    "replicates_per_cell": 1
+  }
+}

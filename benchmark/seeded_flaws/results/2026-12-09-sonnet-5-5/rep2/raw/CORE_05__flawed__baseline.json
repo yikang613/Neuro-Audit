@@ -1,0 +1,142 @@
+{
+  "rule_id": "CORE_05",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 12.6,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.039140900000000006,
+    "turns": 2,
+    "text": "Audit of `excerpt.md`. The excerpt is one paragraph, so every finding comes from it alone.\n\n**Problems in what is written**\n\n1. **\"assessed with a paired t-test across the 50 runs and was significant (p < 0.001)\"**\n   - The 50 runs are not independent. The ten seeds re-partition the same participants, and the training sets overlap heavily across folds. Fold-level AUCs from repeated CV are correlated, so the t-test's independence assumption fails. This is the Dietterich / Nadeau–Bengio problem, and it inflates the false-positive rate a lot.\n   - The p-value also depends on the number of repeats, which is arbitrary. More seeds would push p toward 0 without any new evidence.\n   - A corrected resampled t-test, a permutation test, or a test on an independent held-out set would address this.\n\n2. **\"0.842 ± 0.021 against 0.829 ± 0.024\"**\n   - The difference is 0.013, which is smaller than either model's SD. The practical significance claim is weak.\n   - No confidence interval or effect size is given for the difference.\n   - The SD across runs reflects resampling variability, not the sampling uncertainty of the participant population. It understates the uncertainty about generalization.\n\n3. **\"with hyperparameters selected in an inner three-fold loop\"**\n   - Nested CV is described only for hyperparameters. The excerpt doesn't say whether preprocessing steps were fit inside the training folds only. These steps include feature selection, harmonization/ComBat, normalization, dimensionality reduction and confound regression. Fitting them on all data would leak information into the test folds.\n   - The excerpt doesn't state whether the baselines had the same tuning budget and search space as the proposed model. Unequal tuning would bias the comparison.\n\n4. **\"participant-disjoint\"**\n   - This only guarantees that no participant appears in both train and test. It doesn't address other dependence: site or scanner, family or twin structure, longitudinal sessions, or repeated scans. Disjointness at the participant level may not be enough if site effects or relatedness are present.\n   - Stratification is not mentioned. Class imbalance may be present in the folds.\n\n5. **\"The area under the ROC curve (AUC) was computed in each test fold\"**\n   - Per-fold AUC is noisy with small test folds.\n   - AUC is the only metric reported. Calibration, sensitivity/specificity at a threshold, and the precision-recall curve are absent. They matter if the classes are imbalanced.\n\n6. **\"the strongest baseline\"**\n   - The baseline was apparently chosen after seeing the results. That selects on the test outcome and adds multiplicity.\n   - If several baselines were compared, no multiple-comparison correction is mentioned.\n\n**Required information that is absent**\n\n- Sample size, class balance, and the population (patients vs. controls, diagnosis, age and sex distribution).\n- The task or outcome being classified, and the imaging modality and features.\n- Any external or independent validation cohort. Only internal CV is reported.\n- A description of the proposed model and the baselines (architecture, feature input, hyperparameter grids).\n- The number of seeds is stated, but not whether the same fold splits were shared by both models. The paired test requires this.\n- Handling of confounds (age, sex, motion, site) and whether they were controlled in the splits or the models.\n- A statement on whether the outer test folds were ever used for model or design choices before the final run.\n- Whether the analysis was pre-registered, and how many model variants were tried (researcher degrees of freedom).\n- The software and library versions, and whether the code or data are available.\n- A chance-level or null-model reference, such as a permutation-based null AUC or a trivial baseline.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0297656,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The 50 runs are not independent (ten seeds re-partition the same participants, with heavily overlapping training sets), so the paired t-test's independence assumption fails and false positives are inflated. The p-value also depends on the arbitrary number of repeats. A corrected resampled t-test, permutation test, or independent held-out set is suggested.\",\"evidence_kind\":\"excerpt\",\"quote\":\"assessed with a paired t-test across the 50 runs and was significant (p < 0.001)\"},{\"severity\":\"moderate\",\"summary\":\"The 0.013 AUC difference is smaller than either model's SD, so the practical significance claim is weak. No confidence interval or effect size is given. The SD reflects resampling variability, not participant-population uncertainty, so it understates uncertainty about generalization.\",\"evidence_kind\":\"excerpt\",\"quote\":\"0.842 ± 0.021 against 0.829 ± 0.024\"},{\"severity\":\"moderate\",\"summary\":\"Nested CV is described only for hyperparameters. The excerpt doesn't say whether preprocessing (feature selection, harmonization, normalization, dimensionality reduction, confound regression) was fit within training folds only, which risks leakage. It also doesn't say whether baselines had the same tuning budget and search space.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with hyperparameters selected in an inner three-fold loop\"},{\"severity\":\"moderate\",\"summary\":\"Participant-level disjointness doesn't address other dependence such as site/scanner, family or twin structure, longitudinal sessions or repeated scans. Stratification isn't mentioned, so class imbalance may be present in the folds.\",\"evidence_kind\":\"excerpt\",\"quote\":\"participant-disjoint\"},{\"severity\":\"moderate\",\"summary\":\"Per-fold AUC is noisy with small test folds. AUC is the only metric reported, and calibration, sensitivity/specificity and precision-recall are absent, which matters if classes are imbalanced.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The area under the ROC curve (AUC) was computed in each test fold\"},{\"severity\":\"moderate\",\"summary\":\"The baseline was apparently chosen after seeing the results, which selects on the test outcome and adds multiplicity. No multiple-comparison correction is mentioned if several baselines were compared.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the strongest baseline\"},{\"severity\":\"moderate\",\"summary\":\"Sample size, class balance and population details (diagnosis, age and sex distribution) are missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The classification task or outcome, and the imaging modality and features, are not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no external or independent validation cohort. Only internal CV is reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no description of the proposed model and baselines (architecture, feature input, hyperparameter grids).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't state whether both models shared the same fold splits across seeds, which the paired test requires.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The handling of confounds (age, sex, motion, site) is not described, including whether they were controlled in the splits or the models.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no statement on whether the outer test folds were used for model or design choices before the final run.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no statement on pre-registration or on how many model variants were tried (researcher degrees of freedom).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software and library versions, and code or data availability, are not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no chance-level or null-model reference, such as a permutation-based null AUC or a trivial baseline.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The 50 runs are not independent (ten seeds re-partition the same participants, with heavily overlapping training sets), so the paired t-test's independence assumption fails and false positives are inflated. The p-value also depends on the arbitrary number of repeats. A corrected resampled t-test, permutation test, or independent held-out set is suggested.",
+          "evidence_kind": "excerpt",
+          "quote": "assessed with a paired t-test across the 50 runs and was significant (p < 0.001)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The 0.013 AUC difference is smaller than either model's SD, so the practical significance claim is weak. No confidence interval or effect size is given. The SD reflects resampling variability, not participant-population uncertainty, so it understates uncertainty about generalization.",
+          "evidence_kind": "excerpt",
+          "quote": "0.842 ± 0.021 against 0.829 ± 0.024"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Nested CV is described only for hyperparameters. The excerpt doesn't say whether preprocessing (feature selection, harmonization, normalization, dimensionality reduction, confound regression) was fit within training folds only, which risks leakage. It also doesn't say whether baselines had the same tuning budget and search space.",
+          "evidence_kind": "excerpt",
+          "quote": "with hyperparameters selected in an inner three-fold loop"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant-level disjointness doesn't address other dependence such as site/scanner, family or twin structure, longitudinal sessions or repeated scans. Stratification isn't mentioned, so class imbalance may be present in the folds.",
+          "evidence_kind": "excerpt",
+          "quote": "participant-disjoint"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Per-fold AUC is noisy with small test folds. AUC is the only metric reported, and calibration, sensitivity/specificity and precision-recall are absent, which matters if classes are imbalanced.",
+          "evidence_kind": "excerpt",
+          "quote": "The area under the ROC curve (AUC) was computed in each test fold"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The baseline was apparently chosen after seeing the results, which selects on the test outcome and adds multiplicity. No multiple-comparison correction is mentioned if several baselines were compared.",
+          "evidence_kind": "excerpt",
+          "quote": "the strongest baseline"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample size, class balance and population details (diagnosis, age and sex distribution) are missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The classification task or outcome, and the imaging modality and features, are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no external or independent validation cohort. Only internal CV is reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no description of the proposed model and baselines (architecture, feature input, hyperparameter grids).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't state whether both models shared the same fold splits across seeds, which the paired test requires.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The handling of confounds (age, sex, motion, site) is not described, including whether they were controlled in the splits or the models.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no statement on whether the outer test folds were used for model or design choices before the final run.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no statement on pre-registration or on how many model variants were tried (researcher degrees of freedom).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software and library versions, and code or data availability, are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no chance-level or null-model reference, such as a permutation-based null AUC or a trivial baseline.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0174618,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 0 says the 50 non-independent CV/seed runs were treated as independent in a paired t-test, which inflates significance. Finding 1 says the SD reflects resampling variability and understates the uncertainty about generalization.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 0 says the 50 non-independent CV/seed runs were treated as independent in a paired t-test, which inflates significance. Finding 1 says the SD reflects resampling variability and understates the uncertainty about generalization."
+    }
+  },
+  "n_findings": 16,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

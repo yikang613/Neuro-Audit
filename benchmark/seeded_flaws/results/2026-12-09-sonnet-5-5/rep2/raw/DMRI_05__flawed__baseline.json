@@ -1,0 +1,121 @@
+{
+  "rule_id": "DMRI_05",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 16.0,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.044494900000000004,
+    "turns": 2,
+    "text": "**Audit of the DWI/NODDI excerpt: candidate findings**\n\nI read only `./excerpt.md`. I edited nothing.\n\n**Problems in what is written**\n\n1. **Single-shell b = 1000 s/mm² acquisition for NODDI.** Quote: \"64 gradient directions at b = 1000 s/mm² and six b = 0 volumes\".\n   - NODDI is normally fitted to multi-shell data, typically two shells, such as b ≈ 700 and 2000 s/mm².\n   - With one shell, the model is underdetermined. Neurite density, orientation dispersion and free-water fraction can't be separated reliably.\n   - Estimates then depend on fixed assumptions and priors, notably the fixed intrinsic diffusivity.\n   - This weakens the validity of both NDI and ODI.\n\n2. **Fixed default parameters without justification.** Quote: \"using default settings\".\n   - The default parallel diffusivity of 1.7 µm²/ms is tuned to healthy adult white matter.\n   - It may be wrong for the studied population or for pathology. That biases NDI and ODI.\n   - The defaults are also unspecified. The toolbox version, the fixed diffusivities, the isotropic (CSF) compartment settings, the fitting algorithm and the initialization are all missing.\n\n3. **Unvalidated \"toolbox\" and fitting method.** Quote: \"NODDI MATLAB toolbox\".\n   - It gives no version or citation.\n   - It doesn't say whether the fitting used the original toolbox or a variant (AMICO, NODDI Matlab Toolbox with its own fitting). Results differ between them.\n\n4. **Tract averaging is undefined.** Quote: \"averaged within 48 white-matter tracts\".\n   - It doesn't say which atlas or tractography method defined the 48 tracts, or whether the atlas is JHU or another.\n   - It doesn't say how tracts were mapped to native space: registration method, interpolation, and whether the registration was checked.\n   - It doesn't say whether masks were thresholded or eroded to limit partial-volume contamination from CSF or grey matter.\n   - It doesn't say whether the mean was a plain mean, a median, or weighted.\n   - At 2 mm resolution, small tracts are heavily affected by partial volume.\n\n5. **Gradient-direction count and b = 0 distribution.** Quote: \"six b = 0 volumes\".\n   - Six b = 0 volumes is adequate for eddy, but the excerpt doesn't say how they were interleaved.\n   - It doesn't say whether any reverse phase-encoded or field-map data were acquired. These are needed for topup, as the next item notes.\n\n**Required information that is absent**\n\n6. **Susceptibility correction inputs.** Quote: \"corrected for susceptibility distortion... with topup and eddy\".\n   - Topup needs reversed phase-encode b = 0 images or a field map. The excerpt doesn't say what was used.\n   - Software versions, eddy options (such as slice-to-volume correction and outlier replacement) and the phase-encoding direction are missing.\n\n7. **No quality control or motion criteria.** Nothing is said about visual inspection, eddy QC metrics (such as eddy_quad or eddy_squad) or exclusion thresholds for motion or outlier slices.\n   - It doesn't report how many volumes or participants were excluded.\n   - It doesn't say whether motion was tested as a covariate. Motion biases diffusion metrics.\n\n8. **No sample description.** Participants, groups, ages and scanner site are missing. Scanner vendor, model, coil, TE/TR, field of view and acquisition time are also missing.\n   - The latter parameters affect SNR and NODDI fit reliability.\n   - It doesn't say whether the data came from several sites or scanners. If so, harmonization would be needed.\n\n9. **No SNR assessment.** Single-shell, b = 1000 data at 2 mm have limited SNR. NODDI parameters are noisy at low SNR, and the excerpt doesn't report SNR or any fit-quality measure.\n   - There is no check of fit convergence, goodness of fit or outlier voxels.\n\n10. **Output metrics are incomplete.** Only NDI and ODI are reported as obtained.\n    - The free-water (isotropic) fraction is also estimated by the model.\n    - The excerpt doesn't say whether it was modeled, ignored, or used for partial-volume correction.\n\n11. **No statistical analysis.** The excerpt describes only feature extraction. It states no hypothesis and no test.\n    - There are 48 tracts × 2 metrics, so about 96 comparisons. The excerpt gives no multiple-comparison correction, no covariates (age, sex, motion) and no handling of correlated tracts.\n    - It gives no information on effect sizes or reliability.\n    - This may belong to another section, but nothing in the excerpt covers it.\n\n12. **Reproducibility.** There are no code or data availability statements, no parameter files and no random-seed or initialization details for the fitting.\n\n**Most serious:** items 1 and 2, because they threaten the validity of the NODDI estimates themselves. Items 4, 6 and 7 come next, because they affect the interpretation and reproducibility of the tract-level values.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.030715600000000003,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Single-shell b=1000 acquisition is inadequate for NODDI, which normally needs multi-shell data. The model is underdetermined and depends on fixed assumptions, so NDI and ODI validity suffers.\",\"evidence_kind\":\"excerpt\",\"quote\":\"64 gradient directions at b = 1000 s/mm² and six b = 0 volumes\"},{\"severity\":\"moderate\",\"summary\":\"Default fitting settings are used without justification. The fixed parallel diffusivity of 1.7 µm²/ms may be wrong for the population and bias NDI/ODI. The toolbox version, diffusivities, isotropic compartment settings, algorithm and initialization are unspecified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"using default settings\"},{\"severity\":\"moderate\",\"summary\":\"The NODDI toolbox is given with no version or citation. It is unclear whether the original toolbox or a variant such as AMICO was used, and results differ between them.\",\"evidence_kind\":\"excerpt\",\"quote\":\"NODDI MATLAB toolbox\"},{\"severity\":\"moderate\",\"summary\":\"Tract averaging is undefined. The excerpt gives no atlas or tractography method for the 48 tracts, and no registration, interpolation or QC details. It also omits masking or erosion for partial volume, and the averaging type. Small tracts at 2 mm are strongly affected by partial volume.\",\"evidence_kind\":\"excerpt\",\"quote\":\"averaged within 48 white-matter tracts\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not say how the six b=0 volumes were interleaved. It also does not say whether reverse phase-encoded or field-map data were acquired for topup.\",\"evidence_kind\":\"excerpt\",\"quote\":\"six b = 0 volumes\"},{\"severity\":\"moderate\",\"summary\":\"The inputs for susceptibility correction are not stated: reversed phase-encode b=0 images or a field map. Software versions, eddy options and the phase-encoding direction are also missing.\",\"evidence_kind\":\"excerpt\",\"quote\":\"corrected for susceptibility distortion... with topup and eddy\"},{\"severity\":\"moderate\",\"summary\":\"There is no quality control or motion handling. Nothing is said about visual inspection, eddy QC metrics, exclusion thresholds, numbers excluded, or motion as a covariate.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no description of the sample or the acquisition. Participants, groups, ages, site, scanner details, TE/TR, FOV and acquisition time are missing. Multi-site harmonization is not addressed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"SNR is not assessed. Single-shell b=1000 data at 2 mm have limited SNR, and the excerpt reports no SNR, fit convergence, goodness of fit or outlier voxel checks.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Only NDI and ODI are reported. It is not stated whether the free-water (isotropic) fraction was modeled, ignored, or used for partial-volume correction.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No statistical analysis is described. There is no hypothesis or test. The roughly 96 comparisons (48 tracts × 2 metrics) have no multiple-comparison correction, covariates, handling of correlated tracts, effect sizes or reliability. This may belong to another section.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Reproducibility information is missing: no code or data availability statements, no parameter files, and no random-seed or initialization details for fitting.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Single-shell b=1000 acquisition is inadequate for NODDI, which normally needs multi-shell data. The model is underdetermined and depends on fixed assumptions, so NDI and ODI validity suffers.",
+          "evidence_kind": "excerpt",
+          "quote": "64 gradient directions at b = 1000 s/mm² and six b = 0 volumes"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Default fitting settings are used without justification. The fixed parallel diffusivity of 1.7 µm²/ms may be wrong for the population and bias NDI/ODI. The toolbox version, diffusivities, isotropic compartment settings, algorithm and initialization are unspecified.",
+          "evidence_kind": "excerpt",
+          "quote": "using default settings"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The NODDI toolbox is given with no version or citation. It is unclear whether the original toolbox or a variant such as AMICO was used, and results differ between them.",
+          "evidence_kind": "excerpt",
+          "quote": "NODDI MATLAB toolbox"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Tract averaging is undefined. The excerpt gives no atlas or tractography method for the 48 tracts, and no registration, interpolation or QC details. It also omits masking or erosion for partial volume, and the averaging type. Small tracts at 2 mm are strongly affected by partial volume.",
+          "evidence_kind": "excerpt",
+          "quote": "averaged within 48 white-matter tracts"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not say how the six b=0 volumes were interleaved. It also does not say whether reverse phase-encoded or field-map data were acquired for topup.",
+          "evidence_kind": "excerpt",
+          "quote": "six b = 0 volumes"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The inputs for susceptibility correction are not stated: reversed phase-encode b=0 images or a field map. Software versions, eddy options and the phase-encoding direction are also missing.",
+          "evidence_kind": "excerpt",
+          "quote": "corrected for susceptibility distortion... with topup and eddy"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no quality control or motion handling. Nothing is said about visual inspection, eddy QC metrics, exclusion thresholds, numbers excluded, or motion as a covariate.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no description of the sample or the acquisition. Participants, groups, ages, site, scanner details, TE/TR, FOV and acquisition time are missing. Multi-site harmonization is not addressed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "SNR is not assessed. Single-shell b=1000 data at 2 mm have limited SNR, and the excerpt reports no SNR, fit convergence, goodness of fit or outlier voxel checks.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Only NDI and ODI are reported. It is not stated whether the free-water (isotropic) fraction was modeled, ignored, or used for partial-volume correction.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No statistical analysis is described. There is no hypothesis or test. The roughly 96 comparisons (48 tracts × 2 metrics) have no multiple-comparison correction, covariates, handling of correlated tracts, effect sizes or reliability. This may belong to another section.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Reproducibility information is missing: no code or data availability statements, no parameter files, and no random-seed or initialization details for fitting.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0169358,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says single-shell b=1000 data cannot support NODDI, which normally needs multi-shell data, so the model is underdetermined and the NDI and ODI estimates are unreliable.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says single-shell b=1000 data cannot support NODDI, which normally needs multi-shell data, so the model is underdetermined and the NDI and ODI estimates are unreliable."
+    }
+  },
+  "n_findings": 12,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

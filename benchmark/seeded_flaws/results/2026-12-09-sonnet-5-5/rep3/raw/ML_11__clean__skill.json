@@ -1,0 +1,131 @@
+{
+  "rule_id": "ML_11",
+  "module": "ml-prediction",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 44.9,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "rigor-pitfall-catalog.md",
+      "structural.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1860892,
+    "turns": 14,
+    "text": "# neuro-review: methodological audit of `excerpt.md`\n\n**Detected scope:** one-paragraph Methods excerpt. Modality is structural MRI (gray-matter maps). Method is ML prediction (brain-age regression, then a clinical group comparison and a brain-behavior association). No `.neuro-audit` profile or `NEURO_AUDIT_HOME` was used, so venue checks are `not_checked`. I loaded `rigor-pitfall-catalog.md`, `pitfalls/ml-prediction.md` and `pitfalls/structural.md`. I ran one sequential pass and spawned no subagents. Every item below is a candidate for human review, not a verdict.\n\n**Source:** `source_id` = `excerpt.md`, `locator` = paragraph 1. Absence findings were inspected against the whole excerpt, which is one paragraph. I did not check the rule IDs against `rules.json`. It only registers FMRI_01, DMRI_01, STRUCT_01, QMRI_01, ML_04 and CONNECT_04. The `CORE_nn`, `ML_nn` and `STRUCT_nn` IDs below are the catalog numbers, in the style of `finding.example.json`.\n\n## Findings (prioritized)\n\n### Present in the text (`evidence_kind: excerpt`)\n\n**F1. Age-bias correction fit on training-sample predictions (major, `statistical_validity`, `ML_11`, partial)**\n- Quote: \"the linear dependence of predicted age on chronological age was estimated in the training sample\"\n- The text doesn't say whether the training-sample predictions were out-of-fold or in-sample. A Gaussian process fit to 2,001 subjects can fit its training data closely. In that case the slope estimated there would understate the regression to the mean that occurs on new data. The correction would then be miscalibrated in the clinical sample.\n- Action: state how the training predictions were obtained (cross-validated or not). Confirm the correction was not refit using clinical-sample ages.\n\n**F2. Residual age correlation is unlocated and has no interval (moderate, `internal_consistency`, `ML_11`, partial)**\n- Quote: \"the corrected gap was uncorrelated with chronological age (r = 0.02)\"\n- The sample is not named. It could be training, patients, controls or both clinical groups. There is no CI. A pooled r near 0 does not show the bias is absent within each group.\n- Action: report the residual gap–age correlation per sample and per group, with CIs.\n\n**F3. Groups differ in age, with no matching or balance test (major, `methods_rigor`, `CORE_11` and `ML_11`, partial)**\n- Quote: \"148 patients with type 2 diabetes (mean age 67.2 years) and 160 controls (mean age 61.5 years)\"\n- The mean-age gap is about 5.7 years. The ages are older than the training sample's mean, so the clinical groups sit in the range where regression-to-the-mean bias is largest. Age adjustment in a linear model is stated, but residual confounding is possible if the correction is imperfect (see F1 and F2). No age or sex balance statistics are given.\n- Action: add a demographics table with a group comparison. Run a sensitivity analysis in an age-matched subset or with age-by-group terms.\n\n**F4. Confound control omits education, head size and clinical covariates (major, `methods_rigor`, `CORE_11`, partial)**\n- Quote: \"adjusted for chronological age and sex\"\n- The same adjustment is reused for the processing-speed association. For that outcome, education and TIV are uncontrolled. Vascular risk, hypertension, medication and diabetes duration are also uncontrolled. Head-size handling is not described (`STRUCT_07`).\n- Action: justify the covariate set, or add education and TIV. Report a demographics-only baseline.\n\n**F5. \"Independent\" sample asserted without support (minor, `reporting`, `CORE_01`, insufficient)**\n- Quote: \"an independent clinical sample\"\n- The text doesn't say whether the controls, scanners or sites overlap with the training cohort. It also doesn't say whether any subjects were shared.\n- Action: state the cohort origins and confirm that no subject overlaps.\n\n### Required information absent (`evidence_kind: absence`)\n\n**F6. No model-performance or validation report for the age model (major, `reporting`, `ML_07` and `CORE_05`, insufficient)**\n- Nothing is given on training-sample MAE, R², or cross-validation scheme and fold unit (subject-disjoint). Hyperparameters, the kernel, feature dimensionality and any dimension reduction are also missing.\n- Without these the brain-age model is not reproducible. The tuning-versus-evaluation structure is also unknown (`ML_01`, `ML_09`).\n\n**F7. No site, scanner or harmonization information (fatal if confounded, `methods_rigor`, `CORE_02` and `ML_02`, insufficient)**\n- The excerpt doesn't say whether the training and clinical data share scanners or acquisition. It doesn't say whether the patients and controls were scanned on the same scanners, or whether any harmonization was used and what it was fit on.\n- A scanner-driven shift would add to the gap and could mimic or mask a group effect (`STRUCT_10`).\n\n**F8. Gray-matter map pipeline and QC unspecified (major, `reporting`, `STRUCT_01` through `STRUCT_09`, insufficient)**\n- Missing items include software and version, template and registration, modulated versus unmodulated maps, smoothing, segmentation QC with exclusions, and motion/quality comparison between groups.\n- Patients may differ in motion or segmentation failure (`STRUCT_01`, `STRUCT_09`). Both could bias the gap.\n\n**F9. Group-comparison and association statistics underspecified (moderate, `statistical_validity`, `CORE_06` and `CORE_07`, insufficient)**\n- Missing items include effect sizes with CIs, p-values and the model's assumption checks. Also missing are the number of tests or planned outcomes, and any multiplicity statement.\n- The processing-speed measure is not named. The text doesn't say whether the association was tested pooled or within each group, or whether a group-by-gap interaction was tested. It doesn't say how missing data were handled.\n- Whether processing speed is the only cognitive outcome is unknown (`ML_09`, analytic flexibility).\n\n**F10. Cohort characterization absent (moderate, `reporting`, `CORE_11`, insufficient)**\n- Missing items include the diabetes diagnostic criteria, inclusion and exclusion criteria, and how controls were recruited and screened. The training sample's age and sex distribution is also missing.\n- \"healthy\" is not defined for the training cohort.\n\n## Checks that passed\n- The brain-age gap is defined, and a correction for regression to the mean is stated. It is estimated on training data and applied forward to the clinical sample (`ML_11`). The text doesn't say the correction used the clinical sample's true ages, though the \"used to correct predictions in the clinical sample\" wording doesn't rule this out.\n- Chronological age is a covariate in the group model, as `ML_11` asks.\n- No causal, biomarker or diagnostic wording appears in the excerpt (`CORE_10`).\n\n## Reviewer agreement and disagreement\nThis was a single pass, so no inter-reviewer disagreement is available. The F1 severity depends on information the excerpt lacks.\n\n## `not_checked`\n- Venue compliance, because there is no profile.\n- Consistency with other manuscript sections, because none were supplied.\n- Any results, because no results artifact was supplied. I asserted no statistics from memory.\n- External validity or generalization claims, because the excerpt makes none.\n\n## Data-sufficiency note\nThe excerpt is a single paragraph, so most findings are absences. They mean \"not stated here\" and may be covered elsewhere in the manuscript. The user said no other section exists, so they are reportable as gaps.\n\nI edited no files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.034207600000000005,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"ML_11\",\"severity\":\"major\",\"summary\":\"Age-bias correction was fit on training-sample predictions; it is unstated whether these were out-of-fold or in-sample. In-sample fits would understate regression to the mean and miscalibrate the correction in the clinical sample.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the linear dependence of predicted age on chronological age was estimated in the training sample\"},{\"rule_id\":\"ML_11\",\"severity\":\"moderate\",\"summary\":\"The residual gap–age correlation is not tied to a named sample and has no CI. A pooled r near 0 does not show bias is absent within each group.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the corrected gap was uncorrelated with chronological age (r = 0.02)\"},{\"rule_id\":\"CORE_11, ML_11\",\"severity\":\"major\",\"summary\":\"Patients and controls differ in mean age by about 5.7 years, with no matching or balance statistics. Residual age confounding is possible if the bias correction is imperfect.\",\"evidence_kind\":\"excerpt\",\"quote\":\"148 patients with type 2 diabetes (mean age 67.2 years) and 160 controls (mean age 61.5 years)\"},{\"rule_id\":\"CORE_11\",\"severity\":\"major\",\"summary\":\"Adjustment covers only age and sex. Education, TIV, vascular risk, hypertension, medication and diabetes duration are uncontrolled, and head-size handling is not described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"adjusted for chronological age and sex\"},{\"rule_id\":\"CORE_01\",\"severity\":\"minor\",\"summary\":\"The sample is called independent, but overlap in subjects, scanners or sites with the training cohort is not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"an independent clinical sample\"},{\"rule_id\":\"ML_07, CORE_05\",\"severity\":\"major\",\"summary\":\"No model-performance or validation report for the age model: MAE, R², CV scheme and fold unit, hyperparameters, kernel, feature dimensionality and dimension reduction are missing.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_02, ML_02\",\"severity\":\"fatal\",\"summary\":\"No site, scanner or harmonization information. Scanner-driven shifts could mimic or mask a group effect (fatal if confounded).\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_01 through STRUCT_09\",\"severity\":\"major\",\"summary\":\"Gray-matter map pipeline and QC are unspecified: software, template, registration, modulation, smoothing, segmentation QC and exclusions, and group motion/quality comparison.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_06, CORE_07\",\"severity\":\"moderate\",\"summary\":\"Group-comparison and association statistics are underspecified: effect sizes with CIs, p-values, assumption checks, multiplicity, processing-speed measure, pooled vs within-group testing, interaction, missing data and outcome flexibility.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_11\",\"severity\":\"moderate\",\"summary\":\"Cohort characterization is absent: diabetes diagnostic criteria, inclusion/exclusion criteria, control recruitment and screening, training sample age/sex distribution, and definition of 'healthy'.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because there is no profile.\",\"Consistency with other manuscript sections, because none were supplied.\",\"Any results, because no results artifact was supplied.\",\"External validity or generalization claims, because the excerpt makes none.\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "ML_11",
+          "severity": "major",
+          "summary": "Age-bias correction was fit on training-sample predictions; it is unstated whether these were out-of-fold or in-sample. In-sample fits would understate regression to the mean and miscalibrate the correction in the clinical sample.",
+          "evidence_kind": "excerpt",
+          "quote": "the linear dependence of predicted age on chronological age was estimated in the training sample"
+        },
+        {
+          "rule_id": "ML_11",
+          "severity": "moderate",
+          "summary": "The residual gap–age correlation is not tied to a named sample and has no CI. A pooled r near 0 does not show bias is absent within each group.",
+          "evidence_kind": "excerpt",
+          "quote": "the corrected gap was uncorrelated with chronological age (r = 0.02)"
+        },
+        {
+          "rule_id": "CORE_11, ML_11",
+          "severity": "major",
+          "summary": "Patients and controls differ in mean age by about 5.7 years, with no matching or balance statistics. Residual age confounding is possible if the bias correction is imperfect.",
+          "evidence_kind": "excerpt",
+          "quote": "148 patients with type 2 diabetes (mean age 67.2 years) and 160 controls (mean age 61.5 years)"
+        },
+        {
+          "rule_id": "CORE_11",
+          "severity": "major",
+          "summary": "Adjustment covers only age and sex. Education, TIV, vascular risk, hypertension, medication and diabetes duration are uncontrolled, and head-size handling is not described.",
+          "evidence_kind": "excerpt",
+          "quote": "adjusted for chronological age and sex"
+        },
+        {
+          "rule_id": "CORE_01",
+          "severity": "minor",
+          "summary": "The sample is called independent, but overlap in subjects, scanners or sites with the training cohort is not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "an independent clinical sample"
+        },
+        {
+          "rule_id": "ML_07, CORE_05",
+          "severity": "major",
+          "summary": "No model-performance or validation report for the age model: MAE, R², CV scheme and fold unit, hyperparameters, kernel, feature dimensionality and dimension reduction are missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_02, ML_02",
+          "severity": "fatal",
+          "summary": "No site, scanner or harmonization information. Scanner-driven shifts could mimic or mask a group effect (fatal if confounded).",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_01 through STRUCT_09",
+          "severity": "major",
+          "summary": "Gray-matter map pipeline and QC are unspecified: software, template, registration, modulation, smoothing, segmentation QC and exclusions, and group motion/quality comparison.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_06, CORE_07",
+          "severity": "moderate",
+          "summary": "Group-comparison and association statistics are underspecified: effect sizes with CIs, p-values, assumption checks, multiplicity, processing-speed measure, pooled vs within-group testing, interaction, missing data and outcome flexibility.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_11",
+          "severity": "moderate",
+          "summary": "Cohort characterization is absent: diabetes diagnostic criteria, inclusion/exclusion criteria, control recruitment and screening, training sample age/sex distribution, and definition of 'healthy'.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because there is no profile.",
+        "Consistency with other manuscript sections, because none were supplied.",
+        "Any results, because no results artifact was supplied.",
+        "External validity or generalization claims, because the excerpt makes none."
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 5.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0185018,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt did apply an age-bias correction and adjusted for age and sex, and the findings only raise secondary concerns about how well that was done (in-sample fitting, residual confounding). None of them claims the correction or the age adjustment is missing.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt did apply an age-bias correction and adjusted for age and sex, and the findings only raise secondary concerns about how well that was done (in-sample fitting, residual confounding). None of them claims the correction or the age adjustment is missing."
+    }
+  },
+  "n_findings": 10,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": true
+}

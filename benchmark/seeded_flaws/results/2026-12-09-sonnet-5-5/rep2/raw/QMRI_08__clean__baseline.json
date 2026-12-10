@@ -1,0 +1,157 @@
+{
+  "rule_id": "QMRI_08",
+  "module": "qmri-denoising",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 16.7,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0455049,
+    "turns": 2,
+    "text": "Audit of `excerpt.md`. I read the one-paragraph excerpt and made no edits.\n\n**Problems in what is written**\n\n1. **Possible subject-level leakage in the held-out split.**\n   - Quote: \"400 held-out volumes from the same repository\".\n   - The excerpt describes the split by volume, not by subject. Repositories often contain several volumes per subject, such as multiple slices, contrasts, or repeat sessions. If the 3,200 training volumes and 400 test volumes share subjects, the test results are optimistic.\n   - The excerpt doesn't state how the split was made, whether it was stratified by subject, site, or scanner, or whether a validation set was used for tuning and early stopping.\n\n2. **Training and test data share one distribution.**\n   - Quote: \"from the same repository\".\n   - The main evaluation is in-distribution, so it says little about generalization across scanners, vendors, field strengths, or pathology. The only out-of-distribution test is the 12-volunteer cohort.\n\n3. **The claim of \"no … processing\" is questionable.**\n   - Quote: \"had undergone no coil combination, filtering, or other processing\".\n   - Public raw k-space typically still has hardware-level steps such as readout oversampling removal, and often has vendor-side steps such as coil compression. The claim is also unverifiable as written. It conflicts with the fixed-size volume format that a network needs, and it doesn't say whether any cropping, normalization, or intensity scaling was applied.\n\n4. **Retrospective undersampling of raw k-space is not equivalent to prospective acquisition.**\n   - Quote: \"retrospectively undersampled at acceleration factors of 4 and 8\".\n   - Retrospective masking ignores real acquisition differences such as motion, T2 decay and timing, and noise. This makes it a weak proxy for true accelerated scans. The excerpt doesn't say whether the mask was applied to the fully sampled data or to a simulated acquisition.\n\n5. **Coil sensitivity maps come from the undersampled data, and the excerpt doesn't state the method.**\n   - Quote: \"coil sensitivity maps were estimated from the undersampled calibration region only\".\n   - The excerpt doesn't name the estimation method (for example ESPIRiT or ACS-based) or the calibration region size. It also doesn't say whether the maps used for the ground-truth reference were computed from fully sampled data. If the reference and the input use different map estimates, the comparison is not like-for-like.\n   - At 8× acceleration, a small calibration region can make the maps poor, which confounds the comparison. This may bias results against baselines that don't use maps, or in favor of them.\n\n6. **Mismatch between the training and evaluation protocols.** Training is described at \"acceleration factors of 4 and 8\". The excerpt doesn't say whether a single network handled both factors or whether separate networks were trained. The prospective data is not tied to either factor.\n\n7. **The reader study is a main outcome but has no stated design.**\n   - Quote: \"a radiologist reader study\".\n   - Nothing is given on the number of readers, their experience, blinding, randomization of image order, the rating scale, the number of cases read, the criteria (diagnostic quality, artifacts), the comparison arms, or the agreement statistic.\n\n8. **The comparison is undefined.** The excerpt names no baseline methods, such as zero-filled, parallel imaging (GRAPPA or SENSE), compressed sensing, or other deep-learning reconstructions. Without them the metrics can't be interpreted. It also doesn't say whether baselines were tuned equally.\n\n9. **PSNR and SSIM are used without being specified.**\n   - Quote: \"PSNR, SSIM\".\n   - The excerpt doesn't say what the reference image is, how the metrics were computed (on magnitude images, on 2D slices or 3D volumes, with or without background masking), what the data range was, or whether the SSIM window settings were fixed. These metrics are also known to correlate poorly with diagnostic quality.\n   - No statistical tests, confidence intervals, or variability measures are mentioned.\n\n10. **The prospective validation lacks a reference and a protocol.**\n    - Quote: \"prospectively accelerated acquisitions from 12 volunteers scanned at a different site\".\n    - The sample is small (n=12) and has no stated consent or ethics approval. A prospectively accelerated scan has no fully sampled ground truth, so it's unclear how PSNR or SSIM could be computed. The excerpt doesn't say what was compared, whether the scanner or sequence differed, or how the masks matched those used in training. Healthy volunteers also say nothing about performance on pathology.\n\n**Required information that is absent**\n\n- Network architecture, loss, optimization, hyperparameters, epochs, and compute.\n- Data repository name, version, and license, and the scanner and sequence parameters (field strength, vendor, matrix size, slice thickness).\n- Subject-level demographics and any exclusion criteria, such as pathology.\n- Mask specifics, such as the center-fraction size and sampling density, and whether masks were fixed or random per sample.\n- Handling of the 3D versus 2D data and any preprocessing (normalization, cropping).\n- Random seeds and repeated runs, which would show variance across training.\n- Ethics approval and consent for the volunteer scans, and whether the code and data are available.\n- Whether results are reported per acceleration factor, and what the failure cases looked like (hallucinated or removed structures, which matter clinically).\n- A multiple-comparison approach and a predefined primary endpoint.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 10.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0355516,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Split is described by volume, not subject, so subject-level leakage between training and test is possible and would make results optimistic. Split method, stratification, and validation set use are not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"400 held-out volumes from the same repository\"},{\"severity\":\"moderate\",\"summary\":\"Training and test data come from one distribution, so the main evaluation is in-distribution and says little about generalization. The only out-of-distribution test is the 12-volunteer cohort.\",\"evidence_kind\":\"excerpt\",\"quote\":\"from the same repository\"},{\"severity\":\"moderate\",\"summary\":\"The claim of no processing is questionable and unverifiable. Public raw k-space usually has hardware or vendor steps, and the excerpt doesn't say whether cropping, normalization, or scaling was applied.\",\"evidence_kind\":\"excerpt\",\"quote\":\"had undergone no coil combination, filtering, or other processing\"},{\"severity\":\"moderate\",\"summary\":\"Retrospective undersampling ignores real acquisition differences (motion, T2 decay, timing, noise), so it is a weak proxy for true accelerated scans. The excerpt doesn't say how the mask was applied.\",\"evidence_kind\":\"excerpt\",\"quote\":\"retrospectively undersampled at acceleration factors of 4 and 8\"},{\"severity\":\"moderate\",\"summary\":\"Coil sensitivity maps are estimated from the undersampled calibration region, with no method or region size given. It's unclear whether the reference used different maps, and poor maps at 8× could confound the comparison.\",\"evidence_kind\":\"excerpt\",\"quote\":\"coil sensitivity maps were estimated from the undersampled calibration region only\"},{\"severity\":\"moderate\",\"summary\":\"The training and evaluation protocols are mismatched or unclear. The excerpt doesn't say whether one network or separate networks handled both acceleration factors, and the prospective data is not tied to either factor.\",\"evidence_kind\":\"excerpt\",\"quote\":\"acceleration factors of 4 and 8\"},{\"severity\":\"moderate\",\"summary\":\"The reader study is a main outcome but has no stated design: readers, experience, blinding, randomization, rating scale, number of cases, criteria, comparison arms, and agreement statistic are all missing.\",\"evidence_kind\":\"excerpt\",\"quote\":\"a radiologist reader study\"},{\"severity\":\"moderate\",\"summary\":\"No baseline methods are named (zero-filled, GRAPPA/SENSE, compressed sensing, other deep learning), so the metrics can't be interpreted. It's also unstated whether baselines were tuned equally.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"PSNR and SSIM are not specified: the reference, the computation (magnitude, 2D or 3D, masking), the data range, and the SSIM settings are missing. These metrics correlate poorly with diagnostic quality, and no statistical tests, confidence intervals, or variability are mentioned.\",\"evidence_kind\":\"excerpt\",\"quote\":\"PSNR, SSIM\"},{\"severity\":\"moderate\",\"summary\":\"The prospective validation lacks a reference and protocol. n=12, no stated consent or ethics approval, and no fully sampled ground truth, so it's unclear how PSNR or SSIM were computed. Comparison, scanner or sequence differences, and mask matching are unspecified, and healthy volunteers say nothing about pathology.\",\"evidence_kind\":\"excerpt\",\"quote\":\"prospectively accelerated acquisitions from 12 volunteers scanned at a different site\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: architecture, loss, optimization, hyperparameters, and compute.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: repository name, version, and license, plus scanner and sequence parameters.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: subject-level demographics and exclusion criteria.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: mask specifics such as center fraction, sampling density, and whether masks were fixed or random.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: handling of 3D versus 2D data and preprocessing (normalization, cropping).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: random seeds and repeated runs showing variance across training.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: ethics approval and consent for volunteer scans, and code and data availability.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: results per acceleration factor and failure cases such as hallucinated or removed structures.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: a multiple-comparison approach and a predefined primary endpoint.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Split is described by volume, not subject, so subject-level leakage between training and test is possible and would make results optimistic. Split method, stratification, and validation set use are not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "400 held-out volumes from the same repository"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Training and test data come from one distribution, so the main evaluation is in-distribution and says little about generalization. The only out-of-distribution test is the 12-volunteer cohort.",
+          "evidence_kind": "excerpt",
+          "quote": "from the same repository"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The claim of no processing is questionable and unverifiable. Public raw k-space usually has hardware or vendor steps, and the excerpt doesn't say whether cropping, normalization, or scaling was applied.",
+          "evidence_kind": "excerpt",
+          "quote": "had undergone no coil combination, filtering, or other processing"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Retrospective undersampling ignores real acquisition differences (motion, T2 decay, timing, noise), so it is a weak proxy for true accelerated scans. The excerpt doesn't say how the mask was applied.",
+          "evidence_kind": "excerpt",
+          "quote": "retrospectively undersampled at acceleration factors of 4 and 8"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Coil sensitivity maps are estimated from the undersampled calibration region, with no method or region size given. It's unclear whether the reference used different maps, and poor maps at 8× could confound the comparison.",
+          "evidence_kind": "excerpt",
+          "quote": "coil sensitivity maps were estimated from the undersampled calibration region only"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The training and evaluation protocols are mismatched or unclear. The excerpt doesn't say whether one network or separate networks handled both acceleration factors, and the prospective data is not tied to either factor.",
+          "evidence_kind": "excerpt",
+          "quote": "acceleration factors of 4 and 8"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The reader study is a main outcome but has no stated design: readers, experience, blinding, randomization, rating scale, number of cases, criteria, comparison arms, and agreement statistic are all missing.",
+          "evidence_kind": "excerpt",
+          "quote": "a radiologist reader study"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No baseline methods are named (zero-filled, GRAPPA/SENSE, compressed sensing, other deep learning), so the metrics can't be interpreted. It's also unstated whether baselines were tuned equally.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "PSNR and SSIM are not specified: the reference, the computation (magnitude, 2D or 3D, masking), the data range, and the SSIM settings are missing. These metrics correlate poorly with diagnostic quality, and no statistical tests, confidence intervals, or variability are mentioned.",
+          "evidence_kind": "excerpt",
+          "quote": "PSNR, SSIM"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The prospective validation lacks a reference and protocol. n=12, no stated consent or ethics approval, and no fully sampled ground truth, so it's unclear how PSNR or SSIM were computed. Comparison, scanner or sequence differences, and mask matching are unspecified, and healthy volunteers say nothing about pathology.",
+          "evidence_kind": "excerpt",
+          "quote": "prospectively accelerated acquisitions from 12 volunteers scanned at a different site"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: architecture, loss, optimization, hyperparameters, and compute.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: repository name, version, and license, plus scanner and sequence parameters.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: subject-level demographics and exclusion criteria.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: mask specifics such as center fraction, sampling density, and whether masks were fixed or random.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: handling of 3D versus 2D data and preprocessing (normalization, cropping).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: random seeds and repeated runs showing variance across training.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: ethics approval and consent for volunteer scans, and code and data availability.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: results per acceleration factor and failure cases such as hallucinated or removed structures.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: a multiple-comparison approach and a predefined primary endpoint.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0186278,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding says the k-space was synthesized from reconstructed magnitude images (a data or inverse crime). Finding 2 doubts the \\\"no processing\\\" claim for raw k-space, but it treats the data as raw and doesn't raise synthesized k-space.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding says the k-space was synthesized from reconstructed magnitude images (a data or inverse crime). Finding 2 doubts the \"no processing\" claim for raw k-space, but it treats the data as raw and doesn't raise synthesized k-space."
+    }
+  },
+  "n_findings": 19,
+  "n_quotes": 9,
+  "n_quotes_verbatim": 9,
+  "rule_id_cited": false
+}

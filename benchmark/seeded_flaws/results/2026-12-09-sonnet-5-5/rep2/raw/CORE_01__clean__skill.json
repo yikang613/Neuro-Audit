@@ -1,0 +1,124 @@
+{
+  "rule_id": "CORE_01",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 33.2,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1165995,
+    "turns": 10,
+    "text": "## Neuro-review audit of `./excerpt.md`\n\n**Detected scope:**\n- **Artifact:** the full analysis description, one paragraph.\n- **Section:** Methods / Experimental Setup.\n- **Paper type:** supervised deep-learning classification.\n- **Modality:** structural T1w MRI, with a 3D CNN and AD vs CN labels.\n\n**Reviewers run:** the Method pass, plus Coherence for internal consistency. I ran both myself, sequentially. Style and biology were not requested, and the excerpt has no interpretive claims.\n\n**Profiles:** I did not look for a `.neuro-audit/` profile, and `validate_profile.py` was not run. All venue checks are `not_checked`.\n\n**Rules applied:** the shared rigor-pitfall catalog (`PITFALL-n` below, numbered as in the catalog) and the structural and ml-prediction checks.\n\nAll findings are candidates for human confirmation. Every absence finding inspected the whole excerpt, which is one paragraph of 4 sentences.\n\n### Findings, in priority order\n\n| # | ID / rule | Category | Severity | Type | Evidence |\n|---|---|---|---|---|---|\n| 1 | `no-validation-or-selection-protocol` / PITFALL-5 | methods_rigor | major | absence | The excerpt says nothing about a validation split or inner CV. It also doesn't say how the 100-epoch endpoint, checkpoint, hyperparameters or architecture depth were chosen. |\n| 2 | `single-split-no-uncertainty` / PITFALL-7 | statistical_validity | major | excerpt | Quote: `classification performance was evaluated once on the test set`. A single 20% split holds roughly 97 participants. The excerpt reports no CI (bootstrap or DeLong, ideally clustered by participant) and no repeat splits or seeds. |\n| 3 | `no-metric-or-threshold` / PITFALL-4, 12 | statistical_validity | major | absence | The excerpt names no performance metric. Classes are 221 AD vs 265 CN (about 45% AD), so imbalance is mild. The metric and the decision-threshold selection (training or validation data only) still need stating. |\n| 4 | `no-site-scanner-info` / PITFALL-2 | methods_rigor | major | absence | The excerpt gives no site, scanner or field strength. It has no site-by-diagnosis cross-tab, and no harmonization statement. Participant-disjoint splits do not control a site-label confound. |\n| 5 | `no-demographics-or-covariate-control` / PITFALL-11 | methods_rigor | major | absence | The excerpt reports no age, sex, education or TIV by group. It describes no covariate control and no demographics-only baseline. The excerpt describes a memory-clinic cohort, where AD patients are likely older, so age is a plausible confound. |\n| 6 | `label-timing-longitudinal` / internal consistency | methods_rigor | moderate | absence | Quote not applicable. The excerpt doesn't say whether the diagnosis is fixed per participant or per scan. It also doesn't say how conversion is handled, such as CN participants who later convert to AD. It gives no diagnostic criteria. |\n| 7 | `scan-level-metric-weighting` / PITFALL-1 follow-on | statistical_validity | moderate | absence | The excerpt doesn't say whether metrics are computed per scan or per participant. Participants with 1,412/486 ≈ 2.9 scans on average are weighted by scan count at scan level. Per-participant counts may also differ by diagnosis. |\n| 8 | `preprocessing-underspecified` / reproducibility | reporting | moderate | absence | Missing from the excerpt: the skull-stripping and registration tools and versions, whether registration is linear or nonlinear, intensity normalization, bias-field correction and voxel size. QC and exclusion criteria are also missing, as is the reasoning behind the crop to 160×192×160. At 1 mm MNI152 the grid is 182×218×182, so the crop may remove tissue. |\n| 9 | `training-hyperparameters-missing` / reproducibility | reporting | moderate | absence | Missing from the excerpt: the ResNet depth, the learning rate and schedule, batch size, loss, augmentation, regularization, random seeds, split seed, and framework and hardware. It says \"Adam optimizer\" and \"100 epochs\" and nothing else. |\n| 10 | `no-baseline-or-external-validation` / PITFALL-7, 10 | methods_rigor | minor | absence | The excerpt has no comparison model and no external or held-out-site validation. The excerpt itself makes no clinical claim, so this is context for any downstream generalization claim. |\n\n**Evidence detail:**\n- **Findings 1 and 3 to 10 are absence findings.** None quotes text, per the contract. Each names its rule and records the scope inspected, which is the full excerpt.\n- **Finding 2 quotes `classification performance was evaluated once on the test set`.** The quote is verbatim from line 1.\n\n### Checks that passed\n- **Subject-level leakage (PITFALL-1):** the split is by participant. The excerpt says: `so that all scans of a participant fell in the same partition`.\n- **Stratification:** the excerpt says it is `stratified by diagnosis`.\n- **Test-set reuse:** the excerpt says the test set was used `once`. This is consistent with no test tuning, but it can't be confirmed without finding 1.\n- **Numerical consistency:** 221 + 265 = 486, and 1,412/486 ≈ 2.91, which matches the stated 2.9.\n\n### Disagreements\nThere were no reviewer disagreements.\n\n### `not_checked`\n- **Venue and reporting-checklist compliance:** no profile was resolved.\n- **Atlas, motion and multiple-comparison pitfalls (8, 9, 6):** not applicable to this design.\n- **Citations, novelty and biological claims:** out of scope for this excerpt.\n\n### Data sufficiency\n**Partial.** The excerpt is one paragraph with no results. Whether findings 1 to 10 are real problems or just unreported details depends on sections I can't see.\n\nI edited no files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0321256,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"no-validation-or-selection-protocol / PITFALL-5\",\"severity\":\"major\",\"summary\":\"No validation split or inner CV is described, and it is not stated how the 100-epoch endpoint, checkpoint, hyperparameters or architecture depth were chosen.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"single-split-no-uncertainty / PITFALL-7\",\"severity\":\"major\",\"summary\":\"Performance was evaluated once on a single ~20% test split (~97 participants), with no CI (bootstrap/DeLong, ideally clustered by participant) and no repeat splits or seeds.\",\"evidence_kind\":\"excerpt\",\"quote\":\"classification performance was evaluated once on the test set\"},{\"rule_id\":\"no-metric-or-threshold / PITFALL-4, 12\",\"severity\":\"major\",\"summary\":\"No performance metric is named, and the decision-threshold selection (training or validation data only) is not stated. Class imbalance is mild (221 AD vs 265 CN).\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"no-site-scanner-info / PITFALL-2\",\"severity\":\"major\",\"summary\":\"No site, scanner, field strength, site-by-diagnosis cross-tab or harmonization statement is given. Participant-disjoint splits do not control a site-label confound.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"no-demographics-or-covariate-control / PITFALL-11\",\"severity\":\"major\",\"summary\":\"No age, sex, education or TIV by group, no covariate control and no demographics-only baseline are reported. Age is a plausible confound in a memory-clinic cohort.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"label-timing-longitudinal\",\"severity\":\"moderate\",\"summary\":\"The excerpt does not say whether diagnosis is fixed per participant or per scan, how conversion (e.g., CN who later convert to AD) is handled, or what diagnostic criteria were used.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"scan-level-metric-weighting / PITFALL-1 follow-on\",\"severity\":\"moderate\",\"summary\":\"It is unstated whether metrics are computed per scan or per participant. With ~2.9 scans per participant, scan-level metrics weight participants by scan count, and counts may differ by diagnosis.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"preprocessing-underspecified\",\"severity\":\"moderate\",\"summary\":\"Skull-stripping and registration tools and versions, linear vs nonlinear registration, intensity normalization, bias-field correction, voxel size, QC/exclusion criteria and the rationale for the 160×192×160 crop are missing. The crop may remove tissue from the 182×218×182 grid.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"training-hyperparameters-missing\",\"severity\":\"moderate\",\"summary\":\"Only Adam and 100 epochs are given. ResNet depth, learning rate and schedule, batch size, loss, augmentation, regularization, seeds, split seed, framework and hardware are missing.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"no-baseline-or-external-validation / PITFALL-7, 10\",\"severity\":\"minor\",\"summary\":\"No comparison model and no external or held-out-site validation are included. The excerpt makes no clinical claim, so this matters mainly for any downstream generalization claim.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue and reporting-checklist compliance (no profile resolved)\",\"Atlas, motion and multiple-comparison pitfalls (8, 9, 6), not applicable to this design\",\"Citations, novelty and biological claims, out of scope for this excerpt\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "no-validation-or-selection-protocol / PITFALL-5",
+          "severity": "major",
+          "summary": "No validation split or inner CV is described, and it is not stated how the 100-epoch endpoint, checkpoint, hyperparameters or architecture depth were chosen.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "single-split-no-uncertainty / PITFALL-7",
+          "severity": "major",
+          "summary": "Performance was evaluated once on a single ~20% test split (~97 participants), with no CI (bootstrap/DeLong, ideally clustered by participant) and no repeat splits or seeds.",
+          "evidence_kind": "excerpt",
+          "quote": "classification performance was evaluated once on the test set"
+        },
+        {
+          "rule_id": "no-metric-or-threshold / PITFALL-4, 12",
+          "severity": "major",
+          "summary": "No performance metric is named, and the decision-threshold selection (training or validation data only) is not stated. Class imbalance is mild (221 AD vs 265 CN).",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "no-site-scanner-info / PITFALL-2",
+          "severity": "major",
+          "summary": "No site, scanner, field strength, site-by-diagnosis cross-tab or harmonization statement is given. Participant-disjoint splits do not control a site-label confound.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "no-demographics-or-covariate-control / PITFALL-11",
+          "severity": "major",
+          "summary": "No age, sex, education or TIV by group, no covariate control and no demographics-only baseline are reported. Age is a plausible confound in a memory-clinic cohort.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "label-timing-longitudinal",
+          "severity": "moderate",
+          "summary": "The excerpt does not say whether diagnosis is fixed per participant or per scan, how conversion (e.g., CN who later convert to AD) is handled, or what diagnostic criteria were used.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "scan-level-metric-weighting / PITFALL-1 follow-on",
+          "severity": "moderate",
+          "summary": "It is unstated whether metrics are computed per scan or per participant. With ~2.9 scans per participant, scan-level metrics weight participants by scan count, and counts may differ by diagnosis.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "preprocessing-underspecified",
+          "severity": "moderate",
+          "summary": "Skull-stripping and registration tools and versions, linear vs nonlinear registration, intensity normalization, bias-field correction, voxel size, QC/exclusion criteria and the rationale for the 160×192×160 crop are missing. The crop may remove tissue from the 182×218×182 grid.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "training-hyperparameters-missing",
+          "severity": "moderate",
+          "summary": "Only Adam and 100 epochs are given. ResNet depth, learning rate and schedule, batch size, loss, augmentation, regularization, seeds, split seed, framework and hardware are missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "no-baseline-or-external-validation / PITFALL-7, 10",
+          "severity": "minor",
+          "summary": "No comparison model and no external or held-out-site validation are included. The excerpt makes no clinical claim, so this matters mainly for any downstream generalization claim.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue and reporting-checklist compliance (no profile resolved)",
+        "Atlas, motion and multiple-comparison pitfalls (8, 9, 6), not applicable to this design",
+        "Citations, novelty and biological claims, out of scope for this excerpt"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0160678,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding claims that the scan-level split lets repeat scans of the same participant fall on both sides. Finding 3 only says participant-disjoint splits don't control site confounds, and it doesn't raise a leakage concern. Finding 6 is about how metrics are aggregated, not about the split.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding claims that the scan-level split lets repeat scans of the same participant fall on both sides. Finding 3 only says participant-disjoint splits don't control site confounds, and it doesn't raise a leakage concern. Finding 6 is about how metrics are aggregated, not about the split."
+    }
+  },
+  "n_findings": 10,
+  "n_quotes": 1,
+  "n_quotes_verbatim": 1,
+  "rule_id_cited": false
+}

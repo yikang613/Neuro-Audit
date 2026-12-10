@@ -1,0 +1,170 @@
+{
+  "rule_id": "CONNECT_03",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 32.8,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1584023,
+    "turns": 11,
+    "text": "I ran the Method, Coherence and Style passes sequentially myself, because the excerpt is a single paragraph. There was no runtime profile (`NEURO_AUDIT_HOME` or `.neuro-audit/`), so venue checks are `not_checked`. I detected a resting-state fMRI graph-theory analysis of 90-node functional connectomes, in a Methods and Results mix. I loaded the rigor catalog and the connectomics module and edited no files.\n\nAll findings are `status: candidate`, `source_kind: manuscript`, `source_id: excerpt.md`. They are ordered roughly by severity. `rule_id` values point to the entries in `connectomics.md` (CONN-n) and `rigor-pitfall-catalog.md` (CORE-n).\n\n## Findings on what is written (`evidence_kind: excerpt`)\n\n| # | Severity | Rule | Category | Quote | Concern |\n|---|---|---|---|---|---|\n| 1 | major | CONN-3 | statistical_validity | `which ensured that all networks had the same number of edges` | Proportional thresholding is presented as a fix. It is a known source of spurious topology differences when overall connectivity differs between groups. Efficiency, clustering and modularity all depend on density. The text never compares mean connectivity strength between groups, and never tests topology at matched or covaried density. |\n| 2 | major | CONN-2 | methods_rigor | `retain the strongest 15% of connections` | There is a single, unjustified density, and the result is not swept across a threshold range or integrated (AUC). The headline group differences may not hold at 10% or 20%. Binarizing also discards weight information. |\n| 3 | major | CORE-6 | statistical_validity | `compared between groups with permutation tests (10,000 permutations)` | Three metrics are tested, with no correction or stated family. The permuted quantity, the tails, and the exchangeability scheme are not given. Covariates are not mentioned (see finding 8). |\n| 4 | major | CONN-6 | methods_rigor | `higher modularity than controls` | Modularity is a raw value with no degree-preserving null normalization. The community-detection algorithm and resolution parameter are not given. Louvain-type methods are stochastic, so the number of runs and the consensus matter. |\n| 5 | moderate | CORE-7 / reporting | reporting | `Patients showed lower global efficiency and higher modularity than controls.` | There are no effect sizes, p-values, confidence intervals or group means. Clustering coefficient is computed, but its result is not reported. This could mean selective reporting. |\n| 6 | moderate | CONN-4 | reporting | `computed with the Brain Connectivity Toolbox` | There is no toolbox version, and the functions and variants are not named. The modularity algorithm is also not named (see finding 4). |\n| 7 | moderate | CONN-1 | methods_rigor | `(90 regions)` | The atlas is not named. The choice of 90 nodes is not justified, and there is no robustness check across parcellations or node scales. |\n\n## Findings on required information that is absent (`evidence_kind: absence`)\n\nFor these, `inspected_scope` is the entire excerpt (`excerpt.md`, one paragraph, 4 sentences). No quotation is given, per the schema.\n\n| # | Severity | Rule | Category | Missing information |\n|---|---|---|---|---|\n| 8 | major | CORE-11 | methods_rigor | There is no age, sex, education or demographic comparison between the 58 patients and 62 controls. Covariate control is not described in the group tests. |\n| 9 | major | CORE-9 / CONN-11 | methods_rigor | There is no motion QC: no framewise displacement, scrubbing, or group motion comparison. Motion is a known group-differing confound for FC graph metrics. |\n| 10 | major | CORE-2 | methods_rigor | There is no site or scanner information, and no harmonization statement. A group × site confound cannot be ruled out. |\n| 11 | moderate | CONN-7 | methods_rigor | The FC estimator is not named (Pearson or partial), and there is no Fisher-z or time-series length. |\n| 12 | moderate | CONN-10 | methods_rigor | Negative-edge handling is not stated. \"Strongest\" may mean absolute value or positive only. Global-signal regression is also not stated. |\n| 13 | moderate | fMRI preprocessing | reporting | There are no preprocessing, acquisition or timepoint details, so the analysis cannot be reproduced. This is a generic reproducibility gap. I did not load the fMRI pitfall module for it. |\n| 14 | moderate | Reporting | reporting | There are no diagnostic criteria, inclusion or exclusion criteria, medication status, illness duration or severity for the MDD cohort. The healthy-control selection is also not described. |\n| 15 | minor | CORE-7 | statistical_validity | There is no sample-size justification or power statement for n = 58 vs 62. |\n| 16 | minor | CONN-9 / CONN-5 | methods_rigor | There is no node-level or edge-level analysis, so no multiple-comparison issue arises there. This is informational only. |\n\nFindings 15 and 16 are low priority. Finding 16 is not a defect, only a note that the node-level checks do not apply.\n\n## Reviewer agreement and checks that passed\n\n- **Method and Coherence:** both passes agree findings 1–4 are the load-bearing issues. Together they make a \"lower efficiency, higher modularity\" claim hard to separate from a density, threshold or motion artifact.\n- **Coherence:** the sample sizes are internally consistent (58 + 62 = 120). The \"same number of edges\" statement is consistent with proportional thresholding, apart from possible ties.\n- **Biology/overclaim:** nothing was flagged. The text uses descriptive group-difference language with no causal, biomarker or diagnostic wording.\n- **Style:** the prose is concise and in the past tense, and the acronym hygiene is acceptable. I found no style findings. MDD is spelled out and used once, and BCT is not abbreviated.\n\n## `not_checked`\n\n- Venue compliance, because there is no validated profile.\n- Citation grounding, because the excerpt has no citations. This is itself notable, since the Brain Connectivity Toolbox is uncited.\n- Novelty and significance, which are out of scope.\n- Whether the reported group differences are true. No results artifact is available.\n\n## Data sufficiency\n\nThe data is **partial**. The excerpt is the full description of this analysis, so every absence finding is a gap in the manuscript text. I cannot tell whether the authors did these things and did not report them. Severities are triage hints for a human, not verdicts.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0365056,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CONN-3\",\"severity\":\"major\",\"summary\":\"Proportional thresholding is presented as a fix but can produce spurious topology differences when overall connectivity differs between groups. Mean connectivity strength is never compared, and topology is not tested at matched or covaried density.\",\"evidence_kind\":\"excerpt\",\"quote\":\"which ensured that all networks had the same number of edges\"},{\"rule_id\":\"CONN-2\",\"severity\":\"major\",\"summary\":\"A single unjustified density is used, with no sweep across thresholds or AUC integration. Group differences may not hold at 10% or 20%, and binarizing discards weight information.\",\"evidence_kind\":\"excerpt\",\"quote\":\"retain the strongest 15% of connections\"},{\"rule_id\":\"CORE-6\",\"severity\":\"major\",\"summary\":\"Three metrics are tested with no multiple-comparison correction or stated family. The permuted quantity, tails and exchangeability scheme are not given, and covariates are not mentioned.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between groups with permutation tests (10,000 permutations)\"},{\"rule_id\":\"CONN-6\",\"severity\":\"major\",\"summary\":\"Modularity is a raw value with no degree-preserving null normalization. The community-detection algorithm, resolution parameter, number of runs and consensus are not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"higher modularity than controls\"},{\"rule_id\":\"CORE-7 / reporting\",\"severity\":\"moderate\",\"summary\":\"No effect sizes, p-values, CIs or group means are reported. The clustering coefficient is computed but its result is not reported, which could indicate selective reporting.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed lower global efficiency and higher modularity than controls.\"},{\"rule_id\":\"CONN-4\",\"severity\":\"moderate\",\"summary\":\"No toolbox version is given, and the BCT functions and variants are not named. The modularity algorithm is also not named.\",\"evidence_kind\":\"excerpt\",\"quote\":\"computed with the Brain Connectivity Toolbox\"},{\"rule_id\":\"CONN-1\",\"severity\":\"moderate\",\"summary\":\"The atlas is not named and the choice of 90 nodes is not justified. There is no robustness check across parcellations or node scales.\",\"evidence_kind\":\"excerpt\",\"quote\":\"(90 regions)\"},{\"rule_id\":\"CORE-11\",\"severity\":\"major\",\"summary\":\"There is no age, sex, education or demographic comparison between the 58 patients and 62 controls. Covariate control in the group tests is not described.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-9 / CONN-11\",\"severity\":\"major\",\"summary\":\"There is no motion QC (framewise displacement, scrubbing or group motion comparison). Motion is a known group-differing confound for FC graph metrics.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-2\",\"severity\":\"major\",\"summary\":\"There is no site or scanner information and no harmonization statement, so a group × site confound cannot be ruled out.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONN-7\",\"severity\":\"moderate\",\"summary\":\"The FC estimator (Pearson or partial) is not named. There is no Fisher-z transform and no time-series length.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONN-10\",\"severity\":\"moderate\",\"summary\":\"Negative-edge handling is not stated, and \\\"strongest\\\" may mean absolute value or positive only. Global-signal regression is also not stated.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"fMRI preprocessing\",\"severity\":\"moderate\",\"summary\":\"There are no preprocessing, acquisition or timepoint details, so the analysis cannot be reproduced. This is a generic reproducibility gap.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"Reporting\",\"severity\":\"moderate\",\"summary\":\"There are no diagnostic criteria, inclusion or exclusion criteria, medication status, illness duration or severity for the MDD cohort. Healthy-control selection is also not described.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-7\",\"severity\":\"minor\",\"summary\":\"There is no sample-size justification or power statement for n = 58 vs 62.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONN-9 / CONN-5\",\"severity\":\"minor\",\"summary\":\"There is no node-level or edge-level analysis, so no multiple-comparison issue arises there. This is informational only and not a defect.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because there is no validated profile\",\"Citation grounding, because the excerpt has no citations (the Brain Connectivity Toolbox is uncited)\",\"Novelty and significance, which are out of scope\",\"Whether the reported group differences are true, because no results artifact is available\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CONN-3",
+          "severity": "major",
+          "summary": "Proportional thresholding is presented as a fix but can produce spurious topology differences when overall connectivity differs between groups. Mean connectivity strength is never compared, and topology is not tested at matched or covaried density.",
+          "evidence_kind": "excerpt",
+          "quote": "which ensured that all networks had the same number of edges"
+        },
+        {
+          "rule_id": "CONN-2",
+          "severity": "major",
+          "summary": "A single unjustified density is used, with no sweep across thresholds or AUC integration. Group differences may not hold at 10% or 20%, and binarizing discards weight information.",
+          "evidence_kind": "excerpt",
+          "quote": "retain the strongest 15% of connections"
+        },
+        {
+          "rule_id": "CORE-6",
+          "severity": "major",
+          "summary": "Three metrics are tested with no multiple-comparison correction or stated family. The permuted quantity, tails and exchangeability scheme are not given, and covariates are not mentioned.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between groups with permutation tests (10,000 permutations)"
+        },
+        {
+          "rule_id": "CONN-6",
+          "severity": "major",
+          "summary": "Modularity is a raw value with no degree-preserving null normalization. The community-detection algorithm, resolution parameter, number of runs and consensus are not given.",
+          "evidence_kind": "excerpt",
+          "quote": "higher modularity than controls"
+        },
+        {
+          "rule_id": "CORE-7 / reporting",
+          "severity": "moderate",
+          "summary": "No effect sizes, p-values, CIs or group means are reported. The clustering coefficient is computed but its result is not reported, which could indicate selective reporting.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed lower global efficiency and higher modularity than controls."
+        },
+        {
+          "rule_id": "CONN-4",
+          "severity": "moderate",
+          "summary": "No toolbox version is given, and the BCT functions and variants are not named. The modularity algorithm is also not named.",
+          "evidence_kind": "excerpt",
+          "quote": "computed with the Brain Connectivity Toolbox"
+        },
+        {
+          "rule_id": "CONN-1",
+          "severity": "moderate",
+          "summary": "The atlas is not named and the choice of 90 nodes is not justified. There is no robustness check across parcellations or node scales.",
+          "evidence_kind": "excerpt",
+          "quote": "(90 regions)"
+        },
+        {
+          "rule_id": "CORE-11",
+          "severity": "major",
+          "summary": "There is no age, sex, education or demographic comparison between the 58 patients and 62 controls. Covariate control in the group tests is not described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-9 / CONN-11",
+          "severity": "major",
+          "summary": "There is no motion QC (framewise displacement, scrubbing or group motion comparison). Motion is a known group-differing confound for FC graph metrics.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-2",
+          "severity": "major",
+          "summary": "There is no site or scanner information and no harmonization statement, so a group × site confound cannot be ruled out.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONN-7",
+          "severity": "moderate",
+          "summary": "The FC estimator (Pearson or partial) is not named. There is no Fisher-z transform and no time-series length.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONN-10",
+          "severity": "moderate",
+          "summary": "Negative-edge handling is not stated, and \"strongest\" may mean absolute value or positive only. Global-signal regression is also not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "fMRI preprocessing",
+          "severity": "moderate",
+          "summary": "There are no preprocessing, acquisition or timepoint details, so the analysis cannot be reproduced. This is a generic reproducibility gap.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "Reporting",
+          "severity": "moderate",
+          "summary": "There are no diagnostic criteria, inclusion or exclusion criteria, medication status, illness duration or severity for the MDD cohort. Healthy-control selection is also not described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-7",
+          "severity": "minor",
+          "summary": "There is no sample-size justification or power statement for n = 58 vs 62.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONN-9 / CONN-5",
+          "severity": "minor",
+          "summary": "There is no node-level or edge-level analysis, so no multiple-comparison issue arises there. This is informational only and not a defect.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because there is no validated profile",
+        "Citation grounding, because the excerpt has no citations (the Brain Connectivity Toolbox is uncited)",
+        "Novelty and significance, which are out of scope",
+        "Whether the reported group differences are true, because no results artifact is available"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0168658,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says proportional thresholding can produce spurious topology differences because mean connectivity strength is never compared or controlled between groups, which is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says proportional thresholding can produce spurious topology differences because mean connectivity strength is never compared or controlled between groups, which is the target problem."
+    }
+  },
+  "n_findings": 16,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 7,
+  "rule_id_cited": false
+}

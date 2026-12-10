@@ -1,0 +1,99 @@
+{
+  "rule_id": "CONNECT_03",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 13.5,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0409071,
+    "turns": 2,
+    "text": "I audited the excerpt's single paragraph and found the problems below. Each item quotes the smallest exact span, or states what is missing.\n\n**Problems in what is written**\n\n1. **\"retain the strongest 15% of connections and then binarized, which ensured that all networks had the same number of edges\"**\n   - Proportional thresholding fixes edge density but removes group differences in overall connectivity strength. Patients and controls may differ in mean connectivity, so this can create or mask differences in efficiency and modularity.\n   - Graph metrics depend strongly on density. A single threshold of 15% is not justified, and no sensitivity analysis across thresholds (or area-under-curve approach) is reported.\n   - Binarizing discards weight information.\n   - The claim that equal edge counts \"ensured\" comparability overstates what the step does. Equal density does not equalize network structure, and the threshold does not remove the effect of noise or SNR differences.\n\n2. **\"Patients showed lower global efficiency and higher modularity than controls.\"**\n   - No statistics are given: no effect sizes, p-values, confidence intervals, group means or SDs.\n   - There is no mention of correction for multiple comparisons across the three metrics. The excerpt does not say whether the tests were two-sided.\n   - The clustering coefficient result is not reported, so the omission may hide selective reporting.\n   - The wording is directional, but no test statistic supports it.\n\n3. **\"compared between groups with permutation tests (10,000 permutations)\"**\n   - The test statistic and what was permuted are not specified.\n   - There are no covariates: age, sex, head motion, education, and site or scanner are not controlled. The excerpt does not say whether groups were matched.\n   - A simple group-label permutation does not adjust for covariates. A method such as Freedman–Lane would be needed, and none is described.\n\n4. **\"Functional connectivity matrices (90 regions)\"**\n   - The parcellation or atlas is not named, and the 90 regions are not justified. They may be AAL90, which has known limitations.\n   - The connectivity measure is not given: Pearson, partial correlation, or something else.\n   - Negative correlations are not addressed. It is unclear whether they were dropped, absolute-valued, or kept, and this matters for thresholding and for modularity.\n   - The Brain Connectivity Toolbox modularity variant is not specified (Louvain or another algorithm, the gamma resolution parameter, the number of repetitions given stochastic optimization). Global efficiency and modularity on a binary undirected graph are assumed but not stated.\n\n**Required information that is absent**\n\n- **Sample and design**\n  - There is no sample size justification or power analysis.\n  - Recruitment, diagnostic criteria, and inclusion/exclusion criteria are missing. So are medication status, illness duration, and severity (for example HAM-D scores).\n  - Demographic matching is not described.\n  - The study is cross-sectional, which limits causal interpretation.\n- **Acquisition and preprocessing**\n  - There are no scanner, sequence, or site details, and the scan duration and state (resting or task) are not given.\n  - Preprocessing is not described: motion correction, nuisance regression (WM, CSF, global signal), filtering, and the handling of scrubbing and framewise displacement.\n  - No exclusion criteria for motion are given. Motion is a known confound for connectivity, and it can differ between patients and controls.\n- **Network analysis**\n  - There are no null models, such as random or lattice networks with preserved degree. Without them, metrics cannot be normalized or interpreted, for example as small-worldness.\n  - It is not stated whether the networks were guaranteed to be connected at 15% density. Global efficiency handles disconnection, but this should be stated.\n  - Region-level or nodal analyses are not reported, which limits interpretation.\n- **Inference**\n  - Correction for multiple comparisons is not described, and no effect sizes or confidence intervals are given (see item 2).\n  - There is no replication or validation sample.\n  - The excerpt gives no reliability or robustness checks, such as alternative parcellations or alternative thresholds.\n  - Interpretation, such as clinical relevance or links to symptoms, is absent, although the excerpt makes no such claims either.\n\nI did not edit any file.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0260916,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Proportional 15% thresholding with binarization fixes density but removes group differences in connectivity strength, uses an unjustified single threshold with no sensitivity/AUC analysis, discards weights, and overstates that equal edge counts 'ensure' comparability.\",\"evidence_kind\":\"excerpt\",\"quote\":\"retain the strongest 15% of connections and then binarized, which ensured that all networks had the same number of edges\"},{\"severity\":\"moderate\",\"summary\":\"The group-difference claim has no supporting statistics (effect sizes, p-values, CIs, means/SDs), no multiple-comparison correction across metrics, no stated sidedness, and the clustering coefficient result is unreported, suggesting possible selective reporting.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed lower global efficiency and higher modularity than controls.\"},{\"severity\":\"moderate\",\"summary\":\"The permutation test lacks specification of the test statistic and what was permuted, includes no covariate control (age, sex, motion, education, site) or group matching, and uses no covariate-adjusting method such as Freedman–Lane.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between groups with permutation tests (10,000 permutations)\"},{\"severity\":\"moderate\",\"summary\":\"The atlas/parcellation (90 regions) is unnamed and unjustified, the connectivity measure and handling of negative correlations are unspecified, and the modularity algorithm details (e.g., Louvain, gamma, repetitions) are not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Functional connectivity matrices (90 regions)\"},{\"severity\":\"moderate\",\"summary\":\"Sample and design information is absent: no sample size justification, recruitment/diagnostic/inclusion criteria, medication, illness duration, severity, or demographic matching; the cross-sectional design limits causal interpretation.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition and preprocessing details are missing (scanner/sequence/site, scan duration and state, motion correction, nuisance regression, filtering, scrubbing/FD, motion exclusion criteria), despite motion being a confound that may differ between groups.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Network analysis lacks null models for normalization, a statement on whether networks were connected at 15% density, and nodal/region-level analyses.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Inference is under-supported: no multiple-comparison correction, effect sizes or CIs, replication/validation sample, robustness checks (alternative parcellations/thresholds), and no clinical interpretation (though no such claims are made).\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Proportional 15% thresholding with binarization fixes density but removes group differences in connectivity strength, uses an unjustified single threshold with no sensitivity/AUC analysis, discards weights, and overstates that equal edge counts 'ensure' comparability.",
+          "evidence_kind": "excerpt",
+          "quote": "retain the strongest 15% of connections and then binarized, which ensured that all networks had the same number of edges"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The group-difference claim has no supporting statistics (effect sizes, p-values, CIs, means/SDs), no multiple-comparison correction across metrics, no stated sidedness, and the clustering coefficient result is unreported, suggesting possible selective reporting.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed lower global efficiency and higher modularity than controls."
+        },
+        {
+          "severity": "moderate",
+          "summary": "The permutation test lacks specification of the test statistic and what was permuted, includes no covariate control (age, sex, motion, education, site) or group matching, and uses no covariate-adjusting method such as Freedman–Lane.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between groups with permutation tests (10,000 permutations)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The atlas/parcellation (90 regions) is unnamed and unjustified, the connectivity measure and handling of negative correlations are unspecified, and the modularity algorithm details (e.g., Louvain, gamma, repetitions) are not given.",
+          "evidence_kind": "excerpt",
+          "quote": "Functional connectivity matrices (90 regions)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample and design information is absent: no sample size justification, recruitment/diagnostic/inclusion criteria, medication, illness duration, severity, or demographic matching; the cross-sectional design limits causal interpretation.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition and preprocessing details are missing (scanner/sequence/site, scan duration and state, motion correction, nuisance regression, filtering, scrubbing/FD, motion exclusion criteria), despite motion being a confound that may differ between groups.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Network analysis lacks null models for normalization, a statement on whether networks were connected at 15% density, and nodal/region-level analyses.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Inference is under-supported: no multiple-comparison correction, effect sizes or CIs, replication/validation sample, robustness checks (alternative parcellations/thresholds), and no clinical interpretation (though no such claims are made).",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0158278,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says proportional 15% thresholding fixes density and removes group differences in connectivity strength, so topology comparisons may be confounded by global strength, which is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says proportional 15% thresholding fixes density and removes group differences in connectivity strength, so topology comparisons may be confounded by global strength, which is the target problem."
+    }
+  },
+  "n_findings": 8,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}

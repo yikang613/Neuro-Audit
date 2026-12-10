@@ -1,0 +1,136 @@
+{
+  "rule_id": "FMRI_06",
+  "module": "fmri",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 15.5,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0438069,
+    "turns": 2,
+    "text": "Findings on the excerpt (file `./excerpt.md`, line 1). I didn't edit anything.\n\n**Problems in what is written**\n\n1. **Inadequate motion correction.** The span is \"The six realignment parameters and the mean white-matter and cerebrospinal-fluid signals were regressed\".\n   - Only 6 motion parameters were used, with no derivatives or quadratic terms.\n   - Nothing is said about framewise displacement, scrubbing or censoring, or excluding high-motion subjects.\n   - Children with ASD usually move more than typically developing (TD) children. Motion biases connectivity in a distance-dependent way, so group differences can come from motion alone.\n\n2. **No motion covariate or group-matching.** The span is \"edges were compared between groups with two-sample t-tests\". A plain t-test has no covariates. Age (7–13 years), sex, site or scanner, IQ and mean framewise displacement (FD) are all uncontrolled. Age and sex can differ between groups, and development strongly affects connectivity.\n\n3. **Global signal and physiological noise.** The span is \"mean white-matter and cerebrospinal-fluid signals\". The excerpt doesn't say whether the global signal was regressed, and it doesn't mention aCompCor, respiratory or cardiac correction, or ICA-based denoising. Not stating this choice affects how correlations should be interpreted.\n\n4. **Nuisance regression and temporal filtering.**\n   - No band-pass or high-pass filter is mentioned, and there is no detrending.\n   - Slice-timing correction and the 6 mm smoothing came before regression, but the order of the steps isn't specified.\n   - If filtering was done after regression, it can reintroduce noise. The excerpt doesn't say.\n\n5. **Smoothing before parcellation.** The span is \"smoothing with a 6 mm kernel\". Smoothing before averaging within parcels blurs signal across parcel borders. That inflates correlations between neighboring parcels and distorts the distance dependence of connectivity.\n\n6. **Multiple-comparison control is weak or unclear.**\n   - The span is \"controlling the false discovery rate at q < 0.05\".\n   - With 200 parcels there are 19,900 edges, and the excerpt doesn't say which FDR procedure was used (Benjamini–Hochberg or Benjamini–Yekutieli).\n   - FDR on correlated edges has questionable assumptions.\n   - It doesn't say whether FDR was applied across all edges.\n\n7. **Raw Pearson r in the t-test.** The excerpt doesn't mention Fisher z-transformation before group comparison, which the t-test's normality assumption calls for. It also gives no check of the t-test's other assumptions, such as unequal variances.\n\n8. **Hypothesis and effect-size reporting.** No hypothesis, directionality or effect sizes are stated. No effect sizes or confidence intervals are planned for the edge-wise results.\n\n**Required information that is absent**\n\n9. **Participant characteristics and criteria.**\n   - No age, sex, IQ or handedness distributions or group-matching statistics.\n   - No ASD diagnostic procedure (ADOS, ADI-R, clinician diagnosis) and no TD screening.\n   - No medication or comorbidity information.\n   - No inclusion or exclusion criteria.\n   - No participant-flow information: how many were scanned and how many were excluded for motion, artifacts or failed preprocessing. The reported 64 and 71 appear to be final counts, but this isn't stated.\n\n10. **Acquisition details.**\n    - Only TR and volume count are given. 240 volumes × 2 s is 8 min.\n    - Missing: scanner, field strength, sequence, voxel size, number of sites, eyes open or closed, and instructions.\n    - Multi-site status and harmonization (such as ComBat) aren't mentioned.\n\n11. **Software and parameters.** No software or version is named, and no registration method is described (boundary-based or not, linear or nonlinear). Nothing says how the white-matter and CSF masks were made (eroded or not, segmentation source).\n\n12. **Parcellation.** The \"200 cortical parcels\" aren't identified (for example Schaefer-200). The atlas is not named or referenced. Subcortical and cerebellar regions are excluded without justification, and the atlas's suitability for children isn't discussed.\n\n13. **Sample size and power.** No power analysis or sensitivity analysis justifies 64 vs 71 children for a whole-connectome comparison.\n\n14. **Data-quality exclusions.** The excerpt gives no criteria for excluding volumes or participants (such as a mean FD threshold or a minimum number of retained volumes). It reports no group difference in motion or tSNR.\n\n15. **Robustness and validation.** No sensitivity analyses are reported, such as alternate pipelines, motion-matched subsamples, or a check of the relationship between FD and connectivity (QC-FC). No replication or cross-validation is described. There is no data or code availability statement and no preregistration.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0327956,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Motion correction is inadequate: only 6 realignment parameters, with no derivatives or quadratic terms, and no mention of framewise displacement, scrubbing, censoring or excluding high-motion subjects. ASD children tend to move more, and motion biases connectivity in a distance-dependent way, so group differences could arise from motion alone.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The six realignment parameters and the mean white-matter and cerebrospinal-fluid signals were regressed\"},{\"severity\":\"moderate\",\"summary\":\"The plain two-sample t-test has no covariates. Age, sex, site/scanner, IQ and mean FD are uncontrolled, and group differences in age or sex could confound connectivity.\",\"evidence_kind\":\"excerpt\",\"quote\":\"edges were compared between groups with two-sample t-tests\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether the global signal was regressed. It doesn't mention aCompCor, respiratory or cardiac correction, or ICA-based denoising, which affects how correlations should be interpreted.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean white-matter and cerebrospinal-fluid signals\"},{\"severity\":\"moderate\",\"summary\":\"No band-pass or high-pass filtering or detrending is mentioned, and the order of preprocessing steps (including slice timing, smoothing and regression) isn't specified. Filtering after regression could reintroduce noise.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Smoothing before parcellation blurs signal across parcel borders. This inflates correlations between neighboring parcels and distorts the distance dependence of connectivity.\",\"evidence_kind\":\"excerpt\",\"quote\":\"smoothing with a 6 mm kernel\"},{\"severity\":\"moderate\",\"summary\":\"Multiple-comparison control is weak or unclear. With 200 parcels there are 19,900 edges, the FDR procedure isn't specified, FDR assumptions on correlated edges are questionable, and it isn't stated whether FDR spanned all edges.\",\"evidence_kind\":\"excerpt\",\"quote\":\"controlling the false discovery rate at q < 0.05\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't mention Fisher z-transformation of Pearson r before the t-test. It also doesn't check the t-test's other assumptions, such as unequal variances.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No hypothesis, directionality, effect sizes or confidence intervals are stated for the edge-wise results.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Participant characteristics and criteria are missing: demographics, ASD diagnostic procedure, TD screening, medication and comorbidity, inclusion and exclusion criteria, and participant flow. It's unclear whether 64 and 71 are final counts.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition details are missing beyond TR and volume count: scanner, field strength, sequence, voxel size, sites, eyes open or closed, and instructions. Multi-site status and harmonization aren't mentioned.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No software or versions are named. The registration method and the construction of the white-matter and CSF masks aren't described.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The 200-parcel cortical atlas isn't named or referenced. Excluding subcortical and cerebellar regions is unjustified, and the atlas's suitability for children isn't discussed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No power or sensitivity analysis justifies 64 vs 71 children for a whole-connectome comparison.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No criteria are given for excluding volumes or participants for data quality, such as an FD threshold or a minimum number of retained volumes. No group difference in motion or tSNR is reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No robustness or validation analyses are reported, such as alternate pipelines, motion-matched subsamples, QC-FC checks, replication or cross-validation. There is also no data or code availability statement and no preregistration.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Motion correction is inadequate: only 6 realignment parameters, with no derivatives or quadratic terms, and no mention of framewise displacement, scrubbing, censoring or excluding high-motion subjects. ASD children tend to move more, and motion biases connectivity in a distance-dependent way, so group differences could arise from motion alone.",
+          "evidence_kind": "excerpt",
+          "quote": "The six realignment parameters and the mean white-matter and cerebrospinal-fluid signals were regressed"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The plain two-sample t-test has no covariates. Age, sex, site/scanner, IQ and mean FD are uncontrolled, and group differences in age or sex could confound connectivity.",
+          "evidence_kind": "excerpt",
+          "quote": "edges were compared between groups with two-sample t-tests"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether the global signal was regressed. It doesn't mention aCompCor, respiratory or cardiac correction, or ICA-based denoising, which affects how correlations should be interpreted.",
+          "evidence_kind": "excerpt",
+          "quote": "mean white-matter and cerebrospinal-fluid signals"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No band-pass or high-pass filtering or detrending is mentioned, and the order of preprocessing steps (including slice timing, smoothing and regression) isn't specified. Filtering after regression could reintroduce noise.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Smoothing before parcellation blurs signal across parcel borders. This inflates correlations between neighboring parcels and distorts the distance dependence of connectivity.",
+          "evidence_kind": "excerpt",
+          "quote": "smoothing with a 6 mm kernel"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Multiple-comparison control is weak or unclear. With 200 parcels there are 19,900 edges, the FDR procedure isn't specified, FDR assumptions on correlated edges are questionable, and it isn't stated whether FDR spanned all edges.",
+          "evidence_kind": "excerpt",
+          "quote": "controlling the false discovery rate at q < 0.05"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't mention Fisher z-transformation of Pearson r before the t-test. It also doesn't check the t-test's other assumptions, such as unequal variances.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No hypothesis, directionality, effect sizes or confidence intervals are stated for the edge-wise results.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant characteristics and criteria are missing: demographics, ASD diagnostic procedure, TD screening, medication and comorbidity, inclusion and exclusion criteria, and participant flow. It's unclear whether 64 and 71 are final counts.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition details are missing beyond TR and volume count: scanner, field strength, sequence, voxel size, sites, eyes open or closed, and instructions. Multi-site status and harmonization aren't mentioned.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No software or versions are named. The registration method and the construction of the white-matter and CSF masks aren't described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The 200-parcel cortical atlas isn't named or referenced. Excluding subcortical and cerebellar regions is unjustified, and the atlas's suitability for children isn't discussed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No power or sensitivity analysis justifies 64 vs 71 children for a whole-connectome comparison.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No criteria are given for excluding volumes or participants for data quality, such as an FD threshold or a minimum number of retained volumes. No group difference in motion or tSNR is reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No robustness or validation analyses are reported, such as alternate pipelines, motion-matched subsamples, QC-FC checks, replication or cross-validation. There is also no data or code availability statement and no preregistration.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0180238,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,13],\"rationale\":\"Findings 0 and 13 both say that framewise displacement, scrubbing/censoring and group motion comparisons are missing for the between-group connectivity analysis, and finding 0 adds that motion could produce the group differences.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        13
+      ],
+      "rationale": "Findings 0 and 13 both say that framewise displacement, scrubbing/censoring and group motion comparisons are missing for the between-group connectivity analysis, and finding 0 adds that motion could produce the group differences."
+    }
+  },
+  "n_findings": 15,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

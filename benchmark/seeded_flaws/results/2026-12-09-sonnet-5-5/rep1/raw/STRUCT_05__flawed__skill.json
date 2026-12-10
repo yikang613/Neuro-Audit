@@ -1,0 +1,139 @@
+{
+  "rule_id": "STRUCT_05",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 25.8,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "panel-weights.md",
+      "reviewer-rubrics.md",
+      "rigor-pitfall-catalog.md",
+      "structural.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.16325440000000002,
+    "turns": 14,
+    "text": "I've read the skill, the pitfall catalog, the structural-MRI pack and the finding schema. The excerpt is short, so I'll run the methodology and claims passes myself and write up the findings.\n\n**Detected scope:** Methods plus a one-sentence result, in a case-control VBM study (structural T1 MRI). Source: `./excerpt.md`. I found no `.neuro-audit` profile, so I did not run the profile validator, and venue checks are `not_checked`.\n\n## Findings (all `status: candidate`)\n\n**1. Modulation status and the word \"volume\"** (STRUCT_05, major, `methods_rigor`, sufficient)\n- Quote: `without Jacobian modulation`\n- Quote: `significantly lower gray-matter volume`\n- Unmodulated VBM measures gray-matter concentration or density, not volume. The Results sentence uses \"volume\".\n- Action: either use modulated data or change the term to \"concentration/density\".\n\n**2. Parametric FWE at p < 0.05 with no method or cluster detail** (STRUCT_11 / CORE_06, major, `statistical_validity`, partial)\n- Quote: `familywise-error-corrected voxel threshold of p < 0.05`\n- The text doesn't say whether FWE comes from random-field theory or permutation. It doesn't say whether the test is one-tailed or two-tailed, or whether it covers the whole brain or a mask. It gives no explicit-mask or absolute-threshold details and doesn't count the tests.\n- Action: name the method, tails and search volume, and say whether the smoothness assumptions were checked.\n\n**3. Smoothing kernel not justified** (STRUCT_06, minor, `methods_rigor`, partial)\n- Quote: `8 mm full-width-at-half-maximum Gaussian kernel`\n- Action: state the a priori rationale, and ideally show robustness to the kernel size.\n\n**4. TIV method and group comparison missing** (STRUCT_07 / CORE_11, moderate, `reporting`, partial)\n- Quote: `with age, sex, and total intracranial volume as covariates`\n- The text doesn't say how TIV was estimated. It doesn't compare TIV, age or sex between groups, and it reports no demographics. It also omits site/scanner as a covariate.\n- Action: report the estimation method and group demographics.\n\n**5. Template not described** (STRUCT_04, moderate, `methods_rigor`)\n- Quote: `spatially normalized to MNI space with DARTEL`\n- The text doesn't say whether the DARTEL template was study-specific or built from all groups. It doesn't say whether the population suits an MNI target.\n- Action: describe how the template was built and from whom.\n\n**6. Missing information (all `evidence_kind: absence`, so no quotes)**\n\n| Missing item | Rule | Severity | Scope inspected |\n|---|---|---|---|\n| T1 motion/quality QC, with exclusions and group comparison | STRUCT_01 / STRUCT_09 | major | whole excerpt, no QC statement |\n| Registration-quality check across groups | STRUCT_03 | moderate | whole excerpt |\n| Software versions (SPM12 release, MATLAB), plus scanner, field strength and site | STRUCT_02 / STRUCT_10 | moderate | whole excerpt |\n| Sample sizes, patient diagnosis, inclusion/exclusion criteria | CORE_07 | major | whole excerpt, no n for either group |\n| Effect sizes, peak coordinates, cluster sizes, statistics and exact p-values | reporting | moderate | the Results sentence |\n\n- Hippocampus and insula are medial-temporal regions where normalization often fails. Without registration QC or an ROI check, I can't tell whether the finding is a real group difference or a registration artifact.\n\n**7. Clinical or biological claim of regional specificity** (CORE_10, minor, `biological_claim`)\n- Quote: `Patients showed significantly lower gray-matter volume in the bilateral hippocampus and the left insula.`\n- \"Patients\" is never defined, and the left-only insula result is stated without a laterality test. The claim is cross-sectional and associational, so it is bounded in that respect.\n- Action: define the patient group. Avoid implying that insula involvement is lateralized unless it is tested.\n\n## Checks that passed\n- DARTEL is a high-dimensional registration method.\n- Age, sex and TIV were entered as covariates, not as a ratio correction.\n- Smoothing FWHM and resampling resolution are stated.\n\n## `not_checked`\n- Venue compliance, because no profile exists.\n- Cross-section consistency, because there are no other sections.\n- Citation grounding, because the excerpt has no citations.\n\n## Limitations\nThe excerpt is the complete description, so most findings are absence findings. Absence findings can't be quoted, and each one rests on the scope listed above. Reviewers stayed read-only, and I edited no files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0321996,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"STRUCT_05\",\"severity\":\"major\",\"summary\":\"Data were analysed without Jacobian modulation, so the measure is gray-matter concentration/density, yet the Results call it \\\"volume\\\". Either use modulated data or change the term.\",\"evidence_kind\":\"excerpt\",\"quote\":\"without Jacobian modulation\"},{\"rule_id\":\"STRUCT_11 / CORE_06\",\"severity\":\"major\",\"summary\":\"FWE correction at p < 0.05 is given with no method (random-field theory vs permutation), tails, search volume or mask, explicit-mask or absolute-threshold details, or test count. Smoothness assumption checks are not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"familywise-error-corrected voxel threshold of p < 0.05\"},{\"rule_id\":\"STRUCT_06\",\"severity\":\"minor\",\"summary\":\"The 8 mm smoothing kernel has no a priori rationale and no robustness check across kernel sizes.\",\"evidence_kind\":\"excerpt\",\"quote\":\"8 mm full-width-at-half-maximum Gaussian kernel\"},{\"rule_id\":\"STRUCT_07 / CORE_11\",\"severity\":\"moderate\",\"summary\":\"The TIV estimation method is not given. There is no group comparison of TIV, age or sex, no demographics, and no site/scanner covariate.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age, sex, and total intracranial volume as covariates\"},{\"rule_id\":\"STRUCT_04\",\"severity\":\"moderate\",\"summary\":\"The DARTEL template is not described: it is unclear whether it was study-specific or built from all groups, and whether an MNI target suits the population.\",\"evidence_kind\":\"excerpt\",\"quote\":\"spatially normalized to MNI space with DARTEL\"},{\"rule_id\":\"STRUCT_01 / STRUCT_09\",\"severity\":\"major\",\"summary\":\"There is no T1 motion/quality QC statement, no exclusions reported, and no group comparison of QC.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_03\",\"severity\":\"moderate\",\"summary\":\"There is no registration-quality check across groups. This matters because hippocampus and insula are regions where normalization often fails, so an artifact cannot be ruled out.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_02 / STRUCT_10\",\"severity\":\"moderate\",\"summary\":\"Software versions (SPM12 release, MATLAB), scanner, field strength and site are not reported.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_07\",\"severity\":\"major\",\"summary\":\"Sample sizes for both groups, patient diagnosis, and inclusion/exclusion criteria are missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The Results sentence gives no effect sizes, peak coordinates, cluster sizes, statistics or exact p-values.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_10\",\"severity\":\"minor\",\"summary\":\"\\\"Patients\\\" is never defined, and the left-only insula finding is stated without a laterality test. The claim is cross-sectional and associational, so it is bounded in that respect.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed significantly lower gray-matter volume in the bilateral hippocampus and the left insula.\"}],\"not_checked\":[\"Venue compliance, because no profile exists\",\"Cross-section consistency, because there are no other sections\",\"Citation grounding, because the excerpt has no citations\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "STRUCT_05",
+          "severity": "major",
+          "summary": "Data were analysed without Jacobian modulation, so the measure is gray-matter concentration/density, yet the Results call it \"volume\". Either use modulated data or change the term.",
+          "evidence_kind": "excerpt",
+          "quote": "without Jacobian modulation"
+        },
+        {
+          "rule_id": "STRUCT_11 / CORE_06",
+          "severity": "major",
+          "summary": "FWE correction at p < 0.05 is given with no method (random-field theory vs permutation), tails, search volume or mask, explicit-mask or absolute-threshold details, or test count. Smoothness assumption checks are not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "familywise-error-corrected voxel threshold of p < 0.05"
+        },
+        {
+          "rule_id": "STRUCT_06",
+          "severity": "minor",
+          "summary": "The 8 mm smoothing kernel has no a priori rationale and no robustness check across kernel sizes.",
+          "evidence_kind": "excerpt",
+          "quote": "8 mm full-width-at-half-maximum Gaussian kernel"
+        },
+        {
+          "rule_id": "STRUCT_07 / CORE_11",
+          "severity": "moderate",
+          "summary": "The TIV estimation method is not given. There is no group comparison of TIV, age or sex, no demographics, and no site/scanner covariate.",
+          "evidence_kind": "excerpt",
+          "quote": "with age, sex, and total intracranial volume as covariates"
+        },
+        {
+          "rule_id": "STRUCT_04",
+          "severity": "moderate",
+          "summary": "The DARTEL template is not described: it is unclear whether it was study-specific or built from all groups, and whether an MNI target suits the population.",
+          "evidence_kind": "excerpt",
+          "quote": "spatially normalized to MNI space with DARTEL"
+        },
+        {
+          "rule_id": "STRUCT_01 / STRUCT_09",
+          "severity": "major",
+          "summary": "There is no T1 motion/quality QC statement, no exclusions reported, and no group comparison of QC.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_03",
+          "severity": "moderate",
+          "summary": "There is no registration-quality check across groups. This matters because hippocampus and insula are regions where normalization often fails, so an artifact cannot be ruled out.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_02 / STRUCT_10",
+          "severity": "moderate",
+          "summary": "Software versions (SPM12 release, MATLAB), scanner, field strength and site are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_07",
+          "severity": "major",
+          "summary": "Sample sizes for both groups, patient diagnosis, and inclusion/exclusion criteria are missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The Results sentence gives no effect sizes, peak coordinates, cluster sizes, statistics or exact p-values.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_10",
+          "severity": "minor",
+          "summary": "\"Patients\" is never defined, and the left-only insula finding is stated without a laterality test. The claim is cross-sectional and associational, so it is bounded in that respect.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed significantly lower gray-matter volume in the bilateral hippocampus and the left insula."
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no profile exists",
+        "Cross-section consistency, because there are no other sections",
+        "Citation grounding, because the excerpt has no citations"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0156878,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says the data were analysed without Jacobian modulation, so the measure is gray-matter concentration/density, yet the Results call it \\\"volume\\\", which is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says the data were analysed without Jacobian modulation, so the measure is gray-matter concentration/density, yet the Results call it \"volume\", which is the target problem."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": true
+}

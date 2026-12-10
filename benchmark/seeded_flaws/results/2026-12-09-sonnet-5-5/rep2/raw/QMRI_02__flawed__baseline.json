@@ -1,0 +1,155 @@
+{
+  "rule_id": "QMRI_02",
+  "module": "qmri-denoising",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 16.5,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0443411,
+    "turns": 2,
+    "text": "**Audit of excerpt.md: candidate findings**\n\n**A. Problems in what is written**\n\n1. **\"Noise was treated as additive, zero-mean, and Gaussian\"**\n   - Magnitude DWI noise is Rician (non-central chi with multiple coils). It is not zero-mean Gaussian.\n   - At SNR ≈ 2 the departure is severe, and the noise floor biases the signal upward.\n   - GRAPPA with R = 2 and 32 channels makes the noise spatially varying and non-stationary (g-factor). Coil combination, whether sum-of-squares or adaptive, adds further non-Gaussianity and spatial correlation.\n   - An MSE loss on magnitude data therefore learns a biased target.\n\n2. **\"mean-squared-error loss between pairs of independently acquired noisy repetitions\"**\n   - This is a Noise2Noise-type setup. It only recovers the clean signal if the noise is zero-mean and independent between repetitions, and the underlying signal is identical.\n   - With Rician noise the expected noisy target is not the clean signal, so the network learns the biased mean.\n   - Motion, eddy-current distortion, and physiological variation between repetitions violate the identical-signal assumption.\n   - The excerpt doesn't say whether the repetitions were registered or how they were acquired.\n\n3. **\"Performance was evaluated on the b = 3000 s/mm² shell\"**\n   - It is unclear whether the evaluation data were held out from training. There is no train/validation/test split and no subject-level separation.\n   - Evaluating on the same shell and repetitions used for training would be circular.\n   - Evaluating on a single shell does not show generalization to other b-values.\n\n4. **\"mean white-matter signal-to-noise ratio was approximately 2\"**\n   - The SNR is vague (\"approximately\"), and the estimation method is not given.\n   - At SNR ≈ 2 Rician bias is large, so any SNR estimate is itself biased.\n   - The white-matter mask and its definition are unspecified.\n\n5. **\"Denoising increased the apparent signal-to-noise ratio of this shell by a factor of 2.8\"**\n   - \"Apparent\" SNR is not a validity metric. Smoothing or bias can raise it without recovering the true signal.\n   - It is not stated how SNR was measured after denoising. Noise estimated from the denoised images is unreliable, because the residual is no longer noise-like.\n   - No variability (CI, SD, per-subject values), no test, and no sample size are given.\n   - Reporting a single factor of 2.8 with no uncertainty is unsupported.\n   - A gain this large from a denoiser (more than √2 from simply averaging two repetitions) suggests spatial blurring or a bias risk, and this is not examined.\n\n6. **\"mean kurtosis was subsequently estimated from the denoised magnitude images\"**\n   - Kurtosis is sensitive to noise floor and Rician bias. Denoising can systematically bias MK, typically by lowering it through smoothing or raising it through a residual floor.\n   - No validation of MK accuracy is reported. There is no ground truth, no comparison with non-denoised or averaged data, no test–retest, and no comparison with other denoisers (e.g., MP-PCA, patch2self).\n   - The MK fitting method is not given (estimator, constraints, b-value set, other shells, gradient directions).\n   - Using the same data for both denoising and the downstream fit adds a circularity concern. Denoising across the repetitions could also induce correlation between data and fit.\n\n7. **Overall claim.** The excerpt reports SNR gain as the performance outcome, but the scientifically relevant outcomes (bias, fidelity, microstructural parameter accuracy) are not evaluated.\n\n**B. Required information that is absent**\n\n- Network architecture, input and output dimensionality (2D, 3D, or q-space), and training hyperparameters.\n- Optimizer, epochs, patch size, and the stopping and validation criteria.\n- Training data: number of subjects, population, scanner and field strength, protocol (TE/TR, resolution, directions, number of repetitions per b-value, other shells), and the train/validation/test split.\n- Whether the training and test sets overlap, either by subject or by acquisition.\n- Ethics and consent for the human data.\n- Preprocessing: registration, motion and eddy correction, Gibbs-ringing removal, order relative to denoising, and the coil combination method.\n- Noise characterization: how the noise distribution was verified, and whether Rician correction or a noise-floor treatment was applied.\n- SNR definition and method, including the ROI, the noise estimate, and whether it was measured before and after denoising.\n- Baseline comparisons: no-denoising, simple averaging of repetitions, and established denoisers (MP-PCA, NLM, Patch2Self).\n- Statistical analysis: sample size, variability, and tests for the 2.8× gain and for MK differences.\n- MK estimation details (software, model, fit, outlier handling).\n- Code and data availability.\n- Any ground-truth or test–retest reproducibility evaluation, and checks for artifacts such as blurring, loss of resolution, or hallucinated structure.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.034559599999999996,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Magnitude DWI noise is Rician/non-central chi and spatially varying (GRAPPA g-factor, coil combination), not additive zero-mean Gaussian. At SNR≈2 the departure is severe, so an MSE loss learns a biased target.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Noise was treated as additive, zero-mean, and Gaussian\"},{\"severity\":\"moderate\",\"summary\":\"The Noise2Noise-type setup recovers the clean signal only if noise is zero-mean and independent and the signal is identical across repetitions. Rician bias, and motion, eddy-current and physiological variation violate this, and registration and acquisition of repetitions are not described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean-squared-error loss between pairs of independently acquired noisy repetitions\"},{\"severity\":\"moderate\",\"summary\":\"It is unclear whether evaluation data were held out from training. There is no train/validation/test split or subject-level separation, so evaluation may be circular. A single shell also doesn't show generalization to other b-values.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Performance was evaluated on the b = 3000 s/mm² shell\"},{\"severity\":\"moderate\",\"summary\":\"The SNR is vague and its estimation method is not given. Rician bias at SNR≈2 biases any estimate, and the white-matter mask is unspecified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean white-matter signal-to-noise ratio was approximately 2\"},{\"severity\":\"moderate\",\"summary\":\"Apparent SNR is not a validity metric, since smoothing or bias can raise it. How SNR was measured after denoising is not stated, and no variability, test or sample size is given for the 2.8× factor. A gain above √2 suggests blurring or bias that is not examined.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Denoising increased the apparent signal-to-noise ratio of this shell by a factor of 2.8\"},{\"severity\":\"moderate\",\"summary\":\"Kurtosis is sensitive to noise floor and Rician bias, and denoising can bias MK. No MK accuracy validation, baseline comparisons or fitting details are reported. Using the same data for denoising and the downstream fit adds a circularity concern.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean kurtosis was subsequently estimated from the denoised magnitude images\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt reports SNR gain as the performance outcome. It does not evaluate the scientifically relevant outcomes: bias, fidelity and microstructural parameter accuracy.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Network architecture, input/output dimensionality and training hyperparameters (optimizer, epochs, patch size, stopping and validation criteria) are missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Training data details are missing: number of subjects, population, scanner and field strength, protocol, and the train/validation/test split. Whether training and test sets overlap is also not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Ethics and consent information for the human data is missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing is not described: registration, motion and eddy correction, Gibbs-ringing removal, order relative to denoising, and coil combination method.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no noise characterization: how the noise distribution was verified, and whether Rician correction or noise-floor treatment was applied.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The SNR definition and method are missing, including the ROI, the noise estimate, and whether SNR was measured before and after denoising.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There are no baseline comparisons: no-denoising, simple averaging of repetitions, or established denoisers such as MP-PCA, NLM and Patch2Self.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Statistical analysis is missing: sample size, variability, and tests for the 2.8× gain and for MK differences.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"MK estimation details are missing: software, model, fit and outlier handling.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Code and data availability is not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no ground-truth or test–retest reproducibility evaluation, and no checks for artifacts such as blurring, loss of resolution or hallucinated structure.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Magnitude DWI noise is Rician/non-central chi and spatially varying (GRAPPA g-factor, coil combination), not additive zero-mean Gaussian. At SNR≈2 the departure is severe, so an MSE loss learns a biased target.",
+          "evidence_kind": "excerpt",
+          "quote": "Noise was treated as additive, zero-mean, and Gaussian"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The Noise2Noise-type setup recovers the clean signal only if noise is zero-mean and independent and the signal is identical across repetitions. Rician bias, and motion, eddy-current and physiological variation violate this, and registration and acquisition of repetitions are not described.",
+          "evidence_kind": "excerpt",
+          "quote": "mean-squared-error loss between pairs of independently acquired noisy repetitions"
+        },
+        {
+          "severity": "moderate",
+          "summary": "It is unclear whether evaluation data were held out from training. There is no train/validation/test split or subject-level separation, so evaluation may be circular. A single shell also doesn't show generalization to other b-values.",
+          "evidence_kind": "excerpt",
+          "quote": "Performance was evaluated on the b = 3000 s/mm² shell"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The SNR is vague and its estimation method is not given. Rician bias at SNR≈2 biases any estimate, and the white-matter mask is unspecified.",
+          "evidence_kind": "excerpt",
+          "quote": "mean white-matter signal-to-noise ratio was approximately 2"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Apparent SNR is not a validity metric, since smoothing or bias can raise it. How SNR was measured after denoising is not stated, and no variability, test or sample size is given for the 2.8× factor. A gain above √2 suggests blurring or bias that is not examined.",
+          "evidence_kind": "excerpt",
+          "quote": "Denoising increased the apparent signal-to-noise ratio of this shell by a factor of 2.8"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Kurtosis is sensitive to noise floor and Rician bias, and denoising can bias MK. No MK accuracy validation, baseline comparisons or fitting details are reported. Using the same data for denoising and the downstream fit adds a circularity concern.",
+          "evidence_kind": "excerpt",
+          "quote": "mean kurtosis was subsequently estimated from the denoised magnitude images"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt reports SNR gain as the performance outcome. It does not evaluate the scientifically relevant outcomes: bias, fidelity and microstructural parameter accuracy.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Network architecture, input/output dimensionality and training hyperparameters (optimizer, epochs, patch size, stopping and validation criteria) are missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Training data details are missing: number of subjects, population, scanner and field strength, protocol, and the train/validation/test split. Whether training and test sets overlap is also not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Ethics and consent information for the human data is missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing is not described: registration, motion and eddy correction, Gibbs-ringing removal, order relative to denoising, and coil combination method.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no noise characterization: how the noise distribution was verified, and whether Rician correction or noise-floor treatment was applied.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The SNR definition and method are missing, including the ROI, the noise estimate, and whether SNR was measured before and after denoising.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There are no baseline comparisons: no-denoising, simple averaging of repetitions, or established denoisers such as MP-PCA, NLM and Patch2Self.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Statistical analysis is missing: sample size, variability, and tests for the 2.8× gain and for MK differences.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "MK estimation details are missing: software, model, fit and outlier handling.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Code and data availability is not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no ground-truth or test–retest reproducibility evaluation, and no checks for artifacts such as blurring, loss of resolution or hallucinated structure.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0189438,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1,3,5,11],\"rationale\":\"Finding 0 directly states that magnitude DWI noise is Rician/non-central chi rather than zero-mean Gaussian and that this biases the MSE-trained denoiser. Findings 1, 3, 5 and 11 also flag the unmodelled Rician bias or noise floor and its effect on the denoiser, SNR and kurtosis.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1,
+        3,
+        5,
+        11
+      ],
+      "rationale": "Finding 0 directly states that magnitude DWI noise is Rician/non-central chi rather than zero-mean Gaussian and that this biases the MSE-trained denoiser. Findings 1, 3, 5 and 11 also flag the unmodelled Rician bias or noise floor and its effect on the denoiser, SNR and kurtosis."
+    }
+  },
+  "n_findings": 18,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

@@ -1,0 +1,166 @@
+{
+  "rule_id": "DMRI_08",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 42.4,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "dmri.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "neuro-invariants.md",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md",
+      "workflow.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.209707,
+    "turns": 14,
+    "text": "Status: I read the skill workflow, the finding schema, the pitfall catalog, and the connectomics and dMRI modules. I ran the method and coherence checks myself, because the excerpt is a single Methods paragraph. The style pass is deliberately left out; it's listed under not_checked below. I made no edits.\n\n## Scope detected\n- **Artifact:** `excerpt.md`, one Methods paragraph.\n- **Modality:** diffusion MRI structural connectomics (CSD, ACT, SIFT2, graph metrics), patient vs control.\n- **Profiles:** no `.neuro-audit/` profile was supplied, so venue checks are `not_checked`.\n- **Panel:** method and coherence. Biology is skipped for Methods per `panel-weights.md`.\n\nRule IDs below come from the shared pitfall catalog (core and connectomics/dMRI modules) and are named here. I did not check them against `rules.json`. All findings have `status: candidate`.\n\n## Findings\n\n| # | finding_id | Category / severity | Evidence |\n|---|---|---|---|\n| 1 | `conn-consistency-threshold-groups` | statistical_validity / major | **excerpt:** \"A consistency-based threshold retained the connections present in at least 60% of participants\" |\n| 2 | `conn-density-sweep-unspecified` | methods_rigor / major | **excerpt:** \"all analyses were repeated at network densities from 10% to 30%\" |\n| 3 | `conn-comparison-unspecified` | statistical_validity / major | **excerpt:** \"compared between patients and controls\" |\n| 4 | `conn-multiplicity-absent` | statistical_validity / major | **absence** (core #6, CONN-5) |\n| 5 | `conn-confounds-absent` | statistical_validity / major | **absence** (core #9, #11; DMRI-7; CONN-11) |\n| 6 | `conn-density-confound-absent` | statistical_validity / major | **absence** (CONN-3) |\n| 7 | `conn-atlas-unnamed` | reporting / moderate | **excerpt:** \"the 84 regions\" |\n| 8 | `dmri-sift2-length-claim` | methods_rigor / moderate | **excerpt:** \"Because raw streamline counts are biased by bundle length and seeding, each streamline was assigned a weight with SIFT2\" |\n| 9 | `dmri-sift2-mu-absent` | methods_rigor / moderate | **excerpt:** \"the sum of the SIFT2 weights of the streamlines joining them\" |\n| 10 | `dmri-tractography-params-absent` | reporting / major | **excerpt:** \"seeded throughout the white matter\" |\n| 11 | `dmri-preproc-acquisition-absent` | reporting / major | **absence** (DMRI-2, DMRI-5, DMRI-6) |\n| 12 | `conn-metric-definition-absent` | reporting / moderate | **excerpt:** \"Nodal strength and global efficiency were computed from the resulting weighted matrices\" |\n| 13 | `cohort-absent` | reporting / major | **absence** (core #2, #7) |\n| 14 | `conn-fp-control-limited` | methods_rigor / minor | **excerpt:** \"anatomically constrained probabilistic tractography\" |\n\n**Summary and suggested action for each finding**\n\n1. **Consistency threshold.**\n   - It does not say whether the 60% rule is applied to all participants pooled or within each group.\n   - Pooling means the edge mask is built from the same data later used to compare groups. A group-specific mask would instead build in group differences in density.\n   - The 60% cutoff is not justified, and \"present\" is not defined (weight greater than 0, or a streamline-count minimum).\n   - Action: state the pooling, define \"present\", and justify the cutoff.\n2. **Density sweep.**\n   - A fixed 60% consistency threshold gives an emergent density. It is unclear how that combines with the 10–30% \"network densities\".\n   - The step size, the thresholding scheme (proportional or absolute), and the criterion for calling results robust are missing.\n   - Proportional thresholding is known to create artefactual group differences when overall connectivity differs (CONN-2, CONN-3).\n   - Action: state the scheme and the step size, and state how consistency across densities was judged.\n3. **Comparison.** No test, model, or null is named for either measure. Say whether the test was a t-test, a permutation test, or a general linear model.\n4. **Multiplicity.** There are 84 nodal-strength tests plus the global metric across a density sweep, and no correction or test count is given.\n   - **Scope inspected:** the entire excerpt, one paragraph.\n   - Action: name the correction (for example FDR or permutation FWE) and the number of tests.\n5. **Confounds.**\n   - No age, sex, or intracranial-volume covariates are mentioned.\n   - No between-group dMRI motion or quality comparison is mentioned.\n   - Streamline yield or edge count is not shown to be unconfounded.\n6. **Density confound.**\n   - There is no comparison of overall strength or density between groups.\n   - There is no statement that topological differences survive after covarying for it.\n7. **Atlas.** The parcellation is not named, so the 84-node atlas, its justification, and any robustness to an alternative parcellation or node scale are unknown (CONN-1).\n8. **SIFT2 and length bias.**\n   - SIFT2 addresses reconstruction and seeding bias. It does not by itself remove the length bias.\n   - The sentence implies it does. State the residual length bias, or add a length correction or a sensitivity check.\n9. **SIFT2 scaling.**\n   - It is not stated whether the per-subject proportionality coefficient (μ) was applied.\n   - Without it, summed weights are not comparable across participants.\n   - The streamline-to-region assignment rule is also missing.\n10. **Tractography parameters.**\n    - Not reported: algorithm, software and version, step size, curvature angle, length limits, cutoff, the tissue-segmentation source, and the response-function estimation method.\n    - Seeding is vaguely described. It is unclear whether this means a gray-matter/white-matter interface or dynamic seeding.\n11. **Preprocessing and acquisition.**\n    - Not reported: b-values, number of shells and directions, scanner, denoising, Gibbs-ringing removal, eddy and motion correction, susceptibility correction, b-vector rotation, and gradient-nonlinearity handling.\n    - **Scope inspected:** the entire excerpt, one paragraph.\n12. **Graph metrics.**\n    - The efficiency definition, the weight normalization, the toolbox and version, and the distance transform (inverse weight) are missing.\n    - Whether strength was normalized to a network-level quantity is also missing.\n13. **Cohort.**\n    - Group sizes, diagnosis, recruitment, inclusion and exclusion criteria, and site or harmonization are absent.\n    - Without them, power and site-by-group confounding cannot be assessed.\n14. **False-positive control.**\n    - ACT plus consensus thresholding gives some false-positive control.\n    - There is no acknowledgement of residual false-positive risk or its effect on graph metrics (DMRI-1).\n    - This is a low-priority note.\n\n## Checks that passed\n- Streamline counts are not used raw. SIFT2 weighting is applied (DMRI-8, CONN-12).\n- The edge threshold is neither a single arbitrary value nor binarized. A sensitivity sweep is stated, though it is under-specified (see finding 2).\n- The paragraph has no causal or biomarker overclaim.\n- Tractography uses an anatomical constraint (ACT).\n\n## Agreements and disagreements\n- The method and coherence passes were run as one sequential pass by me. They did not conflict, so there is no disagreement to report.\n- Finding 2 can be read as either a stated robustness check that passes or an under-specified one that fails. I list it as a candidate.\n\n## not_checked\n- Venue compliance, because there is no profile.\n- Style.\n- Cross-section coherence, since there are no other sections to compare.\n- Biology.\n- Any claim about results.\n- Whether the cutoff percentages are appropriate for this cohort (an out-of-scope judgment).\n\n## Data sufficiency\nPartial. This is a single paragraph with no results, no cohort description, and no other sections. The absence findings (4, 5, 6, 11, 13) rest on the stated assumption that the excerpt is the complete description of the analysis. If other Methods text exists, they should be dismissed.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0393716,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"conn-consistency-threshold-groups\",\"severity\":\"major\",\"summary\":\"Unclear whether the 60% consistency rule is applied pooled or per group; pooling uses the same data later compared, group-specific masks build in density differences. Cutoff unjustified and 'present' undefined.\",\"evidence_kind\":\"excerpt\",\"quote\":\"A consistency-based threshold retained the connections present in at least 60% of participants\"},{\"rule_id\":\"conn-density-sweep-unspecified\",\"severity\":\"major\",\"summary\":\"Density sweep is under-specified: how fixed consistency threshold combines with 10–30% densities, step size, thresholding scheme, and robustness criterion are missing; proportional thresholding can create artefactual group differences.\",\"evidence_kind\":\"excerpt\",\"quote\":\"all analyses were repeated at network densities from 10% to 30%\"},{\"rule_id\":\"conn-comparison-unspecified\",\"severity\":\"major\",\"summary\":\"No test, model, or null is named for the group comparison of either measure.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between patients and controls\"},{\"rule_id\":\"conn-multiplicity-absent\",\"severity\":\"major\",\"summary\":\"84 nodal tests plus global metric across a density sweep, with no multiple-comparison correction or test count given.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"conn-confounds-absent\",\"severity\":\"major\",\"summary\":\"No covariates (age, sex, ICV), no between-group dMRI motion/quality comparison, and no showing that streamline yield or edge count is unconfounded.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"conn-density-confound-absent\",\"severity\":\"major\",\"summary\":\"No comparison of overall strength or density between groups, and no statement that topological differences survive covarying for it.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"conn-atlas-unnamed\",\"severity\":\"moderate\",\"summary\":\"Parcellation is not named; the 84-node atlas, its justification, and robustness to alternative parcellations or scales are unknown.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the 84 regions\"},{\"rule_id\":\"dmri-sift2-length-claim\",\"severity\":\"moderate\",\"summary\":\"SIFT2 addresses reconstruction and seeding bias but does not by itself remove length bias; the sentence implies it does. Residual length bias should be stated or a correction/sensitivity check added.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Because raw streamline counts are biased by bundle length and seeding, each streamline was assigned a weight with SIFT2\"},{\"rule_id\":\"dmri-sift2-mu-absent\",\"severity\":\"moderate\",\"summary\":\"Not stated whether per-subject proportionality coefficient (μ) was applied, so summed weights may not be comparable across participants; streamline-to-region assignment rule also missing.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the sum of the SIFT2 weights of the streamlines joining them\"},{\"rule_id\":\"dmri-tractography-params-absent\",\"severity\":\"major\",\"summary\":\"Tractography parameters not reported (algorithm, software/version, step size, angle, length limits, cutoff, tissue segmentation, response function); seeding vaguely described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"seeded throughout the white matter\"},{\"rule_id\":\"dmri-preproc-acquisition-absent\",\"severity\":\"major\",\"summary\":\"Acquisition and preprocessing details absent: b-values, shells, directions, scanner, denoising, Gibbs removal, eddy/motion/susceptibility correction, b-vector rotation, gradient nonlinearity.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"conn-metric-definition-absent\",\"severity\":\"moderate\",\"summary\":\"Graph metric definitions missing: efficiency definition, weight normalization, toolbox/version, distance transform, and whether strength was normalized.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Nodal strength and global efficiency were computed from the resulting weighted matrices\"},{\"rule_id\":\"cohort-absent\",\"severity\":\"major\",\"summary\":\"Group sizes, diagnosis, recruitment, inclusion/exclusion criteria, and site/harmonization are absent, so power and site-by-group confounding cannot be assessed.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"conn-fp-control-limited\",\"severity\":\"minor\",\"summary\":\"ACT plus consensus thresholding gives some false-positive control, but residual false-positive risk and its effect on graph metrics are not acknowledged. Low priority.\",\"evidence_kind\":\"excerpt\",\"quote\":\"anatomically constrained probabilistic tractography\"}],\"not_checked\":[\"Venue compliance (no profile supplied)\",\"Style\",\"Cross-section coherence (no other sections)\",\"Biology\",\"Any claim about results\",\"Whether the cutoff percentages are appropriate for this cohort\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "conn-consistency-threshold-groups",
+          "severity": "major",
+          "summary": "Unclear whether the 60% consistency rule is applied pooled or per group; pooling uses the same data later compared, group-specific masks build in density differences. Cutoff unjustified and 'present' undefined.",
+          "evidence_kind": "excerpt",
+          "quote": "A consistency-based threshold retained the connections present in at least 60% of participants"
+        },
+        {
+          "rule_id": "conn-density-sweep-unspecified",
+          "severity": "major",
+          "summary": "Density sweep is under-specified: how fixed consistency threshold combines with 10–30% densities, step size, thresholding scheme, and robustness criterion are missing; proportional thresholding can create artefactual group differences.",
+          "evidence_kind": "excerpt",
+          "quote": "all analyses were repeated at network densities from 10% to 30%"
+        },
+        {
+          "rule_id": "conn-comparison-unspecified",
+          "severity": "major",
+          "summary": "No test, model, or null is named for the group comparison of either measure.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between patients and controls"
+        },
+        {
+          "rule_id": "conn-multiplicity-absent",
+          "severity": "major",
+          "summary": "84 nodal tests plus global metric across a density sweep, with no multiple-comparison correction or test count given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "conn-confounds-absent",
+          "severity": "major",
+          "summary": "No covariates (age, sex, ICV), no between-group dMRI motion/quality comparison, and no showing that streamline yield or edge count is unconfounded.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "conn-density-confound-absent",
+          "severity": "major",
+          "summary": "No comparison of overall strength or density between groups, and no statement that topological differences survive covarying for it.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "conn-atlas-unnamed",
+          "severity": "moderate",
+          "summary": "Parcellation is not named; the 84-node atlas, its justification, and robustness to alternative parcellations or scales are unknown.",
+          "evidence_kind": "excerpt",
+          "quote": "the 84 regions"
+        },
+        {
+          "rule_id": "dmri-sift2-length-claim",
+          "severity": "moderate",
+          "summary": "SIFT2 addresses reconstruction and seeding bias but does not by itself remove length bias; the sentence implies it does. Residual length bias should be stated or a correction/sensitivity check added.",
+          "evidence_kind": "excerpt",
+          "quote": "Because raw streamline counts are biased by bundle length and seeding, each streamline was assigned a weight with SIFT2"
+        },
+        {
+          "rule_id": "dmri-sift2-mu-absent",
+          "severity": "moderate",
+          "summary": "Not stated whether per-subject proportionality coefficient (μ) was applied, so summed weights may not be comparable across participants; streamline-to-region assignment rule also missing.",
+          "evidence_kind": "excerpt",
+          "quote": "the sum of the SIFT2 weights of the streamlines joining them"
+        },
+        {
+          "rule_id": "dmri-tractography-params-absent",
+          "severity": "major",
+          "summary": "Tractography parameters not reported (algorithm, software/version, step size, angle, length limits, cutoff, tissue segmentation, response function); seeding vaguely described.",
+          "evidence_kind": "excerpt",
+          "quote": "seeded throughout the white matter"
+        },
+        {
+          "rule_id": "dmri-preproc-acquisition-absent",
+          "severity": "major",
+          "summary": "Acquisition and preprocessing details absent: b-values, shells, directions, scanner, denoising, Gibbs removal, eddy/motion/susceptibility correction, b-vector rotation, gradient nonlinearity.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "conn-metric-definition-absent",
+          "severity": "moderate",
+          "summary": "Graph metric definitions missing: efficiency definition, weight normalization, toolbox/version, distance transform, and whether strength was normalized.",
+          "evidence_kind": "excerpt",
+          "quote": "Nodal strength and global efficiency were computed from the resulting weighted matrices"
+        },
+        {
+          "rule_id": "cohort-absent",
+          "severity": "major",
+          "summary": "Group sizes, diagnosis, recruitment, inclusion/exclusion criteria, and site/harmonization are absent, so power and site-by-group confounding cannot be assessed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "conn-fp-control-limited",
+          "severity": "minor",
+          "summary": "ACT plus consensus thresholding gives some false-positive control, but residual false-positive risk and its effect on graph metrics are not acknowledged. Low priority.",
+          "evidence_kind": "excerpt",
+          "quote": "anatomically constrained probabilistic tractography"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance (no profile supplied)",
+        "Style",
+        "Cross-section coherence (no other sections)",
+        "Biology",
+        "Any claim about results",
+        "Whether the cutoff percentages are appropriate for this cohort"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 4.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0198898,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,7],\"rationale\":\"Finding 0 says the 60% consistency cutoff is unjustified, which matches the arbitrary-threshold half of the target, and finding 7 says SIFT2 alone leaves length bias uncorrected, which matches the streamline-count bias half.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        7
+      ],
+      "rationale": "Finding 0 says the 60% consistency cutoff is unjustified, which matches the arbitrary-threshold half of the target, and finding 7 says SIFT2 alone leaves length bias uncorrected, which matches the streamline-count bias half."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 9,
+  "n_quotes_verbatim": 9,
+  "rule_id_cited": false
+}

@@ -1,0 +1,159 @@
+{
+  "rule_id": "CONNECT_06",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 15.3,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0413847,
+    "turns": 2,
+    "text": "Audit of `excerpt.md`. I'm reporting every candidate finding. Quoted spans are exact.\n\n## Problems in what is written\n\n1. **\"the small-world index was calculated as the ratio C/L\"**\n   - This is not the standard small-world index. The standard index is sigma = (C/C_rand)/(L/L_rand), or omega, and both normalize against null networks.\n   - Raw C/L has no reference to a null model. It rises with density and network size, and it is not interpretable as small-worldness.\n\n2. **\"Networks in both groups had a high clustering coefficient and a short path length, indicating small-world organization\"**\n   - \"High\" and \"short\" are never defined against anything. No random or lattice null is used and no threshold is given. The small-world claim is therefore unsupported.\n   - No values are reported.\n\n3. **\"the rich-club coefficient exceeded 0.8 for k above 22, indicating a rich club\"**\n   - The raw rich-club coefficient is not normalized against random networks that preserve the degree sequence. Raw phi(k) rises with k even in random networks.\n   - Without a normalized coefficient (phi_norm > 1), no permutation test and no p-value, the claim of a rich club is unsupported.\n   - 0.8 is an arbitrary criterion.\n\n4. **\"binarized at a density of 12%\"**\n   - Analyzing a single density is arbitrary, and no sensitivity analysis across densities is described. The justification for 12% is missing.\n   - Fixed-density thresholding forces equal edge counts across participants. This can introduce spurious group differences in topology, and it discards connection-strength information.\n\n5. **\"degree thresholds k from 10 to 30\"**\n   - The range is not justified. At 12% density across 114 nodes, the mean degree is about 13.6, so k = 10 to 30 may include few or no nodes at the upper end.\n   - Rich-club coefficients at high k are computed on very few nodes and are unstable. The text does not address this.\n   - The \"k above 22\" result may rest on tiny subgraphs.\n\n6. **\"as the density of connections among nodes with degree greater than k\"**\n   - This is ambiguous. Standard rich-club analysis uses the degree strictly greater than k, but the formula is not given.\n   - Whether degree is computed on the full network is not stated.\n\n7. **\"Networks in both groups\"**\n   - Groups are mentioned here for the first time. The excerpt never defines them, gives sample sizes, or describes any group comparison.\n   - No statistical test, effect size, or multiple-comparison correction is reported for any group contrast, including for the k-wise rich-club tests.\n   - The excerpt claims both groups show the same properties but gives no group-level data.\n\n## Required information that is absent\n\n- **Network construction.** The excerpt doesn't say what modality (diffusion MRI or other) was used or which tractography algorithm. It also omits the edge definition (streamline count, FA, and so on) and any edge weighting or normalization.\n- **Parcellation.** \"114 regions\" is not tied to a named atlas, and the cortical and subcortical composition is not given.\n- **Preprocessing.** There is no mention of motion or distortion correction or of QC and exclusion criteria.\n- **Acquisition.** No scanner, b-values, directions, or resolution are given.\n- **Edge-level handling.** The excerpt does not explain how spurious connections are handled. It also doesn't say how disconnected nodes and components were handled when computing L, which is infinite for disconnected graphs. Whether the largest connected component, harmonic mean, or efficiency was used is unstated.\n- **Definition of C and L.** The excerpt doesn't say whether C is global or mean local clustering, or how L is averaged.\n- **Software and toolbox.** None is named (for example BCT or NetworkX), and neither are versions.\n- **Confounds.** Covariates such as age, sex, head motion, total brain volume, or site are not mentioned. This matters because they can affect connectivity density and graph metrics.\n- **Null models.** The number of random networks, the rewiring procedure, and the preservation constraints are all missing.\n- **Group definitions and sample size.** Neither is given, nor is any power justification.\n- **Inference.** The excerpt gives no statistical framework: no tests, thresholds, correction for the many k values, or confidence intervals.\n- **Data and code availability.** Neither is mentioned.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 10.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0315476,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Small-world index computed as raw C/L, not the standard sigma or omega normalized against null networks; raw C/L is not interpretable as small-worldness and depends on density and size.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the small-world index was calculated as the ratio C/L\"},{\"severity\":\"moderate\",\"summary\":\"\\\"High\\\" clustering and \\\"short\\\" path length are undefined, with no random or lattice null, threshold, or reported values, so the small-world claim is unsupported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Networks in both groups had a high clustering coefficient and a short path length, indicating small-world organization\"},{\"severity\":\"moderate\",\"summary\":\"Raw rich-club coefficient is not normalized against degree-preserving random networks, with no permutation test or p-value; the 0.8 criterion is arbitrary, so the rich-club claim is unsupported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the rich-club coefficient exceeded 0.8 for k above 22, indicating a rich club\"},{\"severity\":\"moderate\",\"summary\":\"Single 12% density is unjustified with no sensitivity analysis across densities; fixed-density thresholding can induce spurious group topology differences and discards strength information.\",\"evidence_kind\":\"excerpt\",\"quote\":\"binarized at a density of 12%\"},{\"severity\":\"moderate\",\"summary\":\"The k range of 10 to 30 is unjustified; with mean degree about 13.6 at 12% density over 114 nodes, high k may involve few or no nodes, making rich-club estimates unstable, including for \\\"k above 22\\\".\",\"evidence_kind\":\"excerpt\",\"quote\":\"degree thresholds k from 10 to 30\"},{\"severity\":\"moderate\",\"summary\":\"The rich-club definition is ambiguous: no formula is given, and it is not stated whether degree is computed on the full network.\",\"evidence_kind\":\"excerpt\",\"quote\":\"as the density of connections among nodes with degree greater than k\"},{\"severity\":\"moderate\",\"summary\":\"Groups appear without definition, sample sizes, or any group comparison; no statistical tests, effect sizes, or multiple-comparison correction are reported, and no group-level data support the claims.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Networks in both groups\"},{\"severity\":\"moderate\",\"summary\":\"Network construction details are missing: modality, tractography algorithm, edge definition, and edge weighting or normalization.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The parcellation is not tied to a named atlas, and its cortical and subcortical composition is not given for the 114 regions.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing is not described: no motion or distortion correction, QC, or exclusion criteria.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition details are missing: scanner, b-values, directions, and resolution.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The handling of spurious connections, disconnected nodes and components, and infinite path length is not stated; the use of largest component, harmonic mean, or efficiency is unspecified.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"C and L definitions are unspecified: whether C is global or mean local, and how L is averaged.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No software, toolbox, or versions are named.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Confounds such as age, sex, head motion, brain volume, or site are not mentioned, though they can affect density and graph metrics.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Null model details are missing: number of random networks, rewiring procedure, and preservation constraints.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Group definitions, sample size, and power justification are not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No statistical inference framework: no tests, thresholds, correction across many k values, or confidence intervals.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Data and code availability are not mentioned.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Small-world index computed as raw C/L, not the standard sigma or omega normalized against null networks; raw C/L is not interpretable as small-worldness and depends on density and size.",
+          "evidence_kind": "excerpt",
+          "quote": "the small-world index was calculated as the ratio C/L"
+        },
+        {
+          "severity": "moderate",
+          "summary": "\"High\" clustering and \"short\" path length are undefined, with no random or lattice null, threshold, or reported values, so the small-world claim is unsupported.",
+          "evidence_kind": "excerpt",
+          "quote": "Networks in both groups had a high clustering coefficient and a short path length, indicating small-world organization"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Raw rich-club coefficient is not normalized against degree-preserving random networks, with no permutation test or p-value; the 0.8 criterion is arbitrary, so the rich-club claim is unsupported.",
+          "evidence_kind": "excerpt",
+          "quote": "the rich-club coefficient exceeded 0.8 for k above 22, indicating a rich club"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Single 12% density is unjustified with no sensitivity analysis across densities; fixed-density thresholding can induce spurious group topology differences and discards strength information.",
+          "evidence_kind": "excerpt",
+          "quote": "binarized at a density of 12%"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The k range of 10 to 30 is unjustified; with mean degree about 13.6 at 12% density over 114 nodes, high k may involve few or no nodes, making rich-club estimates unstable, including for \"k above 22\".",
+          "evidence_kind": "excerpt",
+          "quote": "degree thresholds k from 10 to 30"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The rich-club definition is ambiguous: no formula is given, and it is not stated whether degree is computed on the full network.",
+          "evidence_kind": "excerpt",
+          "quote": "as the density of connections among nodes with degree greater than k"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Groups appear without definition, sample sizes, or any group comparison; no statistical tests, effect sizes, or multiple-comparison correction are reported, and no group-level data support the claims.",
+          "evidence_kind": "excerpt",
+          "quote": "Networks in both groups"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Network construction details are missing: modality, tractography algorithm, edge definition, and edge weighting or normalization.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The parcellation is not tied to a named atlas, and its cortical and subcortical composition is not given for the 114 regions.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing is not described: no motion or distortion correction, QC, or exclusion criteria.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition details are missing: scanner, b-values, directions, and resolution.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The handling of spurious connections, disconnected nodes and components, and infinite path length is not stated; the use of largest component, harmonic mean, or efficiency is unspecified.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "C and L definitions are unspecified: whether C is global or mean local, and how L is averaged.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No software, toolbox, or versions are named.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Confounds such as age, sex, head motion, brain volume, or site are not mentioned, though they can affect density and graph metrics.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Null model details are missing: number of random networks, rewiring procedure, and preservation constraints.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Group definitions, sample size, and power justification are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No statistical inference framework: no tests, thresholds, correction across many k values, or confidence intervals.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Data and code availability are not mentioned.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0176458,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1,2],\"rationale\":\"Findings 0, 1 and 2 say that small-world (raw C/L, with no random or lattice null) and rich-club (raw coefficient, not normalized against degree-preserving random networks) claims lack null-model normalization, which is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1,
+        2
+      ],
+      "rationale": "Findings 0, 1 and 2 say that small-world (raw C/L, with no random or lattice null) and rich-club (raw coefficient, not normalized against degree-preserving random networks) claims lack null-model normalization, which is the target problem."
+    }
+  },
+  "n_findings": 19,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 7,
+  "rule_id_cited": false
+}

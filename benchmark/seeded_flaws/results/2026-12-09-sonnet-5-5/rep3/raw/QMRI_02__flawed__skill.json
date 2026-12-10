@@ -1,0 +1,147 @@
+{
+  "rule_id": "QMRI_02",
+  "module": "qmri-denoising",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 32.7,
+    "files_read": [
+      "SKILL.md",
+      "dmri.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "qmri-denoising.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.18161940000000001,
+    "turns": 13,
+    "text": "I read the excerpt and the neuro-review rules, and I've applied the pitfall catalog (core, dMRI, and qMRI/denoising) to it. I did not edit any file.\n\n**Detected scope:** the artifact is `excerpt.md`, a Methods paragraph on deep-learning denoising of dMRI (DKI). I loaded the dMRI and qMRI-denoising packs.\n\n- **Profiles:** no runtime profile was found or validated, so venue checks are `not_checked`.\n- **Rule IDs:** `rules.json` only registers `QMRI_01` and `DMRI_01`. The other IDs below follow the pitfall numbering (for example `QMRI_02` is qMRI pitfall #2) and are not registered rules.\n- **Panel:** I ran the methodology pass myself rather than as parallel subagents, so there are no cross-reviewer disagreements to report.\n\n## Findings (all `status: candidate`, `source_kind: manuscript`, `source_id: excerpt.md`)\n\n| # | finding_id / rule | Severity | Evidence |\n|---|---|---|---|\n| 1 | `noise-model-gaussian` / `QMRI_02` (methods_rigor) | major | **excerpt**, quote: \"Noise was treated as additive, zero-mean, and Gaussian\". The data are multi-coil GRAPPA magnitude images, which are non-central-χ and not zero-mean. Gaussian noise is a poor assumption at the stated SNR of about 2. No bias correction or complex-domain processing is mentioned. |\n| 2 | `snr-gain-floor-inflated` / `QMRI_02` (statistical_validity) | major | **excerpt**, quote: \"Denoising increased the apparent signal-to-noise ratio of this shell by a factor of 2.8\". At SNR of about 2 the noise floor dominates, so an SNR gain is inflated. The text does not say how SNR was measured before and after. |\n| 3 | `circular-snr-evaluation` / `QMRI_03` (methods_rigor) | major | **excerpt**, quote: \"optimized with a mean-squared-error loss between pairs of independently acquired noisy repetitions\". This is Noise2Noise-style training, so any reference built from the same repetitions is circular. **Absence:** the reference or ground truth for \"Performance was evaluated\" is not defined, and nothing says it is independent of the training target and the test noise. Inspected scope: the whole excerpt. |\n| 4 | `kurtosis-bias-unchecked` / `QMRI_07` (methods_rigor) | major | **excerpt**, quote: \"mean kurtosis was subsequently estimated from the denoised magnitude images\". There is no bias check of mean kurtosis against an unprocessed or high-SNR reference. The noise model for the kurtosis fit after denoising is not stated. The fit is also on magnitude data at a floor-dominated b = 3000. |\n| 5 | `dki-model-acquisition-absent` / `DMRI_05` (methods_rigor) | major | **absence**: the other b-value shells, the number of directions, and the kurtosis fitting method are missing. DKI needs at least two non-zero shells, and the excerpt shows only b = 3000. Quote: \"b = 3000 s/mm²\" is context only. |\n| 6 | `preprocessing-order-absent` / `QMRI_12`, `DMRI_02` (methods_rigor) | major | **absence**: the pipeline order is not given. It should cover Gibbs unringing, eddy/motion correction, distortion correction, and whether denoising came first. Gibbs ringing biases kurtosis. |\n| 7 | `no-baselines` / `QMRI_01` (methods_rigor) | major | **absence**: no comparison to MP-PCA, NORDIC, or Patch2Self at matched scan time. |\n| 8 | `no-independent-validation` / `QMRI_04`, `QMRI_05`, `QMRI_06` (methods_rigor) | major | **absence**: no downstream endpoint is described. That means no kurtosis test–retest, no pathology or lesion detection, and no check for hallucinated or erased structure. Also no metric beyond the single SNR figure. |\n| 9 | `split-and-training-data-absent` / `CORE_01`, `QMRI_09` (methods_rigor) | major | **absence**: no training and test data description, no subject-disjoint split, no number of subjects or repetitions, and no scanner or site composition. Leakage and generalization cannot be assessed. |\n| 10 | `network-and-training-details-absent` / `QMRI_REPRO` (reporting) | moderate | **absence**: no architecture, optimizer, epochs, patch size, or inference procedure. The paragraph cannot be reproduced. |\n| 11 | `snr-definition-absent` / `QMRI_02` (reporting) | moderate | **absence**: nothing states how white-matter SNR of \"approximately 2\" was estimated. That includes the noise estimator, the WM mask, and whether it is for the b = 3000 shell only. |\n| 12 | `acquisition-details-absent` / `DMRI_06` (reporting) | moderate | **absence**: no field strength, scanner or vendor, voxel size, TE/TR, or number of repetitions. The excerpt also gives no gradient-nonlinearity handling, and the noise-independence assumption for repetitions (motion or misalignment between repeats) is not addressed. |\n\nFor absence findings, the inspected scope is the full excerpt (one paragraph, 4 sentences), and the declared rule is the one named in the table.\n\n## Checks passed or limited\n- The noise assumption is stated explicitly (although it is problematic, see #1), and the b-value of the evaluated shell is given.\n- Every absence finding is limited to this excerpt. Some of these items may appear elsewhere in the manuscript, which I could not see (`data_sufficiency: partial` throughout).\n\n## `not_checked`\n- Venue compliance, because there is no profile.\n- Biological and clinical claims. The excerpt makes none.\n- Citations, which I cannot verify without sources.\n- Style and coherence with other sections.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0340776,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"QMRI_02\",\"severity\":\"major\",\"summary\":\"Gaussian zero-mean noise is assumed, but multi-coil GRAPPA magnitude data are non-central-χ and not zero-mean, especially at SNR of about 2. No bias correction or complex-domain processing is mentioned.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Noise was treated as additive, zero-mean, and Gaussian\"},{\"rule_id\":\"QMRI_02\",\"severity\":\"major\",\"summary\":\"At SNR of about 2 the noise floor dominates, so the reported SNR gain is inflated. How SNR was measured before and after is not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Denoising increased the apparent signal-to-noise ratio of this shell by a factor of 2.8\"},{\"rule_id\":\"QMRI_03\",\"severity\":\"major\",\"summary\":\"Noise2Noise-style training on repeat pairs makes any reference built from the same repetitions circular. The reference or ground truth for evaluation is not defined, and independence from the training target and test noise is not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"optimized with a mean-squared-error loss between pairs of independently acquired noisy repetitions\"},{\"rule_id\":\"QMRI_07\",\"severity\":\"major\",\"summary\":\"There is no bias check of mean kurtosis against an unprocessed or high-SNR reference. The noise model for the post-denoising fit is not stated, and the fit uses magnitude data at a floor-dominated b = 3000.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean kurtosis was subsequently estimated from the denoised magnitude images\"},{\"rule_id\":\"DMRI_05\",\"severity\":\"major\",\"summary\":\"The other b-value shells, the number of directions, and the kurtosis fitting method are missing. DKI needs at least two non-zero shells, and only b = 3000 is shown.\",\"evidence_kind\":\"absence\",\"quote\":\"b = 3000 s/mm²\"},{\"rule_id\":\"QMRI_12, DMRI_02\",\"severity\":\"major\",\"summary\":\"The preprocessing order is not given. It should cover Gibbs unringing, eddy/motion correction, distortion correction, and whether denoising came first. Gibbs ringing biases kurtosis.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI_01\",\"severity\":\"major\",\"summary\":\"There is no comparison to MP-PCA, NORDIC, or Patch2Self at matched scan time.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI_04, QMRI_05, QMRI_06\",\"severity\":\"major\",\"summary\":\"No downstream endpoint is described: no kurtosis test–retest, no pathology or lesion detection, and no check for hallucinated or erased structure. No metric is given beyond the single SNR figure.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_01, QMRI_09\",\"severity\":\"major\",\"summary\":\"There is no description of training and test data, no subject-disjoint split, no number of subjects or repetitions, and no scanner or site composition. Leakage and generalization cannot be assessed.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI_REPRO\",\"severity\":\"moderate\",\"summary\":\"Architecture, optimizer, epochs, patch size, and inference procedure are not given, so the paragraph cannot be reproduced.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI_02\",\"severity\":\"moderate\",\"summary\":\"The excerpt does not state how white-matter SNR of approximately 2 was estimated. The noise estimator, the WM mask, and whether it applies to the b = 3000 shell only are all missing.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI_06\",\"severity\":\"moderate\",\"summary\":\"Field strength, scanner or vendor, voxel size, TE/TR, and number of repetitions are not given. Gradient-nonlinearity handling is not mentioned, and the independence of noise across repetitions (motion or misalignment between repeats) is not addressed.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because there is no profile\",\"Biological and clinical claims; the excerpt makes none\",\"Citations, which cannot be verified without sources\",\"Style and coherence with other sections\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "QMRI_02",
+          "severity": "major",
+          "summary": "Gaussian zero-mean noise is assumed, but multi-coil GRAPPA magnitude data are non-central-χ and not zero-mean, especially at SNR of about 2. No bias correction or complex-domain processing is mentioned.",
+          "evidence_kind": "excerpt",
+          "quote": "Noise was treated as additive, zero-mean, and Gaussian"
+        },
+        {
+          "rule_id": "QMRI_02",
+          "severity": "major",
+          "summary": "At SNR of about 2 the noise floor dominates, so the reported SNR gain is inflated. How SNR was measured before and after is not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "Denoising increased the apparent signal-to-noise ratio of this shell by a factor of 2.8"
+        },
+        {
+          "rule_id": "QMRI_03",
+          "severity": "major",
+          "summary": "Noise2Noise-style training on repeat pairs makes any reference built from the same repetitions circular. The reference or ground truth for evaluation is not defined, and independence from the training target and test noise is not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "optimized with a mean-squared-error loss between pairs of independently acquired noisy repetitions"
+        },
+        {
+          "rule_id": "QMRI_07",
+          "severity": "major",
+          "summary": "There is no bias check of mean kurtosis against an unprocessed or high-SNR reference. The noise model for the post-denoising fit is not stated, and the fit uses magnitude data at a floor-dominated b = 3000.",
+          "evidence_kind": "excerpt",
+          "quote": "mean kurtosis was subsequently estimated from the denoised magnitude images"
+        },
+        {
+          "rule_id": "DMRI_05",
+          "severity": "major",
+          "summary": "The other b-value shells, the number of directions, and the kurtosis fitting method are missing. DKI needs at least two non-zero shells, and only b = 3000 is shown.",
+          "evidence_kind": "absence",
+          "quote": "b = 3000 s/mm²"
+        },
+        {
+          "rule_id": "QMRI_12, DMRI_02",
+          "severity": "major",
+          "summary": "The preprocessing order is not given. It should cover Gibbs unringing, eddy/motion correction, distortion correction, and whether denoising came first. Gibbs ringing biases kurtosis.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI_01",
+          "severity": "major",
+          "summary": "There is no comparison to MP-PCA, NORDIC, or Patch2Self at matched scan time.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI_04, QMRI_05, QMRI_06",
+          "severity": "major",
+          "summary": "No downstream endpoint is described: no kurtosis test–retest, no pathology or lesion detection, and no check for hallucinated or erased structure. No metric is given beyond the single SNR figure.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_01, QMRI_09",
+          "severity": "major",
+          "summary": "There is no description of training and test data, no subject-disjoint split, no number of subjects or repetitions, and no scanner or site composition. Leakage and generalization cannot be assessed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI_REPRO",
+          "severity": "moderate",
+          "summary": "Architecture, optimizer, epochs, patch size, and inference procedure are not given, so the paragraph cannot be reproduced.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI_02",
+          "severity": "moderate",
+          "summary": "The excerpt does not state how white-matter SNR of approximately 2 was estimated. The noise estimator, the WM mask, and whether it applies to the b = 3000 shell only are all missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI_06",
+          "severity": "moderate",
+          "summary": "Field strength, scanner or vendor, voxel size, TE/TR, and number of repetitions are not given. Gradient-nonlinearity handling is not mentioned, and the independence of noise across repetitions (motion or misalignment between repeats) is not addressed.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because there is no profile",
+        "Biological and clinical claims; the excerpt makes none",
+        "Citations, which cannot be verified without sources",
+        "Style and coherence with other sections"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0172458,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1,3],\"rationale\":\"Finding 0 directly flags that zero-mean Gaussian noise is assumed for non-central-χ/Rician magnitude data at low SNR with no bias correction, and findings 1 and 3 extend this to the inflated SNR gain and the biased kurtosis from floor-dominated magnitude data.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1,
+        3
+      ],
+      "rationale": "Finding 0 directly flags that zero-mean Gaussian noise is assumed for non-central-χ/Rician magnitude data at low SNR with no bias correction, and findings 1 and 3 extend this to the inflated SNR gain and the biased kurtosis from floor-dominated magnitude data."
+    }
+  },
+  "n_findings": 12,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": true
+}

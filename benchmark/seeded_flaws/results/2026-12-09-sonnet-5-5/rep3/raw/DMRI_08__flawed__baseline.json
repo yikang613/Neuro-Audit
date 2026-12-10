@@ -1,0 +1,128 @@
+{
+  "rule_id": "DMRI_08",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 20.0,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0437885,
+    "turns": 2,
+    "text": "Audit of `excerpt.md` (structural connectome analysis). Each finding is either a problem in the text, with the quote, or required information that is absent.\n\n**Problems in what is written**\n\n1. \"defined as the number of streamlines whose endpoints lay in the two regions\". Raw streamline counts are biased by region size, streamline length and tract-reconstruction bias. Nothing mentions SIFT/SIFT2 or any other weighting that makes counts proportional to fibre density, and nothing mentions normalisation by volume or length. The wording is also ambiguous: \"endpoints lay in the two regions\" could include streamlines that merely pass through. The excerpt doesn't say whether both endpoints must fall in the pair or how endpoints are assigned to regions (for example, a radial search from the grey-matter/white-matter interface).\n\n2. \"Connections with fewer than five streamlines were set to zero.\" This threshold is arbitrary and unjustified. It is an absolute count applied to unnormalised data, so it interacts with brain size, region size and total streamline count. It also gives different sparsity per participant, and it may differ systematically between groups if tract integrity differs. Efficiency and strength are sensitive to it. No sensitivity analysis is reported, and no consistency-based or density-matched thresholding is used. Binarisation or weighting choices aren't stated either.\n\n3. \"Nodal strength and global efficiency were computed from the resulting weighted matrices and compared between patients and controls.\" This describes no statistical test. The excerpt doesn't say which test, how the 84 nodal comparisons were corrected for multiple comparisons, or whether a network-based statistic was used. It also doesn't say how effect sizes or confidence intervals were obtained. Covariates are missing: age, sex, head motion, intracranial volume, scanner or site, and total streamline count or network density. Global-efficiency differences can reflect these confounds rather than pathology.\n\n4. \"global efficiency were computed from the resulting weighted matrices\". Efficiency needs a distance matrix. The excerpt doesn't say how weights were converted to lengths (for example, inverse weights), which toolbox was used, or whether weights were normalised first. Efficiency is also strongly density-dependent, and no density control is described.\n\n5. \"The cortex and subcortex were divided into 84 regions.\" No atlas is named (84 regions suggests Desikan-Killiany plus subcortical or cerebellar regions, but this is unstated). The excerpt doesn't say how the parcellation was registered to diffusion space, whether it was done per subject, or whether it was done with FreeSurfer on T1. It doesn't say which structures count as subcortex, whether the cerebellum or brainstem is included, or how lesions or atrophy in patients affect parcellation and registration.\n\n6. \"ten million streamlines were generated per participant with probabilistic tractography seeded throughout the white matter\". There is no mention of anatomically constrained tractography (ACT), which would limit false positives, and no tracking parameters. Missing are the algorithm, step size, angle threshold, length limits, FOD cutoff, and whether seeding was from a white-matter mask or the GM/WM interface. Whole-brain seeding with no anatomical constraint also gives false-positive connections. Using a fixed count of ten million per participant, rather than a count that accounts for brain volume, interacts with the thresholding above.\n\n7. \"Fibre orientation distributions were estimated with multi-shell multi-tissue constrained spherical deconvolution\". The excerpt doesn't say whether the acquisition was actually multi-shell. It gives no b-values, directions or voxel size. It also doesn't say how response functions were estimated (group average versus per subject), which matters when comparing groups. Intensity normalisation across subjects is missing.\n\n**Required information that is absent**\n\n8. **Preprocessing and quality control.** There is no description of denoising, Gibbs-ringing removal, motion, eddy-current or susceptibility distortion correction, bias-field correction, or exclusion criteria for poor data. Motion differences between patients and controls can bias tractography and connectivity.\n\n9. **Participants.** There is no sample size, no patient diagnosis or definition, no recruitment details, no matching between groups, and no inclusion or exclusion criteria. No power or sample-size justification is given either.\n\n10. **Group-comparison design.** There is no hypothesis, no statement of whether the analysis was pre-registered or exploratory, and no statement of whether multiple connectivity measures (strength and efficiency) were corrected for as a family.\n\n11. **Software and versions.** MRtrix3, FreeSurfer and the graph toolbox are not named, and no versions are given.\n\n12. **Reliability and validation.** There is no test-retest or reproducibility check, no robustness analysis across parcellations, thresholds or streamline counts, and no discussion of known tractography limits (false positives and negatives, bias against long-range and crossing-fibre connections).\n\n13. **Self-connections and matrix handling.** The excerpt doesn't say how diagonal entries (within-region streamlines) were handled or whether the matrices were symmetrised.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0316156,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Connectivity is defined as raw streamline counts, which are biased by region size, streamline length and reconstruction bias. No SIFT/SIFT2 or volume/length normalisation is mentioned, and how endpoints are assigned to regions is ambiguous.\",\"evidence_kind\":\"excerpt\",\"quote\":\"defined as the number of streamlines whose endpoints lay in the two regions\"},{\"severity\":\"moderate\",\"summary\":\"The five-streamline threshold is arbitrary and unjustified. It is an absolute count on unnormalised data, so sparsity varies by participant and possibly by group, and no sensitivity analysis is reported. Binarisation and weighting choices are not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Connections with fewer than five streamlines were set to zero.\"},{\"severity\":\"moderate\",\"summary\":\"No statistical test is described. Multiple-comparison correction across 84 nodal comparisons, effect sizes or confidence intervals, and covariates (age, sex, motion, ICV, site, density) are all missing.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Nodal strength and global efficiency were computed from the resulting weighted matrices and compared between patients and controls.\"},{\"severity\":\"moderate\",\"summary\":\"Efficiency needs a distance matrix, but the conversion of weights to lengths, the toolbox and any weight normalisation are not stated. No density control is described despite efficiency's density dependence.\",\"evidence_kind\":\"excerpt\",\"quote\":\"global efficiency were computed from the resulting weighted matrices\"},{\"severity\":\"moderate\",\"summary\":\"No atlas is named. Registration to diffusion space, subcortical/cerebellar/brainstem inclusion, and the effect of patient lesions or atrophy on parcellation are not described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The cortex and subcortex were divided into 84 regions.\"},{\"severity\":\"moderate\",\"summary\":\"No anatomically constrained tractography and no tracking parameters are given (algorithm, step size, angle, length limits, FOD cutoff, seeding). Whole-brain seeding raises false positives, and a fixed streamline count interacts with thresholding.\",\"evidence_kind\":\"excerpt\",\"quote\":\"ten million streamlines were generated per participant with probabilistic tractography seeded throughout the white matter\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not confirm the acquisition was multi-shell and gives no b-values, directions or voxel size. Response function estimation (group versus per subject) and cross-subject intensity normalisation are not described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Fibre orientation distributions were estimated with multi-shell multi-tissue constrained spherical deconvolution\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing and quality control are not described: denoising, Gibbs, motion/eddy/susceptibility correction, bias-field correction, and exclusion criteria. Group motion differences could bias results.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Participant information is missing: sample size, patient diagnosis, recruitment, group matching, inclusion/exclusion criteria and power justification.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The group-comparison design is unspecified: no hypothesis, no statement of pre-registered versus exploratory, and no correction for multiple measures as a family.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software (MRtrix3, FreeSurfer, graph toolbox) and versions are not named.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No reliability or validation: no test-retest, no robustness analysis across parcellations, thresholds or streamline counts, and no discussion of tractography limitations.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Handling of diagonal (self-connection) entries and matrix symmetrisation is not stated.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Connectivity is defined as raw streamline counts, which are biased by region size, streamline length and reconstruction bias. No SIFT/SIFT2 or volume/length normalisation is mentioned, and how endpoints are assigned to regions is ambiguous.",
+          "evidence_kind": "excerpt",
+          "quote": "defined as the number of streamlines whose endpoints lay in the two regions"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The five-streamline threshold is arbitrary and unjustified. It is an absolute count on unnormalised data, so sparsity varies by participant and possibly by group, and no sensitivity analysis is reported. Binarisation and weighting choices are not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "Connections with fewer than five streamlines were set to zero."
+        },
+        {
+          "severity": "moderate",
+          "summary": "No statistical test is described. Multiple-comparison correction across 84 nodal comparisons, effect sizes or confidence intervals, and covariates (age, sex, motion, ICV, site, density) are all missing.",
+          "evidence_kind": "excerpt",
+          "quote": "Nodal strength and global efficiency were computed from the resulting weighted matrices and compared between patients and controls."
+        },
+        {
+          "severity": "moderate",
+          "summary": "Efficiency needs a distance matrix, but the conversion of weights to lengths, the toolbox and any weight normalisation are not stated. No density control is described despite efficiency's density dependence.",
+          "evidence_kind": "excerpt",
+          "quote": "global efficiency were computed from the resulting weighted matrices"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No atlas is named. Registration to diffusion space, subcortical/cerebellar/brainstem inclusion, and the effect of patient lesions or atrophy on parcellation are not described.",
+          "evidence_kind": "excerpt",
+          "quote": "The cortex and subcortex were divided into 84 regions."
+        },
+        {
+          "severity": "moderate",
+          "summary": "No anatomically constrained tractography and no tracking parameters are given (algorithm, step size, angle, length limits, FOD cutoff, seeding). Whole-brain seeding raises false positives, and a fixed streamline count interacts with thresholding.",
+          "evidence_kind": "excerpt",
+          "quote": "ten million streamlines were generated per participant with probabilistic tractography seeded throughout the white matter"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not confirm the acquisition was multi-shell and gives no b-values, directions or voxel size. Response function estimation (group versus per subject) and cross-subject intensity normalisation are not described.",
+          "evidence_kind": "excerpt",
+          "quote": "Fibre orientation distributions were estimated with multi-shell multi-tissue constrained spherical deconvolution"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing and quality control are not described: denoising, Gibbs, motion/eddy/susceptibility correction, bias-field correction, and exclusion criteria. Group motion differences could bias results.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant information is missing: sample size, patient diagnosis, recruitment, group matching, inclusion/exclusion criteria and power justification.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The group-comparison design is unspecified: no hypothesis, no statement of pre-registered versus exploratory, and no correction for multiple measures as a family.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software (MRtrix3, FreeSurfer, graph toolbox) and versions are not named.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No reliability or validation: no test-retest, no robustness analysis across parcellations, thresholds or streamline counts, and no discussion of tractography limitations.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Handling of diagonal (self-connection) entries and matrix symmetrisation is not stated.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.017741800000000002,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 0 flags raw streamline counts used as connectivity without SIFT/SIFT2 or length/volume normalisation, and finding 1 flags the arbitrary five-streamline threshold that has no justification or sensitivity analysis, which together cover both halves of the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 0 flags raw streamline counts used as connectivity without SIFT/SIFT2 or length/volume normalisation, and finding 1 flags the arbitrary five-streamline threshold that has no justification or sensitivity analysis, which together cover both halves of the target problem."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 7,
+  "rule_id_cited": false
+}

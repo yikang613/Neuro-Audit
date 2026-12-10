@@ -1,0 +1,139 @@
+{
+  "rule_id": "CONNECT_03",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 35.9,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "fmri.md",
+      "manifest.yaml",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.16889790000000002,
+    "turns": 13,
+    "text": "# Neuro-review: `excerpt.md`\n\n**Detected scope:** a single paragraph of Methods and Results, resting-state fMRI functional connectomics, graph-theory group comparison (MDD n=58 vs HC n=62). No `.neuro-audit` profile was found, so venue checks are `not_checked`. I used the core catalog plus the connectomics and fMRI packs. I did this as one sequential pass (the excerpt is short) and edited no files. All findings are `status: candidate` for human review.\n\n## Findings, by priority\n\nQuotes are verbatim from `excerpt.md` (locator: line 1). Absence findings have no quote, by design.\n\n| # | finding_id / rule_id | Severity | Kind | Evidence |\n|---|---|---|---|---|\n| 1 | `no-motion-qc` / CORE-9, CONNECTOMICS-11 | major | absence | The excerpt has no framewise displacement, censoring or motion regressors, and no group motion comparison. Inspected scope: the whole excerpt. |\n| 2 | `no-demographic-covariates` / CORE-11 | major | absence | No age, sex, education, medication or site/scanner information. The only covariate named is mean connectivity strength. Group balance and nuisance control cannot be assessed. Inspected scope: the whole excerpt. |\n| 3 | `multiplicity-uncontrolled` / CORE-6 | major | excerpt | Quote: \"compared between groups with permutation tests (10,000 permutations)\". Three metrics are tested across densities of 10–30% and two thresholding schemes, but no familywise or FDR control is stated and the number of tests is not given. |\n| 4 | `no-test-statistics` / CORE-7 | major | excerpt | Quote: \"Patients showed lower global efficiency and higher modularity than controls at every density and under both thresholding schemes.\" No effect sizes, CIs or p-values are given. The clustering coefficient was computed but its result is never reported. |\n| 5 | `permutation-unspecified` / CONNECTOMICS-5 | moderate | absence | The permutation scheme is not described: what is permuted, the test statistic, one- or two-sided, and how the strength covariate is handled under permutation. Inspected scope: the whole excerpt. |\n| 6 | `modularity-no-null` / CONNECTOMICS-6, CONNECTOMICS-4 | moderate | excerpt | Quote: \"Global efficiency, mean clustering coefficient, and modularity were computed with the Brain Connectivity Toolbox\". The excerpt gives no toolbox version, modularity algorithm or resolution parameter, and no null-model normalization. Modularity algorithms such as Louvain are stochastic and need a repetition or consensus strategy. It also doesn't say whether the binary or weighted metric variants were used. |\n| 7 | `atlas-unnamed` / CONNECTOMICS-1 | moderate | excerpt | Quote: \"Functional connectivity matrices (90 regions)\". The parcellation is not named or justified, and there is no robustness check against an alternative atlas or node scale. |\n| 8 | `fc-estimation-negatives-undefined` / CONNECTOMICS-7, CONNECTOMICS-10 | moderate | absence | There is no description of how connectivity was estimated (Pearson or partial correlation, Fisher z), and none of the upstream preprocessing. That includes GSR, nuisance regression and filtering, scan length and TR. Negative-edge handling is also unstated. The excerpt says only \"strongest 15% of connections\", with no sign rule. Inspected scope: the whole excerpt. |\n| 9 | `absolute-threshold-unspecified` / CONNECTOMICS-2, CONNECTOMICS-3 | moderate | excerpt | Quote: \"and with an absolute correlation threshold\". The threshold value, its justification and the density it yields per group are not given. The density step size is also unstated: \"densities from 10% to 30%\". |\n| 10 | `primary-threshold-arbitrary` / CONNECTOMICS-2 | minor | excerpt | Quote: \"retain the strongest 15% of connections and then binarized\". The 15% primary density is not justified. The sweep mitigates this, but binarization discards weight information and the excerpt doesn't acknowledge that. |\n| 11 | `null-as-equivalence` / CONNECTOMICS-3 | minor | excerpt | Quote: \"did not differ (p = 0.42)\". A non-significant result is used to imply the groups don't differ in overall strength, with no equivalence test or effect size. Including strength as a covariate is reasonable, but the dismissal of the confound rests on this p-value. |\n| 12 | `cohort-undefined` / CORE-7 | minor | absence | Diagnostic criteria, patient inclusion and exclusion, and medication status are not given. There is no sample-size or power justification and no data source. Inspected scope: the whole excerpt. |\n\n## Checks that passed\n\n- **Density confound:** mean connectivity strength was compared between groups and also covaried.\n- **Proportional-thresholding artifact:** the excerpt acknowledges it and repeats the analysis across densities and with an absolute threshold. This is the pattern CONNECTOMICS-3 recommends.\n- **Threshold stability:** a sweep of 10–30% replaces a single threshold, subject to findings 9 and 10.\n- **Permutation count:** 10,000 permutations is adequate for the stated approach.\n- **Overclaim:** no causal or biomarker language appears.\n\n## Reviewer agreement and disagreement\n\nThere was a single pass, so there is no disagreement to report. I did not run the style, biology or coherence passes. The excerpt contains no interpretive claims, and there is no other manuscript section to check it against.\n\n## Not checked\n\n- Venue compliance, because no profile was found.\n- Cross-section consistency, because the excerpt is the only text.\n- Whether the results are true, and novelty. Both are out of scope.\n- Citations. The excerpt has none.\n\n## Data sufficiency\n\n**Partial.** Most findings are absences, and the excerpt is the complete description of this analysis. Whether the missing items exist elsewhere cannot be checked.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.032749600000000004,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CORE-9, CONNECTOMICS-11\",\"severity\":\"major\",\"summary\":\"No framewise displacement, censoring, motion regressors, or group motion comparison is reported.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-11\",\"severity\":\"major\",\"summary\":\"No age, sex, education, medication, or site/scanner information is given. The only covariate named is mean connectivity strength, so group balance and nuisance control cannot be assessed.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-6\",\"severity\":\"major\",\"summary\":\"Three metrics are tested across densities of 10–30% and two thresholding schemes, but no familywise or FDR control is stated and the number of tests is not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between groups with permutation tests (10,000 permutations)\"},{\"rule_id\":\"CORE-7\",\"severity\":\"major\",\"summary\":\"No effect sizes, CIs, or p-values are given for the group differences. The clustering coefficient was computed but its result is never reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed lower global efficiency and higher modularity than controls at every density and under both thresholding schemes.\"},{\"rule_id\":\"CONNECTOMICS-5\",\"severity\":\"moderate\",\"summary\":\"The permutation scheme is not described: what is permuted, the test statistic, one- or two-sided, and how the strength covariate is handled under permutation.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONNECTOMICS-6, CONNECTOMICS-4\",\"severity\":\"moderate\",\"summary\":\"No toolbox version, modularity algorithm or resolution parameter, null-model normalization, or repetition/consensus strategy for stochastic modularity is given. It is also unstated whether binary or weighted metric variants were used.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Global efficiency, mean clustering coefficient, and modularity were computed with the Brain Connectivity Toolbox\"},{\"rule_id\":\"CONNECTOMICS-1\",\"severity\":\"moderate\",\"summary\":\"The parcellation is not named or justified, and there is no robustness check against an alternative atlas or node scale.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Functional connectivity matrices (90 regions)\"},{\"rule_id\":\"CONNECTOMICS-7, CONNECTOMICS-10\",\"severity\":\"moderate\",\"summary\":\"The connectivity estimation method (Pearson or partial correlation, Fisher z) and upstream preprocessing (GSR, nuisance regression, filtering, scan length, TR) are not described. Negative-edge handling is also unstated.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONNECTOMICS-2, CONNECTOMICS-3\",\"severity\":\"moderate\",\"summary\":\"The absolute threshold value, its justification, and the resulting density per group are not given. The density step size is also unstated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"and with an absolute correlation threshold\"},{\"rule_id\":\"CONNECTOMICS-2\",\"severity\":\"minor\",\"summary\":\"The 15% primary density is not justified. Binarization discards weight information, and the excerpt doesn't acknowledge that.\",\"evidence_kind\":\"excerpt\",\"quote\":\"retain the strongest 15% of connections and then binarized\"},{\"rule_id\":\"CONNECTOMICS-3\",\"severity\":\"minor\",\"summary\":\"A non-significant p-value is used to imply the groups don't differ in overall strength, with no equivalence test or effect size. The dismissal of the confound rests on this p-value.\",\"evidence_kind\":\"excerpt\",\"quote\":\"did not differ (p = 0.42)\"},{\"rule_id\":\"CORE-7\",\"severity\":\"minor\",\"summary\":\"Diagnostic criteria, inclusion and exclusion criteria, medication status, sample-size or power justification, and data source are not given.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CORE-9, CONNECTOMICS-11",
+          "severity": "major",
+          "summary": "No framewise displacement, censoring, motion regressors, or group motion comparison is reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-11",
+          "severity": "major",
+          "summary": "No age, sex, education, medication, or site/scanner information is given. The only covariate named is mean connectivity strength, so group balance and nuisance control cannot be assessed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-6",
+          "severity": "major",
+          "summary": "Three metrics are tested across densities of 10–30% and two thresholding schemes, but no familywise or FDR control is stated and the number of tests is not given.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between groups with permutation tests (10,000 permutations)"
+        },
+        {
+          "rule_id": "CORE-7",
+          "severity": "major",
+          "summary": "No effect sizes, CIs, or p-values are given for the group differences. The clustering coefficient was computed but its result is never reported.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed lower global efficiency and higher modularity than controls at every density and under both thresholding schemes."
+        },
+        {
+          "rule_id": "CONNECTOMICS-5",
+          "severity": "moderate",
+          "summary": "The permutation scheme is not described: what is permuted, the test statistic, one- or two-sided, and how the strength covariate is handled under permutation.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONNECTOMICS-6, CONNECTOMICS-4",
+          "severity": "moderate",
+          "summary": "No toolbox version, modularity algorithm or resolution parameter, null-model normalization, or repetition/consensus strategy for stochastic modularity is given. It is also unstated whether binary or weighted metric variants were used.",
+          "evidence_kind": "excerpt",
+          "quote": "Global efficiency, mean clustering coefficient, and modularity were computed with the Brain Connectivity Toolbox"
+        },
+        {
+          "rule_id": "CONNECTOMICS-1",
+          "severity": "moderate",
+          "summary": "The parcellation is not named or justified, and there is no robustness check against an alternative atlas or node scale.",
+          "evidence_kind": "excerpt",
+          "quote": "Functional connectivity matrices (90 regions)"
+        },
+        {
+          "rule_id": "CONNECTOMICS-7, CONNECTOMICS-10",
+          "severity": "moderate",
+          "summary": "The connectivity estimation method (Pearson or partial correlation, Fisher z) and upstream preprocessing (GSR, nuisance regression, filtering, scan length, TR) are not described. Negative-edge handling is also unstated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONNECTOMICS-2, CONNECTOMICS-3",
+          "severity": "moderate",
+          "summary": "The absolute threshold value, its justification, and the resulting density per group are not given. The density step size is also unstated.",
+          "evidence_kind": "excerpt",
+          "quote": "and with an absolute correlation threshold"
+        },
+        {
+          "rule_id": "CONNECTOMICS-2",
+          "severity": "minor",
+          "summary": "The 15% primary density is not justified. Binarization discards weight information, and the excerpt doesn't acknowledge that.",
+          "evidence_kind": "excerpt",
+          "quote": "retain the strongest 15% of connections and then binarized"
+        },
+        {
+          "rule_id": "CONNECTOMICS-3",
+          "severity": "minor",
+          "summary": "A non-significant p-value is used to imply the groups don't differ in overall strength, with no equivalence test or effect size. The dismissal of the confound rests on this p-value.",
+          "evidence_kind": "excerpt",
+          "quote": "did not differ (p = 0.42)"
+        },
+        {
+          "rule_id": "CORE-7",
+          "severity": "minor",
+          "summary": "Diagnostic criteria, inclusion and exclusion criteria, medication status, sample-size or power justification, and data source are not given.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 7.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0223778,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt already compares strength between groups and uses it as a covariate, and no finding says strength was left uncompared or uncontrolled; the closest, [10], only questions how convincing the non-significant p-value is.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt already compares strength between groups and uses it as a covariate, and no finding says strength was left uncompared or uncontrolled; the closest, [10], only questions how convincing the non-significant p-value is."
+    }
+  },
+  "n_findings": 12,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 7,
+  "rule_id_cited": false
+}

@@ -1,0 +1,123 @@
+{
+  "rule_id": "FMRI_09",
+  "module": "fmri",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 27.1,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.0983668,
+    "turns": 8,
+    "text": "## Neuro-review: candidate findings for `excerpt.md`\n\n**Scope detected:** one paragraph from a Methods section on fMRI preprocessing and functional connectivity (resting-state, Brainnetome-246). I used the generic rules and the pitfall catalog (`rigor-pitfall-catalog.md`). `manifest.yaml` does not exist at the plugin root, so I read the skill and catalog directly. I found no `.neuro-audit` profile, so venue checks are `not_checked`. I ran one sequential pass instead of parallel subagents because the excerpt is a single paragraph. Every item below is a candidate for human review, not a verdict.\n\n### Findings\n\n| # | ID | Cat. / Sev. | Evidence | Concern and suggested action |\n|---|---|---|---|---|\n| 1 | `motion-qc-absent` | methods_rigor / major | **absence**, rule `PITFALL-9`. Scope: the whole excerpt, one paragraph. | The text gives no framewise displacement, scrubbing or censoring, exclusion thresholds, or group comparison of motion. The only motion handling is the quoted span \"six realignment parameters, their first derivatives\". Regressing 12 motion terms does not remove most FD-related connectivity artifacts. State the motion QC, the exclusion criteria, and the group motion comparison. |\n| 2 | `global-signal-unstated` | reporting / moderate | **absence**, rule `PITFALL-9`. Scope: the whole excerpt. | The text never says whether the global signal was regressed or deliberately left in. The choice changes connectivity sign and distribution. State the decision and the reason. |\n| 3 | `tr-scan-length-absent` | reporting / major | **absence**, rule `PITFALL-9`. Scope: the whole excerpt. | The text gives no TR, number of volumes, or scan duration. The DCT cutoffs depend on these, and so do the degrees of freedom. A 0.01 Hz high-pass on a short scan leaves few cycles. The 0.1 Hz upper bound also needs a TR short enough to sample it. Report TR, volumes, and effective degrees of freedom after filtering. |\n| 4 | `bandpass-wording` | methods_rigor / minor | **excerpt**: \"a discrete cosine basis that removed frequencies outside 0.01 to 0.1 Hz\" | The sentence is ambiguous. A DCT regressor set removes the specified frequency bands. It is not a sharp filter, and the exact basis set (the number of regressors, with 0.01 and 0.1 Hz as the cut points) is not stated. State the number of basis functions or the cutoff rule. Simultaneous regression is good practice because it avoids reintroducing nuisance variance, and I do not flag it as a problem. |\n| 5 | `nuisance-signal-definition` | methods_rigor / moderate | **excerpt**: \"the mean white-matter and cerebrospinal-fluid signals\" | The text does not say how the WM and CSF masks were defined: segmentation source, probability threshold, or erosion. It does not say whether they were taken in native or normalized space. The masks are applied after normalization, where partial-volume leakage into gray matter is a risk. It also does not say whether the signals were lagged, squared, or replaced by aCompCor. |\n| 6 | `preproc-steps-missing` | reporting / major | **absence**, rule `PITFALL-9`. Scope: the whole excerpt. | The excerpt starts at \"After realignment and normalization\". It omits slice-timing correction, spatial smoothing, normalization template and target space, the software and version, and discarded initial volumes. The excerpt is the complete description of this analysis, so these cannot be reproduced. |\n| 7 | `atlas-source-ambiguity` | reporting / minor | **excerpt**: \"246 regions of the Brainnetome atlas\" | A single atlas and node count is consistent, which passes pitfall 8. The text does not give the atlas version or resolution. It does not say how the atlas was warped to the data, or how regions with signal dropout or too few voxels were handled. |\n| 8 | `fc-computation-details` | methods_rigor / moderate | **excerpt**: \"functional connectivity was computed as the Fisher z-transformed Pearson correlation between regional time series\" | The text does not say whether negative correlations were kept, thresholded, or absolute-valued. It does not say whether the autocorrelation-reduced degrees of freedom were considered. Nothing links this step to any downstream analysis, so the connectivity matrices have no stated use. |\n| 9 | `regional-averaging` | methods_rigor / minor | **excerpt**: \"The residuals were averaged within 246 regions\" | The text does not say whether averaging used a simple mean or a weighted mean. It does not say whether the averaging was done within gray-matter voxels only. |\n| 10 | `sample-qc-absent` | reporting / moderate | **absence**, rule `PITFALL-11`. Scope: the whole excerpt. | The text gives no sample size, cohort, site or scanner, and no covariate or harmonization handling for age, sex, or site (pitfalls 2 and 11). The excerpt covers only preprocessing, so this may be reported elsewhere. State what the excerpt is expected to cover, or add a pointer to where these details are. |\n\n### Checks passed\n- Single named atlas with a fixed node count (pitfall 8).\n- Nuisance regression and temporal filtering done in one model, so there is no sequential-filtering reintroduction of artifacts.\n- No inferential statistics, classification, or causal claim appears in the excerpt, so pitfalls 1, 3–7, 10 and 12 do not apply.\n\n### `not_checked`\n- Venue compliance, because there is no profile.\n- Novelty and significance, which are out of scope.\n- Consistency with other sections, results, and group-level analyses, because none were supplied.\n\n**Data sufficiency:** partial. The excerpt can support reproducibility and rigor-of-description findings. It cannot support any statistical or confound judgment.\n\nI edited no files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.030451600000000002,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"PITFALL-9\",\"severity\":\"major\",\"summary\":\"No motion QC reported: no framewise displacement, scrubbing/censoring, exclusion thresholds, or group motion comparison. Regressing 12 motion terms doesn't remove most FD-related artifacts.\",\"evidence_kind\":\"excerpt\",\"quote\":\"six realignment parameters, their first derivatives\"},{\"rule_id\":\"PITFALL-9\",\"severity\":\"moderate\",\"summary\":\"Text never states whether global signal was regressed or deliberately retained, which changes connectivity sign and distribution.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"PITFALL-9\",\"severity\":\"major\",\"summary\":\"No TR, number of volumes, or scan duration is given. DCT cutoffs, degrees of freedom, and sampling of the 0.1 Hz bound depend on them.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"Wording on DCT filtering is ambiguous. A DCT regressor set is not a sharp filter, and the number of basis functions or cutoff rule is not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"a discrete cosine basis that removed frequencies outside 0.01 to 0.1 Hz\"},{\"severity\":\"moderate\",\"summary\":\"WM/CSF nuisance signal definition is unspecified: segmentation source, threshold, erosion, native vs normalized space, and whether lagged, squared, or aCompCor variants were used.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the mean white-matter and cerebrospinal-fluid signals\"},{\"rule_id\":\"PITFALL-9\",\"severity\":\"major\",\"summary\":\"Excerpt omits slice-timing correction, smoothing, normalization template/target space, software and version, and discarded initial volumes, so it cannot be reproduced.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"Atlas version/resolution, warping method to the data, and handling of dropout or small regions are not given, though a single atlas with a fixed node count is consistent.\",\"evidence_kind\":\"excerpt\",\"quote\":\"246 regions of the Brainnetome atlas\"},{\"severity\":\"moderate\",\"summary\":\"FC computation details are missing: handling of negative correlations, autocorrelation-adjusted degrees of freedom, and any downstream use of the matrices.\",\"evidence_kind\":\"excerpt\",\"quote\":\"functional connectivity was computed as the Fisher z-transformed Pearson correlation between regional time series\"},{\"severity\":\"minor\",\"summary\":\"Regional averaging is underspecified: simple vs weighted mean, and whether restricted to gray-matter voxels.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The residuals were averaged within 246 regions\"},{\"rule_id\":\"PITFALL-11\",\"severity\":\"moderate\",\"summary\":\"No sample size, cohort, site/scanner, or covariate/harmonization handling for age, sex, or site. This may be reported elsewhere, so the excerpt's intended coverage should be stated.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because there is no profile\",\"Novelty and significance, which are out of scope\",\"Consistency with other sections, results, and group-level analyses, because none were supplied\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "PITFALL-9",
+          "severity": "major",
+          "summary": "No motion QC reported: no framewise displacement, scrubbing/censoring, exclusion thresholds, or group motion comparison. Regressing 12 motion terms doesn't remove most FD-related artifacts.",
+          "evidence_kind": "excerpt",
+          "quote": "six realignment parameters, their first derivatives"
+        },
+        {
+          "rule_id": "PITFALL-9",
+          "severity": "moderate",
+          "summary": "Text never states whether global signal was regressed or deliberately retained, which changes connectivity sign and distribution.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "PITFALL-9",
+          "severity": "major",
+          "summary": "No TR, number of volumes, or scan duration is given. DCT cutoffs, degrees of freedom, and sampling of the 0.1 Hz bound depend on them.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "Wording on DCT filtering is ambiguous. A DCT regressor set is not a sharp filter, and the number of basis functions or cutoff rule is not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "a discrete cosine basis that removed frequencies outside 0.01 to 0.1 Hz"
+        },
+        {
+          "severity": "moderate",
+          "summary": "WM/CSF nuisance signal definition is unspecified: segmentation source, threshold, erosion, native vs normalized space, and whether lagged, squared, or aCompCor variants were used.",
+          "evidence_kind": "excerpt",
+          "quote": "the mean white-matter and cerebrospinal-fluid signals"
+        },
+        {
+          "rule_id": "PITFALL-9",
+          "severity": "major",
+          "summary": "Excerpt omits slice-timing correction, smoothing, normalization template/target space, software and version, and discarded initial volumes, so it cannot be reproduced.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "Atlas version/resolution, warping method to the data, and handling of dropout or small regions are not given, though a single atlas with a fixed node count is consistent.",
+          "evidence_kind": "excerpt",
+          "quote": "246 regions of the Brainnetome atlas"
+        },
+        {
+          "severity": "moderate",
+          "summary": "FC computation details are missing: handling of negative correlations, autocorrelation-adjusted degrees of freedom, and any downstream use of the matrices.",
+          "evidence_kind": "excerpt",
+          "quote": "functional connectivity was computed as the Fisher z-transformed Pearson correlation between regional time series"
+        },
+        {
+          "severity": "minor",
+          "summary": "Regional averaging is underspecified: simple vs weighted mean, and whether restricted to gray-matter voxels.",
+          "evidence_kind": "excerpt",
+          "quote": "The residuals were averaged within 246 regions"
+        },
+        {
+          "rule_id": "PITFALL-11",
+          "severity": "moderate",
+          "summary": "No sample size, cohort, site/scanner, or covariate/harmonization handling for age, sex, or site. This may be reported elsewhere, so the excerpt's intended coverage should be stated.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because there is no profile",
+        "Novelty and significance, which are out of scope",
+        "Consistency with other sections, results, and group-level analyses, because none were supplied"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0160598,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding raises the sequential band-pass filtering then unfiltered nuisance regression order-of-operations problem; finding 3 only notes the DCT filter wording is ambiguous, and finding 4 concerns how WM/CSF signals were defined.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding raises the sequential band-pass filtering then unfiltered nuisance regression order-of-operations problem; finding 3 only notes the DCT filter wording is ambiguous, and finding 4 concerns how WM/CSF signals were defined."
+    }
+  },
+  "n_findings": 10,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

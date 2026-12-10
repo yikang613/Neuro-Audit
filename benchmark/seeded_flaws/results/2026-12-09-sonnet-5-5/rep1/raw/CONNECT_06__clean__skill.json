@@ -1,0 +1,117 @@
+{
+  "rule_id": "CONNECT_06",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 35.8,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "neuro-invariants.md",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.17004129999999998,
+    "turns": 13,
+    "text": "I've read the excerpt and the rule files. I'm writing up the findings now.\n\n# Neuro-review: candidate findings\n\n**Detected scope:** a Methods and Results fragment on structural brain-network graph analysis (small-world and rich-club). The modality is structural connectomics (the catalog's connectomics pack plus the core catalog). No `.neuro-audit/` profile exists, so venue checks are `not_checked`. I ran the method and coherence checks myself in one sequential pass, without subagents. The text is a single paragraph of Methods and Results, so the biology and style passes add little here. I edited no files.\n\nAll findings are `status: candidate`. Absence findings carry no quote. Their inspected scope is the whole of `excerpt.md`, a single paragraph.\n\n## Findings, prioritized\n\n**1. Impossible p-value for a 1,000-member null (major, statistical_validity, excerpt).**\n- Quote: `p < 0.001 against the null ensemble`\n- With 1,000 random networks, a permutation p cannot go below about 1/1001 (≈0.001). \"p < 0.001\" is therefore not attainable as stated.\n- Please report the exact empirical p, such as p ≤ 1/1001, or add more nulls.\n- The quote also gives no unit of inference. It doesn't say whether the p applies per participant, per group mean, or per k.\n\n**2. Uncorrected testing across rich-club degree levels (major, statistical_validity, excerpt; catalog #6).**\n- Quote: `with significance assessed against the null distribution at each k`\n- This tests about 21 values of k (10 to 30) with no stated multiplicity control. The values are strongly correlated, so a correction that accounts for that is needed.\n- The claim \"exceeded 1 for k above 22\" is a post hoc cut-off picked from that sweep. High-k rich-club estimates also rest on very few nodes. The excerpt doesn't state how many nodes survive at each k.\n\n**3. Single arbitrary density, no threshold sweep (major, methods_rigor, excerpt; connectomics #2 and #3).**\n- Quote: `binarized at a density of 12%`\n- Every metric comes from one proportional threshold, with no justification and no sensitivity analysis. Proportional thresholding can also create spurious group topology differences when overall connectivity differs between groups (catalog pitfall #3).\n- The excerpt gives no mean strength or edge-weight comparison between groups.\n\n**4. Groups referenced but never defined, with no group comparison method (major, reporting, excerpt).**\n- Quote: `in both groups`\n- The excerpt never says who the groups are, how many participants each has, how groups were compared, or what covariates (age, sex, TIV) were used. No test statistic or effect size supports the group statements.\n- This is also an absence item under catalog #11 (confound control), if a group comparison is made elsewhere.\n\n**5. Parcellation not named or justified (major, methods_rigor, absence; connectomics #1, core #8).**\n- Quote: `Structural networks of 114 regions`\n- The atlas isn't named. The choice isn't justified, and no check against another atlas or node count is reported. 114 nodes is an unusual count, so please name the source.\n- Rule: connectomics #1 (`CONNECT_01`-style). Inspected scope: the whole excerpt.\n\n**6. Network construction missing (major, methods_rigor, absence; connectomics #12, #11).**\n- Nothing describes the imaging modality, how connections were reconstructed (tractography algorithm, streamline filtering such as SIFT or COMMIT), or how edge weights were defined before binarization. Length bias and false-positive control also go unmentioned.\n- There is no motion or reconstruction QC, and no comparison of these between groups.\n- Rule: connectomics #11 and #12.\n\n**7. Graph metric definitions and software absent (moderate, reporting, absence; connectomics #4).**\n- C and L are named, but the excerpt gives no exact definition (binary or weighted, global or mean-local C), no software or version, and no rich-club definition.\n- How disconnected graphs are handled is also unstated. At 12% density with 114 nodes, L can be undefined if a node is disconnected.\n\n**8. Null-model details and no numeric results (moderate, reporting, absence; connectomics #6).**\n- The null is named (`degree-preserving Maslov-Sneppen rewiring`) and has enough realizations, but the number of rewiring iterations per null, the random seed, and whether the null was generated per participant are not given.\n- Quotable vague statements: `Normalized clustering exceeded 1 and normalized path length was close to 1`. No values, ranges, or CIs are reported for normalized C, normalized L, the small-world index, or the rich-club coefficient. The small-world index is defined but never reported.\n- \"Close to 1\" has no threshold. The excerpt should state the criterion it used.\n\n**9. Rich-club k range unjustified (minor, methods_rigor, absence).**\n- Quote: `degree thresholds k from 10 to 30`\n- The range isn't tied to the degree distribution. At 12% density the mean degree is roughly 13.6 (my arithmetic from the stated 114 nodes and 12% density, not a reported value).\n- Whether the claim is made on group means or per participant is also unspecified.\n\n## Checks that passed\n- The null model is degree-preserving (Maslov–Sneppen), has 1,000 realizations, and is matched across C, L, and rich-club.\n- The small-world statement is appropriately hedged. The text itself notes the property \"is common to most sparse networks\".\n\n## Not checked\n- Venue and journal compliance: no profile exists.\n- Biological and clinical claims: none beyond the hedged small-world statement appear in the excerpt.\n- Internal consistency with other sections, including group definitions, atlas and tractography details, because no other section was supplied.\n- Anything about the true results. Nothing can be verified without a results artifact, so no statistic was asserted from outside the excerpt.\n\n**Data sufficiency:** `partial`. The excerpt is a single paragraph, so many \"absent\" items may be covered in sections I wasn't given. Findings 4–8 especially should be confirmed against the full manuscript before action.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0294356,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"summary\":\"A p-value of <0.001 is not attainable with a 1,000-member null ensemble (minimum about 1/1001). The exact empirical p should be reported, and the unit of inference is unstated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"p < 0.001 against the null ensemble\"},{\"severity\":\"major\",\"summary\":\"Significance is tested at about 21 rich-club degree levels with no multiplicity control. The 'k above 22' cut-off is post hoc, and the number of nodes surviving at high k is not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with significance assessed against the null distribution at each k\"},{\"severity\":\"major\",\"summary\":\"All metrics use a single arbitrary 12% density with no justification or threshold sweep. Proportional thresholding can create spurious group differences, and no strength comparison is given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"binarized at a density of 12%\"},{\"severity\":\"major\",\"summary\":\"Groups are referenced but never defined. No sample sizes, group comparison method, covariates, test statistics or effect sizes are given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"in both groups\"},{\"severity\":\"major\",\"summary\":\"The parcellation is neither named nor justified, and no check with another atlas or node count is reported. The 114-node count is unusual.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"Network construction is not described: imaging modality, tractography and streamline filtering, edge weight definition, length bias and false-positive control, and motion or reconstruction QC are all missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Graph metric definitions and software are absent. The excerpt does not say whether C is binary or weighted, or global or local, and gives no software version, rich-club definition, or handling of disconnected graphs.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Null-model details are missing (rewiring iterations, seed, per-participant generation). The results are vague, with no numeric values, ranges or CIs for normalized C, L, the small-world index or the rich-club coefficient, and 'close to 1' has no stated criterion.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Normalized clustering exceeded 1 and normalized path length was close to 1\"},{\"severity\":\"minor\",\"summary\":\"The rich-club k range of 10 to 30 is not justified against the degree distribution. It is also unclear whether claims are made on group means or per participant.\",\"evidence_kind\":\"excerpt\",\"quote\":\"degree thresholds k from 10 to 30\"}],\"not_checked\":[\"Venue and journal compliance (no .neuro-audit profile exists)\",\"Biological and clinical claims (none beyond the hedged small-world statement)\",\"Internal consistency with other manuscript sections (group definitions, atlas, tractography details), because no other section was supplied\",\"True results verification (no results artifact available)\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "summary": "A p-value of <0.001 is not attainable with a 1,000-member null ensemble (minimum about 1/1001). The exact empirical p should be reported, and the unit of inference is unstated.",
+          "evidence_kind": "excerpt",
+          "quote": "p < 0.001 against the null ensemble"
+        },
+        {
+          "severity": "major",
+          "summary": "Significance is tested at about 21 rich-club degree levels with no multiplicity control. The 'k above 22' cut-off is post hoc, and the number of nodes surviving at high k is not given.",
+          "evidence_kind": "excerpt",
+          "quote": "with significance assessed against the null distribution at each k"
+        },
+        {
+          "severity": "major",
+          "summary": "All metrics use a single arbitrary 12% density with no justification or threshold sweep. Proportional thresholding can create spurious group differences, and no strength comparison is given.",
+          "evidence_kind": "excerpt",
+          "quote": "binarized at a density of 12%"
+        },
+        {
+          "severity": "major",
+          "summary": "Groups are referenced but never defined. No sample sizes, group comparison method, covariates, test statistics or effect sizes are given.",
+          "evidence_kind": "excerpt",
+          "quote": "in both groups"
+        },
+        {
+          "severity": "major",
+          "summary": "The parcellation is neither named nor justified, and no check with another atlas or node count is reported. The 114-node count is unusual.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "Network construction is not described: imaging modality, tractography and streamline filtering, edge weight definition, length bias and false-positive control, and motion or reconstruction QC are all missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Graph metric definitions and software are absent. The excerpt does not say whether C is binary or weighted, or global or local, and gives no software version, rich-club definition, or handling of disconnected graphs.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Null-model details are missing (rewiring iterations, seed, per-participant generation). The results are vague, with no numeric values, ranges or CIs for normalized C, L, the small-world index or the rich-club coefficient, and 'close to 1' has no stated criterion.",
+          "evidence_kind": "excerpt",
+          "quote": "Normalized clustering exceeded 1 and normalized path length was close to 1"
+        },
+        {
+          "severity": "minor",
+          "summary": "The rich-club k range of 10 to 30 is not justified against the degree distribution. It is also unclear whether claims are made on group means or per participant.",
+          "evidence_kind": "excerpt",
+          "quote": "degree thresholds k from 10 to 30"
+        }
+      ],
+      "not_checked": [
+        "Venue and journal compliance (no .neuro-audit profile exists)",
+        "Biological and clinical claims (none beyond the hedged small-world statement)",
+        "Internal consistency with other manuscript sections (group definitions, atlas, tractography details), because no other section was supplied",
+        "True results verification (no results artifact available)"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0165838,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt already normalizes against a null ensemble, and no finding says the small-world or rich-club claims rest on raw, un-normalized metrics; the null-model findings only cover p-value floor, multiplicity, missing details and vague results.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt already normalizes against a null ensemble, and no finding says the small-world or rich-club claims rest on raw, un-normalized metrics; the null-model findings only cover p-value floor, multiplicity, missing details and vague results."
+    }
+  },
+  "n_findings": 9,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

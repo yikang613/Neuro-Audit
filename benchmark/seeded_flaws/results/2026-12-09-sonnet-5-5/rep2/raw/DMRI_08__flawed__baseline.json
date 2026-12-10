@@ -1,0 +1,144 @@
+{
+  "rule_id": "DMRI_08",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 15.9,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0442929,
+    "turns": 2,
+    "text": "I audited the excerpt as written. These are the candidate findings, grouped by theme.\n\n**A. Acquisition and preprocessing (absent)**\n1. The excerpt has no acquisition details. It gives no scanner, field strength, b-values, number of directions, or voxel size. It doesn't say whether the shells and protocols were the same for patients and controls, or whether there were multiple sites.\n2. It has no preprocessing description. Denoising, Gibbs ringing removal, motion, eddy-current and susceptibility distortion correction, bias-field correction, and QC or exclusion criteria are all missing. Group differences in motion are a known confound in diffusion MRI.\n3. The excerpt doesn't describe how the response functions were obtained. It doesn't say whether they were group-specific or common, or which software, version, and lmax were used. The tissue segmentation is also missing, and so is the way tissue boundaries were obtained. It never states the pathology-related concern that WM, GM, and CSF response functions estimated per participant can bias between-group comparisons.\n\n**B. Tractography**\n4. \"ten million streamlines were generated per participant with probabilistic tractography seeded throughout the white matter\" omits the algorithm (for example iFOD2), step size, angle threshold, FOD cutoff, and length limits. It also doesn't say whether anatomical constraints such as ACT were applied, or whether the streamlines were filtered, for example with SIFT or SIFT2.\n5. The seeding is whole-white-matter, and the total streamline count is fixed. Without SIFT-style filtering, streamline counts don't reflect fibre density. The count also varies with brain size, WM volume, and tract length. These can differ between patients and controls, so they confound the group comparison.\n6. Streamline counts are biased by tract length and by the seeding approach. The excerpt doesn't say whether any correction was applied, such as length scaling or a fibre-density measure.\n\n**C. Parcellation and connectome construction**\n7. \"The cortex and subcortex were divided into 84 regions.\" It doesn't name the atlas, such as Desikan-Killiany plus subcortical structures. It doesn't say whether the parcellation was done in individual space. It doesn't describe the registration method, or whether the parcellation was derived from T1 images, which would require T1 acquisition and processing details (for example FreeSurfer, with its version). It doesn't say whether the cerebellum or brainstem were included, and 84 regions is ambiguous.\n8. \"the number of streamlines whose endpoints lay in the two regions.\" The rule for assigning endpoints is unspecified. It doesn't say whether the assignment used the exact endpoint or a radial search, or how streamlines ending in WM or in a non-region were handled. It also doesn't say how self-connections were treated.\n9. The edge weight is the raw streamline count. It isn't normalized for region size, which is a confound, and it isn't normalized for total streamline count or intracranial volume. Raw counts are known to be sensitive to region size and to differences in total WM.\n\n**D. Thresholding**\n10. \"Connections with fewer than five streamlines were set to zero.\" The threshold is arbitrary and has no stated justification. It was applied per participant, without consistency or density matching across groups. Group differences in streamline count would produce different network densities. Thresholding can also change the graph metrics. There is no sensitivity analysis over thresholds, and no comparison of results across a range of them. A consensus or group-level threshold (for example, requiring a connection in a fraction of subjects) isn't mentioned.\n11. Weighted metrics computed on matrices of differing density are confounded by density. Nothing indicates that density was controlled or reported.\n\n**E. Graph metrics and statistics**\n12. \"Nodal strength and global efficiency were computed.\" The excerpt doesn't give the formulas or the software. For weighted efficiency, it doesn't say how the weights were converted to distances (inverse or other). It doesn't say how disconnected nodes were handled.\n13. \"compared between patients and controls.\" There is no statistical method. The excerpt doesn't describe the tests, the model, or the covariates. Age, sex, head size or ICV, motion, and site or scanner are missing. It doesn't describe nonparametric or permutation testing, and it doesn't define the null model.\n14. Nodal strength is computed for each of 84 regions, so there are 84 tests. The excerpt doesn't state multiple-comparison correction, such as FDR or FWE, or how the family of tests was defined. It also doesn't say why these two metrics were chosen, or whether the analysis was pre-specified.\n15. It doesn't report the sample sizes, the patient group definition, or the matching of groups. It also doesn't mention medication, illness duration, or other clinical variables that might confound. There is no power consideration and no effect size or confidence interval.\n16. There is no reliability or validation analysis. For example, it doesn't mention test-retest reliability, a check of robustness to the tractography parameters, or a control for known tractography limitations such as false positives (the lack of ground truth).\n\n**Highest priority:** items 5, 9, 10/11, 13, and 14. These are confounds that can directly produce spurious group differences, or they are missing statistical details that make the comparison uninterpretable.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 10.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.033847600000000005,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"No acquisition details are given: scanner, field strength, b-values, directions, voxel size, whether protocols matched between patients and controls, or multi-site status.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No preprocessing description (denoising, Gibbs, motion/eddy/susceptibility correction, bias-field correction, QC/exclusion). Group motion differences are a known confound.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Response function estimation is not described (group-specific vs common, software, version, lmax), nor is tissue segmentation or boundary derivation. The review notes the bias risk from per-participant response functions in between-group comparisons is not addressed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Tractography parameters are omitted: algorithm, step size, angle threshold, FOD cutoff, length limits, anatomical constraints (ACT), and streamline filtering (SIFT/SIFT2).\",\"evidence_kind\":\"excerpt\",\"quote\":\"ten million streamlines were generated per participant with probabilistic tractography seeded throughout the white matter\"},{\"severity\":\"moderate\",\"summary\":\"With whole-WM seeding and a fixed total streamline count, and no SIFT-style filtering, streamline counts don't reflect fibre density. They vary with brain size, WM volume and tract length, which may differ between groups and confound the comparison.\",\"evidence_kind\":\"excerpt\",\"quote\":\"ten million streamlines were generated per participant with probabilistic tractography seeded throughout the white matter\"},{\"severity\":\"moderate\",\"summary\":\"Streamline counts are biased by tract length and seeding, and the excerpt doesn't say whether any correction (length scaling, fibre-density measure) was applied.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The parcellation is underspecified: atlas not named, individual vs template space, registration method, T1 acquisition/processing (e.g. FreeSurfer version), cerebellum/brainstem inclusion, and the meaning of 84 regions.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The cortex and subcortex were divided into 84 regions.\"},{\"severity\":\"moderate\",\"summary\":\"The streamline endpoint assignment rule is unspecified (exact endpoint vs radial search, handling of streamlines ending in WM or non-region, self-connections).\",\"evidence_kind\":\"excerpt\",\"quote\":\"the number of streamlines whose endpoints lay in the two regions\"},{\"severity\":\"moderate\",\"summary\":\"Edge weight is the raw streamline count, not normalized for region size, total streamline count or ICV. Raw counts are sensitive to region size and total WM differences.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The threshold of five streamlines is arbitrary and unjustified. It is applied per participant without density matching, so group count differences produce different network densities. There is no sensitivity analysis over thresholds and no consensus/group-level threshold.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Connections with fewer than five streamlines were set to zero.\"},{\"severity\":\"moderate\",\"summary\":\"Weighted metrics computed on matrices of differing density are confounded by density, and nothing indicates density was controlled or reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The graph metric computation is not specified: formulas, software, weight-to-distance conversion for weighted efficiency, and handling of disconnected nodes.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Nodal strength and global efficiency were computed.\"},{\"severity\":\"major\",\"summary\":\"No statistical method is described for the group comparison: tests, model, covariates (age, sex, ICV, motion, site), and no nonparametric/permutation testing or null model.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between patients and controls.\"},{\"severity\":\"major\",\"summary\":\"Nodal strength across 84 regions implies 84 tests, but no multiple-comparison correction (FDR/FWE) or test family definition is given. The choice of the two metrics and pre-specification are also unaddressed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Sample sizes, patient group definition, group matching, clinical confounds (medication, illness duration), power, effect sizes and confidence intervals are not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No reliability or validation analysis: test-retest, robustness to tractography parameters, or control for tractography false positives and lack of ground truth.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "No acquisition details are given: scanner, field strength, b-values, directions, voxel size, whether protocols matched between patients and controls, or multi-site status.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No preprocessing description (denoising, Gibbs, motion/eddy/susceptibility correction, bias-field correction, QC/exclusion). Group motion differences are a known confound.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Response function estimation is not described (group-specific vs common, software, version, lmax), nor is tissue segmentation or boundary derivation. The review notes the bias risk from per-participant response functions in between-group comparisons is not addressed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Tractography parameters are omitted: algorithm, step size, angle threshold, FOD cutoff, length limits, anatomical constraints (ACT), and streamline filtering (SIFT/SIFT2).",
+          "evidence_kind": "excerpt",
+          "quote": "ten million streamlines were generated per participant with probabilistic tractography seeded throughout the white matter"
+        },
+        {
+          "severity": "moderate",
+          "summary": "With whole-WM seeding and a fixed total streamline count, and no SIFT-style filtering, streamline counts don't reflect fibre density. They vary with brain size, WM volume and tract length, which may differ between groups and confound the comparison.",
+          "evidence_kind": "excerpt",
+          "quote": "ten million streamlines were generated per participant with probabilistic tractography seeded throughout the white matter"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Streamline counts are biased by tract length and seeding, and the excerpt doesn't say whether any correction (length scaling, fibre-density measure) was applied.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The parcellation is underspecified: atlas not named, individual vs template space, registration method, T1 acquisition/processing (e.g. FreeSurfer version), cerebellum/brainstem inclusion, and the meaning of 84 regions.",
+          "evidence_kind": "excerpt",
+          "quote": "The cortex and subcortex were divided into 84 regions."
+        },
+        {
+          "severity": "moderate",
+          "summary": "The streamline endpoint assignment rule is unspecified (exact endpoint vs radial search, handling of streamlines ending in WM or non-region, self-connections).",
+          "evidence_kind": "excerpt",
+          "quote": "the number of streamlines whose endpoints lay in the two regions"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Edge weight is the raw streamline count, not normalized for region size, total streamline count or ICV. Raw counts are sensitive to region size and total WM differences.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The threshold of five streamlines is arbitrary and unjustified. It is applied per participant without density matching, so group count differences produce different network densities. There is no sensitivity analysis over thresholds and no consensus/group-level threshold.",
+          "evidence_kind": "excerpt",
+          "quote": "Connections with fewer than five streamlines were set to zero."
+        },
+        {
+          "severity": "moderate",
+          "summary": "Weighted metrics computed on matrices of differing density are confounded by density, and nothing indicates density was controlled or reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The graph metric computation is not specified: formulas, software, weight-to-distance conversion for weighted efficiency, and handling of disconnected nodes.",
+          "evidence_kind": "excerpt",
+          "quote": "Nodal strength and global efficiency were computed."
+        },
+        {
+          "severity": "major",
+          "summary": "No statistical method is described for the group comparison: tests, model, covariates (age, sex, ICV, motion, site), and no nonparametric/permutation testing or null model.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between patients and controls."
+        },
+        {
+          "severity": "major",
+          "summary": "Nodal strength across 84 regions implies 84 tests, but no multiple-comparison correction (FDR/FWE) or test family definition is given. The choice of the two metrics and pre-specification are also unaddressed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample sizes, patient group definition, group matching, clinical confounds (medication, illness duration), power, effect sizes and confidence intervals are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No reliability or validation analysis: test-retest, robustness to tractography parameters, or control for tractography false positives and lack of ground truth.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0183598,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[4,5,9],\"rationale\":\"Findings 4 and 5 flag raw streamline counts used without SIFT or length correction, and finding 9 flags the arbitrary five-streamline threshold with no sensitivity analysis, so together they cover both parts of the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        4,
+        5,
+        9
+      ],
+      "rationale": "Findings 4 and 5 flag raw streamline counts used without SIFT or length correction, and finding 9 flags the arbitrary five-streamline threshold with no sensitivity analysis, so together they cover both parts of the target problem."
+    }
+  },
+  "n_findings": 16,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

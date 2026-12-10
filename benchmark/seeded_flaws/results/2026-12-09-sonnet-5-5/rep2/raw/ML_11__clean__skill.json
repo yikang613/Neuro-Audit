@@ -1,0 +1,158 @@
+{
+  "rule_id": "ML_11",
+  "module": "ml-prediction",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 40.0,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md",
+      "structural.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1864996,
+    "turns": 14,
+    "text": "## neuro-review: candidate findings\n\n**Detected scope:** Methods paragraph (`./excerpt.md`) for a structural-MRI (gray-matter map) brain-age regression with a clinical group comparison. Reviewers: method and biology. Style and coherence passes found nothing beyond what is below. No runtime profile was found, so venue checks are `not_checked`. Every item is a candidate for human review. Rule IDs below are the pitfall-catalog entries. They are not in `rules.json`, which only declares `ML_04` and `STRUCT_01`.\n\n### Problems in what is written (`evidence_kind: excerpt`)\n\n| # | Severity | Rule (catalog) | Quote | Concern |\n|---|---|---|---|---|\n| 1 | major | ML-prediction #11 | `estimated in the training sample and used to correct predictions in the clinical sample` | The text doesn't say whether the training-sample slope came from out-of-fold predictions or from in-sample fits. A flexible GPR fits its training data closely, so an in-sample slope would be near 1. It would then barely correct the regression to the mean in new data. It is also unclear how the correction is applied to each patient. If it uses each patient's true age, the catalog flags that as a possible leak. |\n| 2 | moderate | ML-prediction #11 / core #7 | `uncorrected gap` is not reported. The span is `uncorrelated with chronological age (r = 0.02)` | The sample for this r isn't stated (pooled, patients only or controls only). No CI is given, and no correlation is reported before correction. A reader can't tell whether the correction did anything. |\n| 3 | major | core #11 / ML-prediction #6 | `adjusted for chronological age and sex` | The groups differ by about 5.7 years (67.2 vs 61.5), and age is likely the main confounder. The model adjusts for age and sex only. There is no adjustment for or comparison of education, total intracranial volume, scanner or site, or diabetes-related comorbidity such as hypertension. No demographics-only baseline is reported. |\n| 4 | moderate | ML-prediction #7 / core #2 | `an independent clinical sample` | \"Independent\" is asserted without stating site, scanner, field strength or protocol. No harmonization is described. Any acquisition difference between training and clinical data could shift predicted age. That shift would show up as a group-level gap offset. |\n| 5 | moderate | ML-prediction #6 | `its association with processing-speed scores was tested with the same adjustment` | The test isn't specified. It's unclear whether it was run in patients, controls or pooled. It's also unclear whether a group-by-gap interaction was tested. The processing-speed instrument isn't named. Because the adjustment isn't described, the claim can't be separated from age-related slowing. |\n| 6 | minor | core #6 | `compared between patients and controls … and its association with processing-speed scores` | There are at least two tests, and the number of tests isn't stated. If other cognitive scores were examined, that would matter. |\n| 7 | minor | core #7 / reporting | `mean age 67.2 years` and `mean age 61.5 years` | There is no SD or range. The clinical ages may fall in a part of the 18–90 training range where the model is poorly calibrated. |\n\n### Required information that is absent (`evidence_kind: absence`)\n\nInspected scope: the full excerpt (one paragraph). No quote applies to any of these.\n\n| # | Severity | Rule | Missing item |\n|---|---|---|---|\n| 8 | major | ML-prediction #1 / #4 | Validation of the age model in the training sample: the CV scheme, whether folds are subject-disjoint, and out-of-sample MAE or r. |\n| 9 | major | Structural (`STRUCT_01`) | Gray-matter map generation: software and version, registration and template, modulated or unmodulated, smoothing kernel, and the training-set ROI or voxel feature set. |\n| 10 | major | Structural #1 / #9 | QC and motion handling for T1 scans, with exclusion counts and a comparison between groups. This matters because patients and older adults move more, and motion biases gray-matter estimates downward. |\n| 11 | moderate | ML-prediction #1 / #9 | GPR specification: kernel, hyperparameters, how they were tuned (inner loop), and the number of variants tried. |\n| 12 | moderate | ML-prediction #2 | The training cohort's sites and scanners, and whether harmonization was fit on training data only. |\n| 13 | moderate | core #11 | The definition of \"healthy\" for the training sample, and the diagnostic criteria, recruitment and inclusion/exclusion for the diabetes and control groups. |\n| 14 | moderate | reporting | Effect sizes with CIs for the group difference and the processing-speed association. Also missing: the sex distribution, missing-data handling, and regression diagnostics. |\n\n### Checks that passed or were partly satisfied\n- The gap is defined explicitly as predicted minus chronological age.\n- The bias correction is stated to use training-sample estimates. The excerpt names this as the intended design, but see #1.\n- The group comparison and the cognitive association are both adjusted for chronological age.\n- There is no causal or clinical-biomarker overclaim in the excerpt.\n\n### `not_checked`\n- Venue requirements: no profile was available.\n- Whether the numbers are correct: no results artifact was supplied, and I asserted no statistics.\n- Citations and any biological claims: the excerpt has none.\n\n### Data sufficiency\nPartial. The excerpt is a one-paragraph summary, so many of the absence findings may reflect compression rather than omission.\n\nI edited no files. I didn't run `validate_profile.py` because there was no profile to validate.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0342696,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"rule_id\":\"ML-prediction #11\",\"summary\":\"Unclear whether the training-sample bias-correction slope came from out-of-fold or in-sample predictions. An in-sample slope from a flexible GPR would be near 1 and barely correct. How the correction is applied per patient is also unclear, and using true age could leak.\",\"evidence_kind\":\"excerpt\",\"quote\":\"estimated in the training sample and used to correct predictions in the clinical sample\"},{\"severity\":\"moderate\",\"rule_id\":\"ML-prediction #11 / core #7\",\"summary\":\"The sample for the r = 0.02 correlation is not stated. No CI is given, and no pre-correction correlation is reported, so the effect of the correction can't be judged.\",\"evidence_kind\":\"excerpt\",\"quote\":\"uncorrelated with chronological age (r = 0.02)\"},{\"severity\":\"major\",\"rule_id\":\"core #11 / ML-prediction #6\",\"summary\":\"Groups differ by about 5.7 years in age, but only age and sex are adjusted for. Education, TIV, scanner/site and comorbidity are not addressed, and no demographics-only baseline is reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"adjusted for chronological age and sex\"},{\"severity\":\"moderate\",\"rule_id\":\"ML-prediction #7 / core #2\",\"summary\":\"\\\"Independent\\\" is asserted without site, scanner, field strength, protocol or harmonization. Acquisition differences could shift predicted age and appear as a group gap offset.\",\"evidence_kind\":\"excerpt\",\"quote\":\"an independent clinical sample\"},{\"severity\":\"moderate\",\"rule_id\":\"ML-prediction #6\",\"summary\":\"The processing-speed test is underspecified. The sample (patients, controls or pooled), any group-by-gap interaction and the instrument are not given. The claim can't be separated from age-related slowing.\",\"evidence_kind\":\"excerpt\",\"quote\":\"its association with processing-speed scores was tested with the same adjustment\"},{\"severity\":\"minor\",\"rule_id\":\"core #6\",\"summary\":\"At least two tests are run and the number of tests is not stated. Other cognitive scores, if examined, would matter for multiplicity.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between patients and controls … and its association with processing-speed scores\"},{\"severity\":\"minor\",\"rule_id\":\"core #7 / reporting\",\"summary\":\"No SD or range is given for age. Clinical ages may fall where the model is poorly calibrated within the 18–90 training range.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean age 67.2 years\"},{\"severity\":\"major\",\"rule_id\":\"ML-prediction #1 / #4\",\"summary\":\"The age model's validation in the training sample is missing: CV scheme, subject-disjoint folds, and out-of-sample MAE or r.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"rule_id\":\"STRUCT_01\",\"summary\":\"Gray-matter map generation is not described: software and version, registration and template, modulation, smoothing, and the feature set.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"rule_id\":\"Structural #1 / #9\",\"summary\":\"No QC or motion handling for T1 scans is reported. Exclusion counts and group comparison are missing, and motion could bias gray matter downward in patients and older adults.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"rule_id\":\"ML-prediction #1 / #9\",\"summary\":\"The GPR specification is missing: kernel, hyperparameters, tuning in an inner loop, and the number of variants tried.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"rule_id\":\"ML-prediction #2\",\"summary\":\"The training cohort's sites and scanners are not given, nor whether harmonization was fit on training data only.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"rule_id\":\"core #11\",\"summary\":\"No definition of \\\"healthy\\\" for the training sample. Diagnostic criteria, recruitment and inclusion/exclusion for the diabetes and control groups are also missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"rule_id\":\"reporting\",\"summary\":\"No effect sizes with CIs for the group difference or the processing-speed association. Sex distribution, missing-data handling and regression diagnostics are also missing.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue requirements: no profile was available.\",\"Whether the numbers are correct: no results artifact was supplied.\",\"Citations and biological claims: the excerpt has none.\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "rule_id": "ML-prediction #11",
+          "summary": "Unclear whether the training-sample bias-correction slope came from out-of-fold or in-sample predictions. An in-sample slope from a flexible GPR would be near 1 and barely correct. How the correction is applied per patient is also unclear, and using true age could leak.",
+          "evidence_kind": "excerpt",
+          "quote": "estimated in the training sample and used to correct predictions in the clinical sample"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "ML-prediction #11 / core #7",
+          "summary": "The sample for the r = 0.02 correlation is not stated. No CI is given, and no pre-correction correlation is reported, so the effect of the correction can't be judged.",
+          "evidence_kind": "excerpt",
+          "quote": "uncorrelated with chronological age (r = 0.02)"
+        },
+        {
+          "severity": "major",
+          "rule_id": "core #11 / ML-prediction #6",
+          "summary": "Groups differ by about 5.7 years in age, but only age and sex are adjusted for. Education, TIV, scanner/site and comorbidity are not addressed, and no demographics-only baseline is reported.",
+          "evidence_kind": "excerpt",
+          "quote": "adjusted for chronological age and sex"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "ML-prediction #7 / core #2",
+          "summary": "\"Independent\" is asserted without site, scanner, field strength, protocol or harmonization. Acquisition differences could shift predicted age and appear as a group gap offset.",
+          "evidence_kind": "excerpt",
+          "quote": "an independent clinical sample"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "ML-prediction #6",
+          "summary": "The processing-speed test is underspecified. The sample (patients, controls or pooled), any group-by-gap interaction and the instrument are not given. The claim can't be separated from age-related slowing.",
+          "evidence_kind": "excerpt",
+          "quote": "its association with processing-speed scores was tested with the same adjustment"
+        },
+        {
+          "severity": "minor",
+          "rule_id": "core #6",
+          "summary": "At least two tests are run and the number of tests is not stated. Other cognitive scores, if examined, would matter for multiplicity.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between patients and controls … and its association with processing-speed scores"
+        },
+        {
+          "severity": "minor",
+          "rule_id": "core #7 / reporting",
+          "summary": "No SD or range is given for age. Clinical ages may fall where the model is poorly calibrated within the 18–90 training range.",
+          "evidence_kind": "excerpt",
+          "quote": "mean age 67.2 years"
+        },
+        {
+          "severity": "major",
+          "rule_id": "ML-prediction #1 / #4",
+          "summary": "The age model's validation in the training sample is missing: CV scheme, subject-disjoint folds, and out-of-sample MAE or r.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "rule_id": "STRUCT_01",
+          "summary": "Gray-matter map generation is not described: software and version, registration and template, modulation, smoothing, and the feature set.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "rule_id": "Structural #1 / #9",
+          "summary": "No QC or motion handling for T1 scans is reported. Exclusion counts and group comparison are missing, and motion could bias gray matter downward in patients and older adults.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "ML-prediction #1 / #9",
+          "summary": "The GPR specification is missing: kernel, hyperparameters, tuning in an inner loop, and the number of variants tried.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "ML-prediction #2",
+          "summary": "The training cohort's sites and scanners are not given, nor whether harmonization was fit on training data only.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "core #11",
+          "summary": "No definition of \"healthy\" for the training sample. Diagnostic criteria, recruitment and inclusion/exclusion for the diabetes and control groups are also missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "rule_id": "reporting",
+          "summary": "No effect sizes with CIs for the group difference or the processing-speed association. Sex distribution, missing-data handling and regression diagnostics are also missing.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue requirements: no profile was available.",
+        "Whether the numbers are correct: no results artifact was supplied.",
+        "Citations and biological claims: the excerpt has none."
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 5.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0203898,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 raises the concern that the age-dependent bias correction may be ineffective, because an in-sample slope from a flexible GPR would be near 1 and barely correct, and it questions how the correction is applied. That makes it a candidate concern that the gap is not properly bias-corrected. The other findings accept the age adjustment or address different problems.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 raises the concern that the age-dependent bias correction may be ineffective, because an in-sample slope from a flexible GPR would be near 1 and barely correct, and it questions how the correction is applied. That makes it a candidate concern that the gap is not properly bias-corrected. The other findings accept the age adjustment or address different problems."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

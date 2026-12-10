@@ -1,0 +1,135 @@
+{
+  "rule_id": "CORE_01",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 31.1,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1046048,
+    "turns": 8,
+    "text": "## Audit scope\n\n- **Artifact:** `./excerpt.md`, one paragraph describing the dataset, preprocessing, split and training.\n- **Paper type and modality:** a deep-learning classification study on structural T1-weighted MRI, Alzheimer's disease (AD) vs cognitively normal (CN).\n- **Profile:** I found no `.neuro-audit/` runtime profile, so venue checks are `not_checked`. `manifest.yaml` isn't at the plugin root, so I loaded the SKILL and the pitfall catalog directly. I ran one sequential pass instead of parallel subagents, because the excerpt is a single paragraph.\n- **Status:** every finding below is a candidate for human review, not a verdict.\n\n## Findings\n\n| ID | Rule (catalog) | Severity | Kind | Evidence |\n|---|---|---|---|---|\n| F1 | EVAL-METRIC-ABSENT (#4, #12) | major | absence | No performance metric is named. Scope inspected: the whole excerpt. The last sentence reports only that performance was \"evaluated\". |\n| F2 | UNCERTAINTY-SINGLE-SPLIT (#5, #7) | major | excerpt | Quote: `classification performance was evaluated once on the test set` |\n| F3 | MODEL-SELECTION-ABSENT (#5, #12) | major | absence | The excerpt mentions no validation split or nested cross-validation. It also doesn't say how the final checkpoint was chosen, whether there was early stopping, or how hyperparameters were tuned. Quote for context only: `trained on the training set for 100 epochs`. |\n| F4 | CONFOUND-CONTROL-ABSENT (#11) | major | absence | No age, sex, education or total intracranial volume (TIV) is reported or controlled. There is no demographics-only baseline and no group demographics comparison. |\n| F5 | SITE-SCANNER-ABSENT (#2) | major | absence | The excerpt gives no site, scanner, field strength or protocol information. It has no site-by-diagnosis cross-tabulation and no harmonization statement. |\n| F6 | LABEL-DEFINITION-AMBIGUOUS (#1, #12) | major | excerpt | Quote: `221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal` |\n| F7 | EVAL-UNIT-AND-CLUSTERING (#1, #5) | moderate | absence | The excerpt doesn't say whether metrics are computed per scan or per participant. Repeated scans of the same person in the test set are correlated. Any CI or significance test that treats scans as independent would be falsely precise. Related quote: `2.9 scans per participant on average`. |\n| F8 | PREPROC-UNDERSPECIFIED (#9) | moderate | excerpt | Quote: `Each scan was skull-stripped, registered to MNI152 space, and cropped to 160 x 192 x 160 voxels` |\n| F9 | MODEL-HYPERPARAMS-ABSENT | moderate | excerpt | Quote: `A 3D residual network was trained on the training set for 100 epochs with the Adam optimizer` |\n| F10 | SPLIT-REPRODUCIBILITY-ABSENT | minor | excerpt | Quote: `randomly assigned to a training set (80%) and a test set (20%)` |\n| F11 | IMBALANCE-HANDLING-ABSENT (#4) | minor | absence | The ratio is mild (265 CN vs 221 AD, about 45.5% AD). The excerpt still states no prevalence-aware metric and no class-weighting or resampling policy. |\n\n### Details\n\n- **F1:** The excerpt names no metric, such as accuracy, balanced accuracy or AUROC. The headline number can't be interpreted against the roughly 45% AD prevalence.\n- **F2:** One split gives roughly 97 test participants, about 44 of them AD, based on 20% of 486 and 221/486 AD. That is small, and no confidence interval, repeat or cross-validation is mentioned. Seed variance and split variance are unquantified.\n- **F3:** If the 100th-epoch model was chosen by test performance, the \"evaluated once\" claim would be undermined. The excerpt is silent on this, so the question is open.\n- **F4:** AD and CN groups usually differ in age, and TIV and sex can matter too. Without covariates or a baseline, the model may be learning age-related atrophy.\n- **F5:** The excerpt describes a single memory-clinic cohort but never says whether it was single-site or single-scanner.\n- **F6:** It's unclear whether diagnosis is a baseline label or a per-scan label. It's also unclear how scans from participants whose diagnosis changed were labelled, and which criteria and ascertainment were used. There is no mention of other diagnostic groups (for example, MCI) that the memory clinic would normally see, so the selection is unexplained. Stratification is \"by diagnosis\" without saying which one.\n- **F8:** The skull-stripping tool, the registration type (linear or nonlinear) and the template are missing. Intensity normalization, quality control and exclusion criteria are also missing, including any motion or artifact exclusions.\n- **F9:** Missing items:\n  - the 3D ResNet depth and parameter count\n  - learning rate and schedule\n  - batch size\n  - loss function\n  - augmentation\n  - weight decay\n  - initialization or pretraining\n  - hardware and software\n  - random seeds\n- **F10:** The randomization seed and the per-partition scan and participant counts are not reported.\n\n## Checks passed\n\n- **Subject-level leakage:** the split is at participant level. Quote: `so that all scans of a participant fell in the same partition`. Together with `stratified by diagnosis`, this is the clean pattern for catalog item #1.\n- **Arithmetic consistency:** 221 + 265 = 486, and 1,412 / 486 ≈ 2.9. Both are internally consistent.\n- **Circular selection (#3):** the excerpt describes no feature or ROI selection step, so there's no evidence of double-dipping. This is not proof that none occurred.\n\n## Not checked\n\n- **Venue and reporting-guideline compliance** (for example, TRIPOD+AI or CLAIM): there is no validated profile.\n- **Multiple comparisons (#6) and atlas mismatch (#8):** not applicable to this excerpt.\n- **Overclaim (#10):** no claims are present in the excerpt.\n- **Results, external validation and calibration:** no results artifact is supplied.\n\n## Data sufficiency\n\nPartial. The excerpt is the only evidence, and each absence finding is limited to this one paragraph. Items that may be in other sections or the supplement cannot be ruled in or out.\n\nI edited no files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0360456,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"EVAL-METRIC-ABSENT\",\"severity\":\"major\",\"summary\":\"No performance metric (e.g., accuracy, balanced accuracy, AUROC) is named; the excerpt says only that performance was 'evaluated', so the headline number can't be interpreted against ~45% AD prevalence.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"UNCERTAINTY-SINGLE-SPLIT\",\"severity\":\"major\",\"summary\":\"A single split gives about 97 test participants (~44 AD). No confidence interval, repeat or cross-validation is mentioned, so seed and split variance are unquantified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"classification performance was evaluated once on the test set\"},{\"rule_id\":\"MODEL-SELECTION-ABSENT\",\"severity\":\"major\",\"summary\":\"No validation split or nested CV is mentioned. The excerpt doesn't say how the final checkpoint was chosen, whether early stopping was used, or how hyperparameters were tuned. If selection used test performance, the 'evaluated once' claim would be undermined.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONFOUND-CONTROL-ABSENT\",\"severity\":\"major\",\"summary\":\"No age, sex, education or TIV is reported or controlled. There is no demographics-only baseline or group demographics comparison, so the model may be learning age-related atrophy.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"SITE-SCANNER-ABSENT\",\"severity\":\"major\",\"summary\":\"No site, scanner, field strength or protocol information is given. There is no site-by-diagnosis cross-tabulation or harmonization statement.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"LABEL-DEFINITION-AMBIGUOUS\",\"severity\":\"major\",\"summary\":\"It's unclear whether the diagnosis is a baseline or per-scan label, how scans from participants whose diagnosis changed were labelled, and which criteria and ascertainment were used. Other diagnostic groups such as MCI are not mentioned, so the selection is unexplained.\",\"evidence_kind\":\"excerpt\",\"quote\":\"221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal\"},{\"rule_id\":\"EVAL-UNIT-AND-CLUSTERING\",\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether metrics are computed per scan or per participant. Repeated scans from the same person are correlated, so any CI or test that treats scans as independent would be falsely precise.\",\"evidence_kind\":\"absence\",\"quote\":\"2.9 scans per participant on average\"},{\"rule_id\":\"PREPROC-UNDERSPECIFIED\",\"severity\":\"moderate\",\"summary\":\"The skull-stripping tool, registration type and template are missing. Intensity normalization, quality control and exclusion criteria (including motion or artifact exclusions) are also missing.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Each scan was skull-stripped, registered to MNI152 space, and cropped to 160 x 192 x 160 voxels\"},{\"rule_id\":\"MODEL-HYPERPARAMS-ABSENT\",\"severity\":\"moderate\",\"summary\":\"Key training details are missing: ResNet depth and parameter count, learning rate and schedule, batch size, loss, augmentation, weight decay, initialization or pretraining, hardware and software, and seeds.\",\"evidence_kind\":\"excerpt\",\"quote\":\"A 3D residual network was trained on the training set for 100 epochs with the Adam optimizer\"},{\"rule_id\":\"SPLIT-REPRODUCIBILITY-ABSENT\",\"severity\":\"minor\",\"summary\":\"The randomization seed and the per-partition scan and participant counts are not reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"randomly assigned to a training set (80%) and a test set (20%)\"},{\"rule_id\":\"IMBALANCE-HANDLING-ABSENT\",\"severity\":\"minor\",\"summary\":\"The class imbalance is mild (265 CN vs 221 AD, about 45.5% AD). The excerpt still states no prevalence-aware metric and no class-weighting or resampling policy.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue and reporting-guideline compliance (e.g., TRIPOD+AI, CLAIM): no validated profile\",\"Multiple comparisons (#6) and atlas mismatch (#8): not applicable to this excerpt\",\"Overclaim (#10): no claims present in the excerpt\",\"Results, external validation and calibration: no results artifact supplied\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "EVAL-METRIC-ABSENT",
+          "severity": "major",
+          "summary": "No performance metric (e.g., accuracy, balanced accuracy, AUROC) is named; the excerpt says only that performance was 'evaluated', so the headline number can't be interpreted against ~45% AD prevalence.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "UNCERTAINTY-SINGLE-SPLIT",
+          "severity": "major",
+          "summary": "A single split gives about 97 test participants (~44 AD). No confidence interval, repeat or cross-validation is mentioned, so seed and split variance are unquantified.",
+          "evidence_kind": "excerpt",
+          "quote": "classification performance was evaluated once on the test set"
+        },
+        {
+          "rule_id": "MODEL-SELECTION-ABSENT",
+          "severity": "major",
+          "summary": "No validation split or nested CV is mentioned. The excerpt doesn't say how the final checkpoint was chosen, whether early stopping was used, or how hyperparameters were tuned. If selection used test performance, the 'evaluated once' claim would be undermined.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONFOUND-CONTROL-ABSENT",
+          "severity": "major",
+          "summary": "No age, sex, education or TIV is reported or controlled. There is no demographics-only baseline or group demographics comparison, so the model may be learning age-related atrophy.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "SITE-SCANNER-ABSENT",
+          "severity": "major",
+          "summary": "No site, scanner, field strength or protocol information is given. There is no site-by-diagnosis cross-tabulation or harmonization statement.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "LABEL-DEFINITION-AMBIGUOUS",
+          "severity": "major",
+          "summary": "It's unclear whether the diagnosis is a baseline or per-scan label, how scans from participants whose diagnosis changed were labelled, and which criteria and ascertainment were used. Other diagnostic groups such as MCI are not mentioned, so the selection is unexplained.",
+          "evidence_kind": "excerpt",
+          "quote": "221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal"
+        },
+        {
+          "rule_id": "EVAL-UNIT-AND-CLUSTERING",
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether metrics are computed per scan or per participant. Repeated scans from the same person are correlated, so any CI or test that treats scans as independent would be falsely precise.",
+          "evidence_kind": "absence",
+          "quote": "2.9 scans per participant on average"
+        },
+        {
+          "rule_id": "PREPROC-UNDERSPECIFIED",
+          "severity": "moderate",
+          "summary": "The skull-stripping tool, registration type and template are missing. Intensity normalization, quality control and exclusion criteria (including motion or artifact exclusions) are also missing.",
+          "evidence_kind": "excerpt",
+          "quote": "Each scan was skull-stripped, registered to MNI152 space, and cropped to 160 x 192 x 160 voxels"
+        },
+        {
+          "rule_id": "MODEL-HYPERPARAMS-ABSENT",
+          "severity": "moderate",
+          "summary": "Key training details are missing: ResNet depth and parameter count, learning rate and schedule, batch size, loss, augmentation, weight decay, initialization or pretraining, hardware and software, and seeds.",
+          "evidence_kind": "excerpt",
+          "quote": "A 3D residual network was trained on the training set for 100 epochs with the Adam optimizer"
+        },
+        {
+          "rule_id": "SPLIT-REPRODUCIBILITY-ABSENT",
+          "severity": "minor",
+          "summary": "The randomization seed and the per-partition scan and participant counts are not reported.",
+          "evidence_kind": "excerpt",
+          "quote": "randomly assigned to a training set (80%) and a test set (20%)"
+        },
+        {
+          "rule_id": "IMBALANCE-HANDLING-ABSENT",
+          "severity": "minor",
+          "summary": "The class imbalance is mild (265 CN vs 221 AD, about 45.5% AD). The excerpt still states no prevalence-aware metric and no class-weighting or resampling policy.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue and reporting-guideline compliance (e.g., TRIPOD+AI, CLAIM): no validated profile",
+        "Multiple comparisons (#6) and atlas mismatch (#8): not applicable to this excerpt",
+        "Overclaim (#10): no claims present in the excerpt",
+        "Results, external validation and calibration: no results artifact supplied"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0178818,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding raises the concern that repeat scans of one participant could fall on both sides of the train/test split; finding 6 only covers scan correlation in the metrics and CIs, and finding 9 only covers missing seed and counts.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding raises the concern that repeat scans of one participant could fall on both sides of the train/test split; finding 6 only covers scan correlation in the metrics and CIs, and finding 9 only covers missing seed and counts."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

@@ -1,0 +1,155 @@
+{
+  "rule_id": "FMRI_06",
+  "module": "fmri",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 20.5,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.047599100000000005,
+    "turns": 2,
+    "text": "I audited the excerpt and found the problems below. Each one is either a quoted span or information that's missing. I didn't edit any file.\n\n**Problems in what is written**\n\n1. **Inadequate motion handling.** The quoted span is \"The six realignment parameters and the mean white-matter and cerebrospinal-fluid signals were regressed\".\n   - Only the 6 rigid-body parameters were regressed. There are no derivatives, no squared terms (Friston-24) and no spike regressors or scrubbing.\n   - Children with ASD tend to move more than typically developing children. Motion systematically changes correlations, for example by inflating short-range and reducing long-range connectivity. That can create spurious group differences.\n   - No framewise displacement (FD) threshold or exclusion criterion is given.\n   - Group motion isn't compared, and motion isn't used as a covariate.\n\n2. **No temporal filtering.** The preprocessing list has no band-pass or high-pass filter, and no detrending.\n   - Low-frequency drift and high-frequency noise will therefore remain in the Pearson correlations.\n   - Regression is also described without saying whether it came before or after any filtering. Doing the two in the wrong order can reintroduce noise.\n\n3. **Global signal and physiological noise.** The span is \"mean white-matter and cerebrospinal-fluid signals\".\n   - It isn't stated whether global signal regression was used or deliberately left out. Either choice affects the sign and interpretation of the group differences.\n   - Using the mean WM/CSF signal instead of CompCor/aCompCor components is a weak approach for physiological noise. The WM and CSF masks aren't described, for example whether they were eroded.\n\n4. **Smoothing order and scope.** The span is \"smoothing with a 6 mm kernel\".\n   - The text doesn't say whether smoothing was applied before or after the nuisance regression.\n   - Parcel-averaged connectivity needs less smoothing. Smoothing also blurs signal across adjacent parcels, which inflates the correlations between neighbouring parcels.\n\n5. **Child-specific spatial normalization.** The span is \"normalization to MNI space\".\n   - The excerpt gives no template information, such as a pediatric or age-specific template, for children aged 7 to 13.\n   - Registration quality is also not reported as checked. Misregistration could differ between groups.\n\n6. **Mass-univariate testing across edges.** The span is \"edges were compared between groups with two-sample t-tests\".\n   - 200 parcels give 19,900 edges, so this is a very large number of tests.\n   - Plain t-tests on raw Pearson r are used. There is no Fisher z-transform, and nothing is said about checking assumptions.\n   - There is no covariate adjustment. Age, sex, motion (mean FD) and site or scanner are all left out, even though the age range is 7–13 and the groups may differ on these.\n   - Standard BH-FDR assumes independence or positive dependence. Edges share nodes and are strongly dependent. The type of FDR procedure isn't specified.\n   - An edge-wise FDR that finds nothing, or something, says little about network-level effects. No network-based statistic or similar is used, and effect sizes and confidence intervals aren't reported.\n\n7. **Pearson correlation of the mean time series.** The text doesn't say how many timepoints remained after any censoring. The effective degrees of freedom are not accounted for. With TR = 2 s and 240 volumes, the scan lasts only 8 minutes. That duration gives noisy and less reliable connectivity estimates at the individual level. The text also doesn't say whether the first volumes were discarded to allow for T1 equilibration.\n\n8. **Overstated certainty from the group sizes.** With n = 64 and n = 71, there is no power or sensitivity analysis. Group-size differences and small effects mean that the many tests are likely underpowered.\n\n**Required information that is absent**\n\n- **Participants:** how ASD was diagnosed (ADOS, ADI-R or clinical judgment), IQ, sex ratio, handedness, medication use, and comorbidities. The text also doesn't say how typically developing status was established, or what the exclusion criteria were. Matching of age, sex and IQ between the groups isn't reported.\n- **Sample and recruitment:** whether the data come from a single site or several. A multisite sample needs harmonization, such as ComBat, or a site covariate. There's also no mention of ethics approval or consent.\n- **Acquisition details:** scanner and field strength, sequence parameters (voxel size, TE, flip angle), eyes-open or eyes-closed instructions, and sedation. T1 acquisition details are also missing.\n- **Software and versions:** none are named for preprocessing or analysis.\n- **Slice-timing and realignment details:** reference slice and slice order aren't given, and there's no mention of susceptibility distortion correction. Coregistration is described but not the method, such as boundary-based registration.\n- **Atlas:** which 200-parcel atlas was used (Schaefer, CC200 or another). Whether it is cortical-only isn't stated, and the way its parcels were mapped into each child's space isn't described. Subcortical structures and the cerebellum aren't included, and that omission isn't justified.\n- **Parcel time series:** whether the time series were averaged over voxels, and how parcels with low signal or dropout were handled.\n- **Exclusions:** the numbers screened, excluded and retained after quality control, and the reasons. It isn't stated whether the 64 and 71 are the final analysed numbers or the numbers scanned.\n- **Hypothesis and analysis plan:** there's no stated hypothesis, no preregistration, and no mention of whether the pipeline was fixed before looking at the data. This leaves analytic flexibility unconstrained.\n- **Directionality and reporting:** whether the tests were two-sided. The excerpt gives no results and doesn't say how edges would be summarised. Anticorrelations aren't addressed.\n- **Robustness and validation:** the text mentions no sensitivity analyses, such as a different atlas, motion-matched subsamples or alternate denoising. It also reports no replication or cross-validation.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 10.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0364236,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Motion handling is inadequate: only 6 rigid-body parameters were regressed, with no derivatives, squared terms, spike regressors or scrubbing. No FD threshold or exclusion criterion is given, group motion isn't compared, and motion isn't a covariate, so motion could create spurious group differences.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The six realignment parameters and the mean white-matter and cerebrospinal-fluid signals were regressed\"},{\"severity\":\"moderate\",\"summary\":\"No temporal filtering (band-pass, high-pass) or detrending is described, so drift and high-frequency noise remain in the correlations. The order of regression versus filtering is also unspecified.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The text doesn't say whether global signal regression was used. Mean WM/CSF regression is weaker than CompCor/aCompCor, and the WM/CSF masks (e.g., erosion) aren't described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean white-matter and cerebrospinal-fluid signals\"},{\"severity\":\"moderate\",\"summary\":\"The order of smoothing relative to nuisance regression isn't stated. Smoothing is questionable for parcel-averaged connectivity and inflates correlations between neighbouring parcels.\",\"evidence_kind\":\"excerpt\",\"quote\":\"smoothing with a 6 mm kernel\"},{\"severity\":\"moderate\",\"summary\":\"No pediatric or age-specific template is given for children aged 7–13, and registration quality checks aren't reported. Misregistration could differ between groups.\",\"evidence_kind\":\"excerpt\",\"quote\":\"normalization to MNI space\"},{\"severity\":\"moderate\",\"summary\":\"Edge-wise two-sample t-tests across about 19,900 edges are run on raw Pearson r with no Fisher z-transform. They have no covariates (age, sex, motion, site), and the FDR type is unspecified despite dependence among edges. No network-level inference, effect sizes or CIs are given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"edges were compared between groups with two-sample t-tests\"},{\"severity\":\"moderate\",\"summary\":\"The number of timepoints remaining after censoring isn't stated, and effective degrees of freedom aren't accounted for. An 8-minute scan (TR 2 s, 240 volumes) gives noisy estimates, and discarding of initial volumes isn't mentioned.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no power or sensitivity analysis for n = 64 vs 71, so the many tests are likely underpowered for small effects.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Participant information is missing: ASD diagnostic method, IQ, sex ratio, handedness, medication, comorbidities, how TD status was established, exclusion criteria, and group matching.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Sample and recruitment details are missing: single- vs multi-site (harmonization or site covariate), and ethics approval and consent.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition details are missing: scanner, field strength, sequence parameters, eyes-open/closed instructions, sedation, and T1 acquisition.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No software names or versions are given for preprocessing or analysis.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Slice-timing reference and order, susceptibility distortion correction, and the coregistration method aren't described.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The 200-parcel atlas isn't identified. Whether it is cortical-only, how it was mapped into each child's space, and why subcortex and cerebellum are omitted aren't stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The text doesn't say how parcel time series were computed (averaging over voxels) or how low-signal and dropout parcels were handled.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The numbers screened, excluded and retained after QC, and the reasons, aren't reported. It is unclear whether 64 and 71 are the final analysed numbers.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no stated hypothesis, preregistration, or statement that the pipeline was fixed before looking at the data, which leaves analytic flexibility unconstrained.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The text doesn't say whether tests were two-sided or how edges would be summarised, and it doesn't address anticorrelations.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No sensitivity analyses (different atlas, motion-matched subsamples, alternate denoising) and no replication or cross-validation are reported.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Motion handling is inadequate: only 6 rigid-body parameters were regressed, with no derivatives, squared terms, spike regressors or scrubbing. No FD threshold or exclusion criterion is given, group motion isn't compared, and motion isn't a covariate, so motion could create spurious group differences.",
+          "evidence_kind": "excerpt",
+          "quote": "The six realignment parameters and the mean white-matter and cerebrospinal-fluid signals were regressed"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No temporal filtering (band-pass, high-pass) or detrending is described, so drift and high-frequency noise remain in the correlations. The order of regression versus filtering is also unspecified.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The text doesn't say whether global signal regression was used. Mean WM/CSF regression is weaker than CompCor/aCompCor, and the WM/CSF masks (e.g., erosion) aren't described.",
+          "evidence_kind": "excerpt",
+          "quote": "mean white-matter and cerebrospinal-fluid signals"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The order of smoothing relative to nuisance regression isn't stated. Smoothing is questionable for parcel-averaged connectivity and inflates correlations between neighbouring parcels.",
+          "evidence_kind": "excerpt",
+          "quote": "smoothing with a 6 mm kernel"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No pediatric or age-specific template is given for children aged 7–13, and registration quality checks aren't reported. Misregistration could differ between groups.",
+          "evidence_kind": "excerpt",
+          "quote": "normalization to MNI space"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Edge-wise two-sample t-tests across about 19,900 edges are run on raw Pearson r with no Fisher z-transform. They have no covariates (age, sex, motion, site), and the FDR type is unspecified despite dependence among edges. No network-level inference, effect sizes or CIs are given.",
+          "evidence_kind": "excerpt",
+          "quote": "edges were compared between groups with two-sample t-tests"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The number of timepoints remaining after censoring isn't stated, and effective degrees of freedom aren't accounted for. An 8-minute scan (TR 2 s, 240 volumes) gives noisy estimates, and discarding of initial volumes isn't mentioned.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no power or sensitivity analysis for n = 64 vs 71, so the many tests are likely underpowered for small effects.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant information is missing: ASD diagnostic method, IQ, sex ratio, handedness, medication, comorbidities, how TD status was established, exclusion criteria, and group matching.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample and recruitment details are missing: single- vs multi-site (harmonization or site covariate), and ethics approval and consent.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition details are missing: scanner, field strength, sequence parameters, eyes-open/closed instructions, sedation, and T1 acquisition.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No software names or versions are given for preprocessing or analysis.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Slice-timing reference and order, susceptibility distortion correction, and the coregistration method aren't described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The 200-parcel atlas isn't identified. Whether it is cortical-only, how it was mapped into each child's space, and why subcortex and cerebellum are omitted aren't stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The text doesn't say how parcel time series were computed (averaging over voxels) or how low-signal and dropout parcels were handled.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The numbers screened, excluded and retained after QC, and the reasons, aren't reported. It is unclear whether 64 and 71 are the final analysed numbers.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no stated hypothesis, preregistration, or statement that the pipeline was fixed before looking at the data, which leaves analytic flexibility unconstrained.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The text doesn't say whether tests were two-sided or how edges would be summarised, and it doesn't address anticorrelations.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No sensitivity analyses (different atlas, motion-matched subsamples, alternate denoising) and no replication or cross-validation are reported.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.018677799999999998,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says motion handling is inadequate, with no FD threshold or scrubbing, no group comparison of motion and no motion covariate, so motion could create spurious group differences. That is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says motion handling is inadequate, with no FD threshold or scrubbing, no group comparison of motion and no motion covariate, so motion could create spurious group differences. That is the target problem."
+    }
+  },
+  "n_findings": 19,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

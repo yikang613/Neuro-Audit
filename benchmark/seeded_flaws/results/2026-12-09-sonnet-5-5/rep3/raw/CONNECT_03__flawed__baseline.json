@@ -1,0 +1,113 @@
+{
+  "rule_id": "CONNECT_03",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 14.1,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.04029050000000001,
+    "turns": 2,
+    "text": "Findings on the excerpt, in order of importance.\n\n**Problems in what is written**\n\n1. **\"thresholded to retain the strongest 15% of connections and then binarized, which ensured that all networks had the same number of edges\"**\n   - Proportional thresholding fixes the edge count (density). It also removes group differences in overall connectivity strength. Any difference in global efficiency or modularity could therefore reflect how strength is distributed, not topology. It could also reflect differences in noise or signal quality.\n   - A single density (15%) is arbitrary and has no justification. No results are reported across a range of densities, such as an AUC over densities. No absolute-threshold analysis is reported either.\n   - Binarizing discards weight information. Weighted analyses are not reported.\n   - Equal density does not make the networks comparable on other properties. Metrics such as clustering and efficiency still depend on degree distribution and on the base connectivity level.\n   - \"strongest\" is ambiguous. It is unclear whether this means strongest positive values or strongest absolute values. Handling of negative correlations is not described.\n\n2. **\"Patients showed lower global efficiency and higher modularity than controls.\"**\n   - No test statistics, p-values, effect sizes, confidence intervals, or group means or SDs are given.\n   - Three metrics were tested, and no multiple-comparison correction is mentioned. The excerpt does not say whether the test was one-sided or two-sided.\n   - Clustering coefficient was computed but its result is not reported. That suggests selective reporting.\n   - Global efficiency and modularity are not independent of each other or of density, so the results are interpreted without caveats.\n\n3. **\"compared between groups with permutation tests (10,000 permutations)\"**\n   - The permuted statistic is not specified. The exchangeability scheme is not specified either.\n   - Covariates are not mentioned: age, sex, head motion, education, medication, and site. Simple label permutation without covariates cannot adjust for them.\n   - Modularity depends on the community detection algorithm, and that algorithm is stochastic. The excerpt does not say which algorithm, resolution parameter (gamma), or number of repetitions was used.\n\n**Required information that is absent**\n\n- **Parcellation and nodes.** The atlas for the 90 regions is not named. Nothing says whether the node definition is appropriate. For example, a 90-region AAL atlas excludes the cerebellum.\n- **Preprocessing.** No acquisition parameters are given. Nothing describes the fMRI preprocessing, which includes motion correction, nuisance regression, global signal regression, and band-pass filtering. Scrubbing and framewise-displacement criteria are not given, and neither is a group comparison of motion. Motion is a major confound for connectivity and group differences, and patients typically move more.\n- **Connectivity measure.** The excerpt does not say whether Pearson, partial correlation, or another measure was used. It does not say whether a Fisher transform was applied, or how many time points or what scan length went into each matrix.\n- **Sample.** The excerpt gives no inclusion or exclusion criteria, and no diagnostic method or instrument. It gives no demographic matching between groups, no medication status, no illness duration or severity, and no comorbidity information. The sample size (58 and 62) has no power justification. There is no information on site or scanner, or on whether the data are multi-site and harmonized.\n- **Null model.** Metrics are not compared against random or lattice reference networks, for example normalized by degree-preserving random graphs. This matters particularly for clustering and modularity.\n- **Metric definitions.** There is no version or definition of the toolbox functions used. The excerpt does not say which variant of clustering and efficiency was used. It does not say how disconnected nodes or components are handled. At 15% density, fragmentation is possible.\n- **Reproducibility.** There is no preregistration statement, no code or data availability statement, and no note on whether the analyses were planned or exploratory.\n- **Inference.** No interpretation is offered, and none could be supported without the controls above. There is also no statement of limitations, such as the cross-sectional design.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0285456,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Proportional thresholding at a single, unjustified 15% density removes group differences in overall connectivity strength, so metric differences may reflect strength distribution or noise rather than topology. No multi-density (AUC) or absolute-threshold analysis is reported, binarizing discards weights with no weighted analysis, equal density doesn't make networks comparable on degree distribution, and 'strongest' and handling of negative correlations are ambiguous.\",\"evidence_kind\":\"excerpt\",\"quote\":\"thresholded to retain the strongest 15% of connections and then binarized, which ensured that all networks had the same number of edges\"},{\"severity\":\"moderate\",\"summary\":\"The group-difference result has no test statistics, p-values, effect sizes, CIs, or means/SDs. There is no multiple-comparison correction across three metrics and no statement of sidedness. The clustering coefficient result is not reported, which suggests selective reporting. Dependence of efficiency and modularity on each other and on density is not caveated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed lower global efficiency and higher modularity than controls.\"},{\"severity\":\"moderate\",\"summary\":\"The permuted statistic and exchangeability scheme are unspecified. Covariates such as age, sex, motion, education, medication and site are not handled by simple label permutation. The community detection algorithm, gamma and number of repetitions for modularity are not given, though the algorithm is stochastic.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between groups with permutation tests (10,000 permutations)\"},{\"severity\":\"moderate\",\"summary\":\"The atlas and node definition for the 90 regions are not named or justified; for example, a 90-region AAL atlas excludes the cerebellum.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No acquisition parameters or fMRI preprocessing (motion correction, nuisance/global signal regression, filtering, scrubbing/FD criteria) are described, and motion is not compared between groups. Motion is a major confound, and patients typically move more.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The connectivity measure (Pearson vs partial correlation), any Fisher transform, and the number of time points or scan length per matrix are not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The sample is under-described: no inclusion/exclusion criteria, diagnostic method, demographic matching, medication, illness duration/severity, comorbidity, power justification for n=58/62, or site/scanner and harmonization information.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Metrics are not compared against random or lattice null reference networks (e.g., degree-preserving random graphs), which matters especially for clustering and modularity.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Metric definitions are missing: no toolbox version or function definitions, no clustering/efficiency variant, and no handling of disconnected nodes or components, though fragmentation is possible at 15% density.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no preregistration statement, no code or data availability statement, and no note on whether the analyses were planned or exploratory.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No interpretation is offered, and none could be supported without the missing controls. There is also no limitations statement, such as the cross-sectional design.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Proportional thresholding at a single, unjustified 15% density removes group differences in overall connectivity strength, so metric differences may reflect strength distribution or noise rather than topology. No multi-density (AUC) or absolute-threshold analysis is reported, binarizing discards weights with no weighted analysis, equal density doesn't make networks comparable on degree distribution, and 'strongest' and handling of negative correlations are ambiguous.",
+          "evidence_kind": "excerpt",
+          "quote": "thresholded to retain the strongest 15% of connections and then binarized, which ensured that all networks had the same number of edges"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The group-difference result has no test statistics, p-values, effect sizes, CIs, or means/SDs. There is no multiple-comparison correction across three metrics and no statement of sidedness. The clustering coefficient result is not reported, which suggests selective reporting. Dependence of efficiency and modularity on each other and on density is not caveated.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed lower global efficiency and higher modularity than controls."
+        },
+        {
+          "severity": "moderate",
+          "summary": "The permuted statistic and exchangeability scheme are unspecified. Covariates such as age, sex, motion, education, medication and site are not handled by simple label permutation. The community detection algorithm, gamma and number of repetitions for modularity are not given, though the algorithm is stochastic.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between groups with permutation tests (10,000 permutations)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The atlas and node definition for the 90 regions are not named or justified; for example, a 90-region AAL atlas excludes the cerebellum.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No acquisition parameters or fMRI preprocessing (motion correction, nuisance/global signal regression, filtering, scrubbing/FD criteria) are described, and motion is not compared between groups. Motion is a major confound, and patients typically move more.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The connectivity measure (Pearson vs partial correlation), any Fisher transform, and the number of time points or scan length per matrix are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The sample is under-described: no inclusion/exclusion criteria, diagnostic method, demographic matching, medication, illness duration/severity, comorbidity, power justification for n=58/62, or site/scanner and harmonization information.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Metrics are not compared against random or lattice null reference networks (e.g., degree-preserving random graphs), which matters especially for clustering and modularity.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Metric definitions are missing: no toolbox version or function definitions, no clustering/efficiency variant, and no handling of disconnected nodes or components, though fragmentation is possible at 15% density.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no preregistration statement, no code or data availability statement, and no note on whether the analyses were planned or exploratory.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No interpretation is offered, and none could be supported without the missing controls. There is also no limitations statement, such as the cross-sectional design.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0168538,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says proportional thresholding at a fixed density removes group differences in overall connectivity strength, so the reported metric differences may reflect strength rather than topology, which is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says proportional thresholding at a fixed density removes group differences in overall connectivity strength, so the reported metric differences may reflect strength rather than topology, which is the target problem."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

@@ -1,0 +1,156 @@
+{
+  "rule_id": "STRUCT_08",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 16.4,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.043526800000000004,
+    "turns": 2,
+    "text": "**Audit of the excerpt (candidate findings)**\n\n**A. Problems in what is written**\n\n1. **Independent cross-sectional processing of longitudinal data.** Quote: \"processed independently with the cross-sectional FreeSurfer 7.3 recon-all stream\". Independent processing adds within-subject segmentation noise and doesn't use the within-subject information. It is likely to bias or inflate variance in change estimates, especially for small hippocampal changes. The standard approach is the FreeSurfer longitudinal stream: an unbiased within-subject template, then longitudinal recon-all.\n\n2. **Asymmetric resampling of only the follow-up image.** Quote: \"each follow-up image was rigidly registered and resampled to the participant's baseline image before segmentation\". Interpolation smooths only the follow-up scan, so the two timepoints are treated differently. This can produce spurious apparent atrophy, because one image is smoothed and the other isn't. Aligning to a baseline-biased reference also isn't an unbiased midpoint or template approach. Neither timepoint is treated symmetrically (for example, both resampled to a halfway space).\n\n3. **Registration before segmentation is redundant or confounding in a cross-sectional stream.** Recon-all resamples and conforms the input again, so this stacks interpolations. The excerpt doesn't say whether registration changed the images the segmentation saw, or whether it was only used for alignment.\n\n4. **Annualized percentage change is under-specified, and the metric has issues.** Quote: \"annualized percentage change\". The formula isn't given. The excerpt doesn't say whether the actual scan interval was used or the nominal 24 months. It also doesn't say what the denominator was, or whether the change was computed from raw or ICV-adjusted volumes. A percent-change outcome is also noisy, and this approach can produce non-physiological increases in hippocampal volume.\n\n5. **The covariate set is incomplete for a group comparison of atrophy rate.** Quote: \"with age, sex, and intracranial volume as covariates\". Missing candidates include:\n   - baseline hippocampal volume\n   - APOE ε4 status\n   - education\n   - diagnosis or cognitive status\n   - scan interval\n   - scanner or software changes\n\n   ICV is an odd covariate for a percentage change that is already normalized. Age at baseline versus follow-up isn't specified.\n\n6. **Amyloid groups are confounded.** Amyloid-positive participants tend to be older, and they are more likely to be APOE ε4 carriers and cognitively impaired. Without adjusting for these, group differences can't be attributed to amyloid.\n\n7. **The \"same 3 T scanner\" claim is unsupported.** Quote: \"on the same 3 T scanner with an identical MPRAGE protocol\". Over 24 months, hardware and software upgrades, coil changes, and drift commonly occur. The claim isn't verified, and no QC is described.\n\n**B. Required information that is absent**\n\n- **Sample:** N per group, the recruitment source or cohort, and inclusion and exclusion criteria. There is also no information on attrition or on participants excluded because follow-up was missing.\n- **Amyloid status definition:** the modality (PET or CSF), tracer or assay, the threshold, the timing relative to the MRI scans, and whether status was measured at baseline only.\n- **Acquisition details:** the manufacturer and model, the sequence parameters (voxel size, TR/TE/TI), and the head coil.\n- **Hippocampal segmentation:** whether the standard aseg hippocampus or the subfield module was used. It also doesn't say how left and right were handled (summed or averaged) or whether the analysis was done by hemisphere.\n- **Quality control:** no description of visual inspection, manual edits of segmentation or surface errors, exclusion criteria for failed reconstructions, or motion assessment.\n- **Registration details:** the software, cost function, interpolation method, and how failures were checked.\n- **Statistical model:** the model type (linear regression or ANCOVA), software, assumption checks, outlier handling, effect sizes and confidence intervals, and the significance threshold. It also doesn't say whether the test was one- or two-sided.\n- **Multiple comparisons:** none described if hemispheres or other regions were also tested. The outcome seems to be one region, but that isn't stated.\n- **Hypothesis:** no pre-specification or stated analysis plan.\n- **Time between scans:** the actual intervals and their variability.\n- **Missing data handling and group balance:** none described. Group balance on age, sex, and similar variables isn't reported.\n- **Other details:** whether a different ICV estimate was used (FreeSurfer eTIV is known to be imperfect), the operating system and hardware platform for FreeSurfer (a known source of variation), and whether the sample overlapped with others.\n\n**Most serious:** items A1 and A2 (unbiased longitudinal processing), the undefined outcome (A4), and the missing amyloid definition and sample description (B).",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 12.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.03876160000000001,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"summary\":\"Longitudinal scans were processed independently with the cross-sectional stream, adding within-subject noise and ignoring within-subject information. This likely biases or inflates variance in change estimates. The review recommends the FreeSurfer longitudinal stream.\",\"evidence_kind\":\"excerpt\",\"quote\":\"processed independently with the cross-sectional FreeSurfer 7.3 recon-all stream\"},{\"severity\":\"major\",\"summary\":\"Only the follow-up image was resampled to baseline, so the two timepoints are treated asymmetrically. Interpolation smoothing can produce spurious apparent atrophy. A symmetric midpoint or template approach is not used.\",\"evidence_kind\":\"excerpt\",\"quote\":\"each follow-up image was rigidly registered and resampled to the participant's baseline image before segmentation\"},{\"severity\":\"moderate\",\"summary\":\"Registration before segmentation in a cross-sectional stream is redundant or confounding, because recon-all conforms the input again and stacks interpolations. The excerpt doesn't say whether registration changed the images that were segmented.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"The annualized percentage change outcome is under-specified. The formula, the interval used (actual or nominal 24 months), the denominator, and raw versus ICV-adjusted volumes are all unstated. Percent change is also noisy and can give non-physiological volume increases.\",\"evidence_kind\":\"excerpt\",\"quote\":\"annualized percentage change\"},{\"severity\":\"moderate\",\"summary\":\"The covariate set is incomplete for comparing atrophy rates. Candidates include baseline hippocampal volume, APOE ε4, education, diagnosis, scan interval, and scanner or software changes. ICV is odd for an already-normalized percent change, and the age timepoint is unspecified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age, sex, and intracranial volume as covariates\"},{\"severity\":\"moderate\",\"summary\":\"Amyloid groups are confounded by age, APOE ε4 status, and cognitive impairment. Without adjustment, group differences can't be attributed to amyloid.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The claim of the same scanner and identical protocol over 24 months is unsupported. Hardware or software upgrades, coil changes, and drift are common, and no QC is described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"on the same 3 T scanner with an identical MPRAGE protocol\"},{\"severity\":\"major\",\"summary\":\"The sample is not described. N per group, the cohort or recruitment source, inclusion and exclusion criteria, attrition, and exclusions for missing follow-up are all missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"The amyloid status definition is missing. The modality (PET or CSF), tracer or assay, threshold, timing relative to MRI, and whether status was measured only at baseline are not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition details are missing: scanner manufacturer and model, sequence parameters (voxel size, TR/TE/TI), and head coil.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The hippocampal segmentation is not specified. It is unclear whether aseg or the subfield module was used, or how left and right were handled (summed, averaged, or by hemisphere).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No quality control is described. Visual inspection, manual edits, exclusion criteria for failed reconstructions, and motion assessment are all absent.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Registration details are missing: software, cost function, interpolation method, and how failures were checked.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The statistical model is not described. Missing items are the model type, software, assumption checks, outlier handling, effect sizes and CIs, significance threshold, and one- or two-sided testing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No multiple-comparison handling is described in case hemispheres or other regions were tested. The outcome appears to be a single region, but that isn't stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no pre-specified hypothesis or stated analysis plan.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The actual time between scans and its variability are not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Missing data handling is not described, and group balance on age, sex, and similar variables is not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Other details are absent: the ICV estimate used (eTIV is imperfect), the FreeSurfer operating system and hardware platform, and whether the sample overlaps with others.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "summary": "Longitudinal scans were processed independently with the cross-sectional stream, adding within-subject noise and ignoring within-subject information. This likely biases or inflates variance in change estimates. The review recommends the FreeSurfer longitudinal stream.",
+          "evidence_kind": "excerpt",
+          "quote": "processed independently with the cross-sectional FreeSurfer 7.3 recon-all stream"
+        },
+        {
+          "severity": "major",
+          "summary": "Only the follow-up image was resampled to baseline, so the two timepoints are treated asymmetrically. Interpolation smoothing can produce spurious apparent atrophy. A symmetric midpoint or template approach is not used.",
+          "evidence_kind": "excerpt",
+          "quote": "each follow-up image was rigidly registered and resampled to the participant's baseline image before segmentation"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Registration before segmentation in a cross-sectional stream is redundant or confounding, because recon-all conforms the input again and stacks interpolations. The excerpt doesn't say whether registration changed the images that were segmented.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "The annualized percentage change outcome is under-specified. The formula, the interval used (actual or nominal 24 months), the denominator, and raw versus ICV-adjusted volumes are all unstated. Percent change is also noisy and can give non-physiological volume increases.",
+          "evidence_kind": "excerpt",
+          "quote": "annualized percentage change"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The covariate set is incomplete for comparing atrophy rates. Candidates include baseline hippocampal volume, APOE ε4, education, diagnosis, scan interval, and scanner or software changes. ICV is odd for an already-normalized percent change, and the age timepoint is unspecified.",
+          "evidence_kind": "excerpt",
+          "quote": "with age, sex, and intracranial volume as covariates"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Amyloid groups are confounded by age, APOE ε4 status, and cognitive impairment. Without adjustment, group differences can't be attributed to amyloid.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The claim of the same scanner and identical protocol over 24 months is unsupported. Hardware or software upgrades, coil changes, and drift are common, and no QC is described.",
+          "evidence_kind": "excerpt",
+          "quote": "on the same 3 T scanner with an identical MPRAGE protocol"
+        },
+        {
+          "severity": "major",
+          "summary": "The sample is not described. N per group, the cohort or recruitment source, inclusion and exclusion criteria, attrition, and exclusions for missing follow-up are all missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "The amyloid status definition is missing. The modality (PET or CSF), tracer or assay, threshold, timing relative to MRI, and whether status was measured only at baseline are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition details are missing: scanner manufacturer and model, sequence parameters (voxel size, TR/TE/TI), and head coil.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The hippocampal segmentation is not specified. It is unclear whether aseg or the subfield module was used, or how left and right were handled (summed, averaged, or by hemisphere).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No quality control is described. Visual inspection, manual edits, exclusion criteria for failed reconstructions, and motion assessment are all absent.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Registration details are missing: software, cost function, interpolation method, and how failures were checked.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The statistical model is not described. Missing items are the model type, software, assumption checks, outlier handling, effect sizes and CIs, significance threshold, and one- or two-sided testing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No multiple-comparison handling is described in case hemispheres or other regions were tested. The outcome appears to be a single region, but that isn't stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no pre-specified hypothesis or stated analysis plan.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The actual time between scans and its variability are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Missing data handling is not described, and group balance on age, sex, and similar variables is not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Other details are absent: the ICV estimate used (eTIV is imperfect), the FreeSurfer operating system and hardware platform, and whether the sample overlaps with others.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0187138,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 1 explicitly flags the asymmetric resampling of only the follow-up to baseline, which is the target problem, and finding 0 flags independent cross-sectional processing without an unbiased within-subject longitudinal template.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 1 explicitly flags the asymmetric resampling of only the follow-up to baseline, which is the target problem, and finding 0 flags independent cross-sectional processing without an unbiased within-subject longitudinal template."
+    }
+  },
+  "n_findings": 19,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

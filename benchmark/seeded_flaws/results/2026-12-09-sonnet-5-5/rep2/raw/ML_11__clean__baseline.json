@@ -1,0 +1,143 @@
+{
+  "rule_id": "ML_11",
+  "module": "ml-prediction",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 13.5,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0412227,
+    "turns": 2,
+    "text": "**Audit of the brain-age excerpt: candidate findings**\n\n**A. Problems in what is written**\n\n1. **Age mismatch between groups.** The excerpt says \"patients with type 2 diabetes (mean age 67.2 years) and 160 controls (mean age 61.5 years)\". This is a 5.7-year difference. Age is linked to brain-age gap through regression-to-the-mean bias, and any imperfect correction leaves residual age effects. Adjusting for age in a linear model only partly deals with this, and it assumes a linear age effect and homogeneous slopes. No age-matching or sensitivity analysis is described.\n\n2. **Bias correction is checked only globally.** The excerpt says \"the corrected gap was uncorrelated with chronological age (r = 0.02)\". The r = 0.02 could come from the training sample or from the clinical sample, and the text doesn't say which. A near-zero correlation overall doesn't rule out group-specific residual bias. The clinical sample's age range also differs from the training range, and the correction is extrapolated at the old end. This matters most at the old end, where the groups sit (about 61–67 years).\n\n3. **Correction estimated in the training sample.** The excerpt says the dependence was \"estimated in the training sample and used to correct predictions in the clinical sample\". Training-sample predictions are in-sample, or at best cross-validated, and are not comparable to out-of-sample predictions. The bias slope can therefore be too small or too large. It should be estimated in held-out data, such as the controls or a separate validation set. The text does not say whether the training predictions were cross-validated.\n\n4. **Redundancy of the correction with the age covariate.** The excerpt says \"adjusted for chronological age and sex\". Adjusting for age in the model after the correction is partly redundant, and the text does not justify it. It also leaves it unclear which of the two steps handles the bias.\n\n5. **Training-sample claim.** The excerpt describes the training set as \"healthy adults\" but gives no screening criteria. The sample has \"2,001\" participants, but no sources or sites are named. The text calls the clinical sample \"independent\" but doesn't say whether it was acquired on the same scanners or with the same protocols.\n\n**B. Required information that is absent**\n\n1. **Preprocessing:** the segmentation software and version, the modulation, smoothing and resolution of the gray-matter maps, the quality control, and any dimensionality reduction (such as PCA).\n2. **Harmonization:** nothing is said about scanner or site effects, either within the training data or between the training and clinical data. Site differences could produce spurious group differences.\n3. **Model details:** the GPR kernel, hyperparameters, feature handling and how they were tuned. There is no nested cross-validation.\n4. **Training-set performance:** no cross-validated MAE, R² or correlation, and no test-set accuracy in the clinical sample or the controls.\n5. **Sex balance and age distribution** of the training and clinical groups are not given.\n6. **Group-comparison statistics:** the effect sizes, confidence intervals and p-values are not given. The text also doesn't say whether the tests were one- or two-sided, whether model assumptions were checked, or whether outliers were handled.\n7. **Processing-speed analysis:** the test or tests used, the scoring and the handling of missing data are not specified. The text doesn't say whether the analysis was in patients only or in both groups pooled, or whether a group term or interaction was included. It states no correction for multiple comparisons and gives no sample size for this analysis.\n8. **Other covariates not adjusted for:** total intracranial volume, education, BMI, hypertension, medication, and diabetes duration or HbA1c within the patient group. These are plausible confounders or moderators. Education matters especially for the processing-speed association.\n9. **Patient and control recruitment:** the inclusion and exclusion criteria, the diagnostic criteria, the comorbidity handling and whether the groups were recruited from the same source are missing.\n10. **Missing data:** no information on exclusions or attrition.\n11. **Software:** the software and versions used for the modelling and statistics are not named.\n12. **Preregistration and hypothesis status:** not stated. The text also doesn't say whether the analysis was confirmatory or exploratory.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0304756,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Patients and controls differ by 5.7 years in mean age; age relates to brain-age gap via regression-to-the-mean bias, and linear adjustment only partly addresses it. No age-matching or sensitivity analysis is described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"patients with type 2 diabetes (mean age 67.2 years) and 160 controls (mean age 61.5 years)\"},{\"severity\":\"moderate\",\"summary\":\"Bias correction is checked only globally; it's unclear whether r = 0.02 comes from training or clinical sample, and it doesn't rule out group-specific residual bias or extrapolation at the old end.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the corrected gap was uncorrelated with chronological age (r = 0.02)\"},{\"severity\":\"moderate\",\"summary\":\"Age-dependence correction was estimated in the training sample, whose predictions are in-sample or cross-validated and not comparable to out-of-sample predictions; it should be estimated in held-out data. Text doesn't say whether predictions were cross-validated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"estimated in the training sample and used to correct predictions in the clinical sample\"},{\"severity\":\"moderate\",\"summary\":\"Adjusting for chronological age after bias correction is partly redundant and unjustified, leaving unclear which step handles the bias.\",\"evidence_kind\":\"excerpt\",\"quote\":\"adjusted for chronological age and sex\"},{\"severity\":\"moderate\",\"summary\":\"Training set is described as healthy adults with no screening criteria, no sources or sites named, and the 'independent' clinical sample's scanners/protocols are unspecified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"healthy adults\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing details are absent: segmentation software/version, modulation, smoothing, resolution, quality control, dimensionality reduction.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No harmonization of scanner or site effects within training data or between training and clinical data; site differences could produce spurious group differences.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Model details missing: GPR kernel, hyperparameters, feature handling, tuning; no nested cross-validation.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No training-set performance (cross-validated MAE, R², correlation) or test accuracy in clinical sample or controls.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Sex balance and age distributions of training and clinical groups are not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Group-comparison statistics missing: effect sizes, CIs, p-values, sidedness, assumption checks, outlier handling.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Processing-speed analysis underspecified: tests, scoring, missing data, patients-only vs pooled, group term/interaction, multiple-comparison correction, sample size.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Other plausible confounders not adjusted for: total intracranial volume, education, BMI, hypertension, medication, diabetes duration/HbA1c.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Recruitment details missing: inclusion/exclusion criteria, diagnostic criteria, comorbidity handling, whether groups share a source.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No information on missing data, exclusions or attrition.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software and versions for modelling and statistics are not named.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preregistration and confirmatory vs exploratory status of the analysis are not stated.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Patients and controls differ by 5.7 years in mean age; age relates to brain-age gap via regression-to-the-mean bias, and linear adjustment only partly addresses it. No age-matching or sensitivity analysis is described.",
+          "evidence_kind": "excerpt",
+          "quote": "patients with type 2 diabetes (mean age 67.2 years) and 160 controls (mean age 61.5 years)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Bias correction is checked only globally; it's unclear whether r = 0.02 comes from training or clinical sample, and it doesn't rule out group-specific residual bias or extrapolation at the old end.",
+          "evidence_kind": "excerpt",
+          "quote": "the corrected gap was uncorrelated with chronological age (r = 0.02)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Age-dependence correction was estimated in the training sample, whose predictions are in-sample or cross-validated and not comparable to out-of-sample predictions; it should be estimated in held-out data. Text doesn't say whether predictions were cross-validated.",
+          "evidence_kind": "excerpt",
+          "quote": "estimated in the training sample and used to correct predictions in the clinical sample"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Adjusting for chronological age after bias correction is partly redundant and unjustified, leaving unclear which step handles the bias.",
+          "evidence_kind": "excerpt",
+          "quote": "adjusted for chronological age and sex"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Training set is described as healthy adults with no screening criteria, no sources or sites named, and the 'independent' clinical sample's scanners/protocols are unspecified.",
+          "evidence_kind": "excerpt",
+          "quote": "healthy adults"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing details are absent: segmentation software/version, modulation, smoothing, resolution, quality control, dimensionality reduction.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No harmonization of scanner or site effects within training data or between training and clinical data; site differences could produce spurious group differences.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Model details missing: GPR kernel, hyperparameters, feature handling, tuning; no nested cross-validation.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No training-set performance (cross-validated MAE, R², correlation) or test accuracy in clinical sample or controls.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sex balance and age distributions of training and clinical groups are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Group-comparison statistics missing: effect sizes, CIs, p-values, sidedness, assumption checks, outlier handling.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Processing-speed analysis underspecified: tests, scoring, missing data, patients-only vs pooled, group term/interaction, multiple-comparison correction, sample size.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Other plausible confounders not adjusted for: total intracranial volume, education, BMI, hypertension, medication, diabetes duration/HbA1c.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Recruitment details missing: inclusion/exclusion criteria, diagnostic criteria, comorbidity handling, whether groups share a source.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No information on missing data, exclusions or attrition.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software and versions for modelling and statistics are not named.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preregistration and confirmatory vs exploratory status of the analysis are not stated.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 6.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.022365799999999998,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt applied both an age-bias correction and chronological-age adjustment, and the findings only critique the quality or redundancy of these steps rather than asserting they were omitted.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt applied both an age-bias correction and chronological-age adjustment, and the findings only critique the quality or redundancy of these steps rather than asserting they were omitted."
+    }
+  },
+  "n_findings": 17,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

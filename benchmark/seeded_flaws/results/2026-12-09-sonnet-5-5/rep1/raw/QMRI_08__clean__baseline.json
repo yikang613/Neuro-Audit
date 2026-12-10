@@ -1,0 +1,127 @@
+{
+  "rule_id": "QMRI_08",
+  "module": "qmri-denoising",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 13.9,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0419549,
+    "turns": 2,
+    "text": "Findings from the excerpt, in order of how much each one threatens validity:\n\n**Problems in what is written**\n\n1. **\"400 held-out volumes from the same repository\"**: The excerpt doesn't say the split was done by subject. Volumes from the same subject, or the same scanner or site, could appear in both training and test sets. That would leak information and inflate the metrics. The excerpt also doesn't say how the 400 volumes were chosen or how they relate to the 3,200 training volumes.\n\n2. **\"a public repository of raw, fully sampled, multi-coil k-space data that had undergone no coil combination, filtering, or other processing\"**: The claim is implausible or unverified. Public raw k-space datasets typically have some processing, such as oversampling removal, noise pre-whitening, or vendor reconstruction steps. The repository is also never named, and no citation, version or license is given. The excerpt doesn't say how the \"no processing\" claim was checked.\n\n3. **\"retrospectively undersampled at acceleration factors of 4 and 8 with variable-density Cartesian masks\"**: Retrospective undersampling of fully sampled data is an idealized setting. It doesn't reproduce real acquisition effects such as noise, motion, or the different scan physics of truly accelerated acquisitions. The excerpt doesn't say whether masks were fixed or randomized per volume, or whether the same masks were used in training and testing. It also gives no calibration region size (ACS lines), mask generation parameters, or fully sampled center fraction.\n\n4. **\"coil sensitivity maps were estimated from the undersampled calibration region only\"**: The estimation method isn't named (for example ESPIRiT or ACS-based). The excerpt also doesn't say whether the maps were used in the network, in the baselines, or in the ground-truth reference. A calibration region taken from the undersampled data limits map quality at R=8.\n\n5. **\"PSNR, SSIM, and a radiologist reader study\"**: The excerpt gives no comparison methods or baselines, such as zero-filled, parallel imaging or other deep learning methods. It also doesn't say how PSNR and SSIM were computed (normalization, data range, masking of background, 2D or 3D, per slice or per volume). No variability or statistical testing is reported, such as confidence intervals or paired tests across volumes.\n\n6. **\"a radiologist reader study\"**: The excerpt gives no details of the study. It doesn't say how many readers took part, their experience, whether they were blinded, whether image order was randomized, which images were compared, what rating scale was used, how many cases were read, or how agreement was measured. It also doesn't say what the study was meant to assess, such as diagnostic quality or lesion detection.\n\n7. **\"prospectively accelerated acquisitions from 12 volunteers scanned at a different site\"**: The sample is small (n=12), and the excerpt gives no scanner vendor, field strength, coil configuration, sequence parameters or sampling pattern used. Without that, we can't tell how well the training data matches this acquisition. There is no fully sampled reference for prospective data, so it's unclear how PSNR and SSIM could be computed there. Nothing says whether the volunteers were healthy (they probably were) or whether the set included pathology. Consent and ethics approval are not mentioned.\n\n**Missing information (required but absent)**\n\n8. **Network and training details**: The excerpt gives no architecture, loss function, optimizer, number of epochs, learning rate, hyperparameters, or software and hardware.\n\n9. **Validation set**: No validation split is described, and nothing says how hyperparameters or early stopping were chosen. Without a separate validation set, tuning on the 400 test volumes is possible.\n\n10. **Training data composition**: The excerpt doesn't say whether the 3,200 volumes include multiple slices per subject, how many subjects they come from, or whether all the data came from the same scanner and coil configuration. It doesn't say how \"volumes\" relate to the 2D slices a network would typically use.\n\n11. **Generalization across acceleration factors**: The excerpt doesn't say whether one model was trained per acceleration factor or a single model for both. It also doesn't say what acceleration or mask was used in the prospective acquisitions.\n\n12. **Pathology and generalizability**: Nothing is said about clinical findings in the test data or about whether the network can hallucinate or remove small lesions. A reader study alone doesn't establish this.\n\n13. **Data and code availability, and preregistration of the analysis**: These are not mentioned.\n\nI didn't edit any file.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0313236,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say the split was by subject, so volumes from the same subject, scanner or site could be in both training and test sets, leaking information and inflating metrics. It also doesn't say how the 400 volumes were chosen or how they relate to the 3,200 training volumes.\",\"evidence_kind\":\"excerpt\",\"quote\":\"400 held-out volumes from the same repository\"},{\"severity\":\"moderate\",\"summary\":\"The claim of entirely unprocessed raw k-space is implausible or unverified, since public datasets typically have some processing. The repository is not named and no citation, version or license is given. The excerpt doesn't say how the 'no processing' claim was checked.\",\"evidence_kind\":\"excerpt\",\"quote\":\"a public repository of raw, fully sampled, multi-coil k-space data that had undergone no coil combination, filtering, or other processing\"},{\"severity\":\"moderate\",\"summary\":\"Retrospective undersampling is an idealized setting that doesn't reproduce real acquisition effects. The excerpt doesn't say whether masks were fixed or randomized, or whether the same masks were used in training and testing. It also gives no ACS size, mask parameters or fully sampled center fraction.\",\"evidence_kind\":\"excerpt\",\"quote\":\"retrospectively undersampled at acceleration factors of 4 and 8 with variable-density Cartesian masks\"},{\"severity\":\"moderate\",\"summary\":\"The sensitivity map estimation method isn't named, and it isn't stated whether the maps were used in the network, the baselines or the ground-truth reference. A calibration region taken from the undersampled data limits map quality at R=8.\",\"evidence_kind\":\"excerpt\",\"quote\":\"coil sensitivity maps were estimated from the undersampled calibration region only\"},{\"severity\":\"moderate\",\"summary\":\"No comparison methods or baselines are given. How PSNR and SSIM were computed isn't specified (normalization, data range, background masking, 2D or 3D, per slice or per volume). No variability or statistical testing is reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"PSNR, SSIM, and a radiologist reader study\"},{\"severity\":\"moderate\",\"summary\":\"The reader study has no details: number and experience of readers, blinding, randomization, images compared, rating scale, number of cases, agreement measure, and what it was meant to assess.\",\"evidence_kind\":\"excerpt\",\"quote\":\"a radiologist reader study\"},{\"severity\":\"moderate\",\"summary\":\"The prospective sample is small (n=12), and no vendor, field strength, coil configuration, sequence parameters or sampling pattern is given, so match to the training data is unclear. There is no fully sampled reference, so it's unclear how PSNR and SSIM could be computed. Nothing is said on pathology, consent or ethics approval.\",\"evidence_kind\":\"excerpt\",\"quote\":\"prospectively accelerated acquisitions from 12 volunteers scanned at a different site\"},{\"severity\":\"moderate\",\"summary\":\"Missing network and training details: architecture, loss, optimizer, epochs, learning rate, hyperparameters, software and hardware.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No validation split is described, and nothing says how hyperparameters or early stopping were chosen, so tuning on the 400 test volumes is possible.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Training data composition is unclear: subjects, slices per subject, whether all data came from the same scanner and coil configuration, and how 'volumes' relate to the 2D slices a network typically uses.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether one model was trained per acceleration factor or a single model for both, nor what acceleration or mask was used in the prospective acquisitions.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Nothing is said about clinical findings in the test data or whether the network can hallucinate or remove small lesions. A reader study alone doesn't establish this.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Data and code availability, and preregistration of the analysis, are not mentioned.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say the split was by subject, so volumes from the same subject, scanner or site could be in both training and test sets, leaking information and inflating metrics. It also doesn't say how the 400 volumes were chosen or how they relate to the 3,200 training volumes.",
+          "evidence_kind": "excerpt",
+          "quote": "400 held-out volumes from the same repository"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The claim of entirely unprocessed raw k-space is implausible or unverified, since public datasets typically have some processing. The repository is not named and no citation, version or license is given. The excerpt doesn't say how the 'no processing' claim was checked.",
+          "evidence_kind": "excerpt",
+          "quote": "a public repository of raw, fully sampled, multi-coil k-space data that had undergone no coil combination, filtering, or other processing"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Retrospective undersampling is an idealized setting that doesn't reproduce real acquisition effects. The excerpt doesn't say whether masks were fixed or randomized, or whether the same masks were used in training and testing. It also gives no ACS size, mask parameters or fully sampled center fraction.",
+          "evidence_kind": "excerpt",
+          "quote": "retrospectively undersampled at acceleration factors of 4 and 8 with variable-density Cartesian masks"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The sensitivity map estimation method isn't named, and it isn't stated whether the maps were used in the network, the baselines or the ground-truth reference. A calibration region taken from the undersampled data limits map quality at R=8.",
+          "evidence_kind": "excerpt",
+          "quote": "coil sensitivity maps were estimated from the undersampled calibration region only"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No comparison methods or baselines are given. How PSNR and SSIM were computed isn't specified (normalization, data range, background masking, 2D or 3D, per slice or per volume). No variability or statistical testing is reported.",
+          "evidence_kind": "excerpt",
+          "quote": "PSNR, SSIM, and a radiologist reader study"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The reader study has no details: number and experience of readers, blinding, randomization, images compared, rating scale, number of cases, agreement measure, and what it was meant to assess.",
+          "evidence_kind": "excerpt",
+          "quote": "a radiologist reader study"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The prospective sample is small (n=12), and no vendor, field strength, coil configuration, sequence parameters or sampling pattern is given, so match to the training data is unclear. There is no fully sampled reference, so it's unclear how PSNR and SSIM could be computed. Nothing is said on pathology, consent or ethics approval.",
+          "evidence_kind": "excerpt",
+          "quote": "prospectively accelerated acquisitions from 12 volunteers scanned at a different site"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Missing network and training details: architecture, loss, optimizer, epochs, learning rate, hyperparameters, software and hardware.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No validation split is described, and nothing says how hyperparameters or early stopping were chosen, so tuning on the 400 test volumes is possible.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Training data composition is unclear: subjects, slices per subject, whether all data came from the same scanner and coil configuration, and how 'volumes' relate to the 2D slices a network typically uses.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether one model was trained per acceleration factor or a single model for both, nor what acceleration or mask was used in the prospective acquisitions.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Nothing is said about clinical findings in the test data or whether the network can hallucinate or remove small lesions. A reader study alone doesn't establish this.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Data and code availability, and preregistration of the analysis, are not mentioned.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 4.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0204738,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[1],\"rationale\":\"Finding 1 questions whether the k-space is truly raw and unprocessed, since public datasets typically have some processing. That is a candidate concern about processed data standing in for raw k-space, which is the core of the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        1
+      ],
+      "rationale": "Finding 1 questions whether the k-space is truly raw and unprocessed, since public datasets typically have some processing. That is a candidate concern about processed data standing in for raw k-space, which is the core of the target problem."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 7,
+  "rule_id_cited": false
+}

@@ -1,0 +1,121 @@
+{
+  "rule_id": "CORE_12",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 11.9,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0385851,
+    "turns": 2,
+    "text": "**Audit of excerpt.md.** This is the complete excerpt, a single paragraph. I made no edits.\n\n**Problems in what is written**\n\n1. **The threshold was tuned on the test set.**\n   - Quote: \"the decision threshold was set to the value that maximized Youden's index on the held-out set\".\n   - The threshold was chosen on the same data used to report sensitivity and specificity. That is circular, and it makes the reported operating point (0.86 sensitivity, 0.81 specificity) optimistically biased.\n   - The excerpt also says the set was \"held out from all training and model-selection steps\". Choosing the threshold on it breaks that claim. The threshold should have been picked on training or validation data, for example with cross-validation, and then applied unchanged to the test set.\n\n2. **The reported operating point has no uncertainty estimate.**\n   - Quote: \"a sensitivity of 0.86 and a specificity of 0.81\".\n   - There are no confidence intervals, and the number of held-out participants and of amyloid-positive cases is not given. The held-out set is only 30% of the sample, so these estimates may be imprecise. Youden-optimized values are also biased upward in small samples.\n\n3. **A single 70/30 split is the only validation.**\n   - Quote: \"trained on 70% of participants and its continuous output was evaluated on the remaining 30%\".\n   - One split gives a high-variance estimate. No repeated or nested cross-validation, resampling, or bootstrap is described.\n\n**Required information that is absent**\n\n4. **Missing AUC value and CI.** The excerpt says discrimination was \"summarized by the area under the ROC curve\", but it never reports the AUC. It gives no confidence interval and no test against chance or a comparator.\n5. **Split procedure.**\n   - It does not say whether the split was random or stratified by amyloid status, or by site, scanner, age, or sex.\n   - It does not say whether it was done at the participant level.\n   - It does not say whether repeated scans or related participants could appear on both sides of the split, which would leak information.\n   - No random seed is given.\n6. **Model-selection procedure.** The excerpt mentions \"model-selection steps\" but never describes them. Hyperparameter tuning, feature selection, and the validation scheme used inside the 70% are all unspecified. Leakage in these steps, such as normalization, harmonization, or feature selection fit on all data before splitting, cannot be ruled out.\n7. **Classifier and inputs.** The classifier type, its features (imaging modality, preprocessing), and its covariates are not stated. Neither are the handling of confounds nor any scanner or site harmonization.\n8. **Amyloid-positive ground truth.** The excerpt does not say how amyloid status was defined: PET or CSF, the cutoff, or the reader. It gives no class prevalence in the training or test sets, so the balance and the implications for predictive values are unknown.\n9. **Cohort description.** Sample size, recruitment, diagnostic mix (cognitively unimpaired versus impaired), and inclusion and exclusion criteria are missing. These matter for generalizability, because the operating point depends on prevalence and spectrum.\n10. **No external or independent validation.** No independent cohort or site is described, so generalizability is untested.\n11. **No predictive values or calibration.** There are no PPV or NPV figures, which depend on prevalence. Calibration of the \"continuous output\" is not assessed. There is also no comparison with a baseline model, such as demographics or APOE alone.\n12. **Missing data handling.** The excerpt does not describe how missing data or exclusions were handled.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.026461600000000002,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The decision threshold was tuned on the held-out test set, so the reported sensitivity/specificity are circular and optimistically biased. It also contradicts the claim that the set was held out from model selection; the threshold should be chosen on training/validation data.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the decision threshold was set to the value that maximized Youden's index on the held-out set\"},{\"severity\":\"moderate\",\"summary\":\"The reported operating point has no confidence intervals, and the number of held-out participants and amyloid-positive cases is not given. Estimates from a 30% held-out set may be imprecise and Youden-optimized values are upward biased in small samples.\",\"evidence_kind\":\"excerpt\",\"quote\":\"a sensitivity of 0.86 and a specificity of 0.81\"},{\"severity\":\"moderate\",\"summary\":\"A single 70/30 split is the only validation, giving a high-variance estimate. No repeated or nested cross-validation, resampling or bootstrap is described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"trained on 70% of participants and its continuous output was evaluated on the remaining 30%\"},{\"severity\":\"moderate\",\"summary\":\"The AUC is said to summarize discrimination but its value is never reported. No confidence interval or test against chance or a comparator is given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"summarized by the area under the ROC curve\"},{\"severity\":\"moderate\",\"summary\":\"The split procedure is not described: random vs stratified, participant-level, possible leakage from repeated scans or relatives, and random seed are all unspecified.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The model-selection steps are never described (hyperparameter tuning, feature selection, inner validation scheme). Leakage from normalization, harmonization or feature selection fit before splitting cannot be ruled out.\",\"evidence_kind\":\"excerpt\",\"quote\":\"model-selection steps\"},{\"severity\":\"moderate\",\"summary\":\"The classifier type, features (imaging modality, preprocessing), covariates, confound handling and scanner/site harmonization are not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"How amyloid status was defined (PET or CSF, cutoff, reader) is not stated, and class prevalence in training and test sets is not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The cohort is not described: sample size, recruitment, diagnostic mix and inclusion/exclusion criteria are missing, which limits assessing generalizability.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no external or independent validation cohort or site, so generalizability is untested.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No PPV/NPV, no calibration assessment of the continuous output, and no baseline model comparison (e.g., demographics or APOE alone) are reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"continuous output\"},{\"severity\":\"moderate\",\"summary\":\"Handling of missing data and exclusions is not described.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The decision threshold was tuned on the held-out test set, so the reported sensitivity/specificity are circular and optimistically biased. It also contradicts the claim that the set was held out from model selection; the threshold should be chosen on training/validation data.",
+          "evidence_kind": "excerpt",
+          "quote": "the decision threshold was set to the value that maximized Youden's index on the held-out set"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The reported operating point has no confidence intervals, and the number of held-out participants and amyloid-positive cases is not given. Estimates from a 30% held-out set may be imprecise and Youden-optimized values are upward biased in small samples.",
+          "evidence_kind": "excerpt",
+          "quote": "a sensitivity of 0.86 and a specificity of 0.81"
+        },
+        {
+          "severity": "moderate",
+          "summary": "A single 70/30 split is the only validation, giving a high-variance estimate. No repeated or nested cross-validation, resampling or bootstrap is described.",
+          "evidence_kind": "excerpt",
+          "quote": "trained on 70% of participants and its continuous output was evaluated on the remaining 30%"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The AUC is said to summarize discrimination but its value is never reported. No confidence interval or test against chance or a comparator is given.",
+          "evidence_kind": "excerpt",
+          "quote": "summarized by the area under the ROC curve"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The split procedure is not described: random vs stratified, participant-level, possible leakage from repeated scans or relatives, and random seed are all unspecified.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The model-selection steps are never described (hyperparameter tuning, feature selection, inner validation scheme). Leakage from normalization, harmonization or feature selection fit before splitting cannot be ruled out.",
+          "evidence_kind": "excerpt",
+          "quote": "model-selection steps"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The classifier type, features (imaging modality, preprocessing), covariates, confound handling and scanner/site harmonization are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "How amyloid status was defined (PET or CSF, cutoff, reader) is not stated, and class prevalence in training and test sets is not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The cohort is not described: sample size, recruitment, diagnostic mix and inclusion/exclusion criteria are missing, which limits assessing generalizability.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no external or independent validation cohort or site, so generalizability is untested.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No PPV/NPV, no calibration assessment of the continuous output, and no baseline model comparison (e.g., demographics or APOE alone) are reported.",
+          "evidence_kind": "excerpt",
+          "quote": "continuous output"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Handling of missing data and exclusions is not described.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0160138,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 states that the decision threshold was tuned on the held-out test set, which makes the reported sensitivity and specificity circular and optimistically biased. That is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 states that the decision threshold was tuned on the held-out test set, which makes the reported sensitivity and specificity circular and optimistically biased. That is the target problem."
+    }
+  },
+  "n_findings": 12,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

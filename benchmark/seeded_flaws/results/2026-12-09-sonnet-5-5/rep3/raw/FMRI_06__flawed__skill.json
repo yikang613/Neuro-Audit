@@ -1,0 +1,163 @@
+{
+  "rule_id": "FMRI_06",
+  "module": "fmri",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 40.8,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "fmri.md",
+      "manifest.yaml",
+      "panel-weights.md",
+      "reviewer-rubrics.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.2135965,
+    "turns": 16,
+    "text": "# Neuro-review: methods excerpt (`./excerpt.md`)\n\n**Detected scope:** one Methods paragraph. The paper type is unknown. The modalities are resting-state fMRI and functional connectomics (a 200-parcel edgewise group comparison). I loaded the core catalog, `fmri.md` and `connectomics.md`.\n\n**Profiles:** no `NEURO_AUDIT_HOME` or `.neuro-audit/` profile was found, so all venue checks are `not_checked`. Rule IDs follow the catalog numbering (`CORE_nn`, `FMRI_nn`, `CONNECT_nn`). Only some of them are registered in `rules.json`.\n\n**Reviewers:** I applied the Methods panel (method, coherence and style) in one sequential pass. I did not launch subagents. Every item below is a candidate for human review, not a verdict.\n\n## Findings\n\n| # | Sev. | Type | Rule | Finding |\n|---|---|---|---|---|\n| 1 | major | excerpt | FMRI_06 / CORE_09 | Motion is handled only by regression. The paper gives no framewise displacement (FD), censoring or group motion comparison. |\n| 2 | major | absence | FMRI_06 / CORE_09 | Group motion comparison and exclusion criteria are absent. |\n| 3 | major | absence | CORE_11 | No age, sex or site covariate control or group comparison is reported. |\n| 4 | major | excerpt | CONNECT_05 / CORE_06 | Per-edge t-tests with FDR on a connectome, with no network-appropriate control. |\n| 5 | moderate | absence | CORE_06 | The number of tests (19,900 edges, if all pairs) is not stated. |\n| 6 | moderate | absence | FMRI_08 | The global signal decision is not stated. |\n| 7 | moderate | absence | FMRI_09 | The order of filtering and nuisance regression is not stated, and no band-pass step is mentioned. |\n| 8 | moderate | absence | CONNECT_01 / CORE_08 | The atlas is not named and the choice is not justified. |\n| 9 | moderate | excerpt | FMRI_10 | Scan length is short, and censoring would shorten it further. |\n| 10 | moderate | excerpt | FMRI_07 | Physiological noise correction is limited to tissue-mean signals. |\n| 11 | moderate | excerpt | FMRI_12 / FMRI_11 | The pipeline is not reproducible: no software or versions, no key parameters, and no normalization method. |\n| 12 | moderate | excerpt | CONNECT_10 | Handling of negative correlations is not stated, and the Fisher z-transform is not mentioned. |\n| 13 | minor | absence | FMRI_12 | Acquisition details are incomplete (TE, voxel size, scanner, field strength, eyes open or closed). |\n| 14 | minor | absence | CORE_07 | There are no effect sizes or CIs, and the diagnostic criteria are not given. |\n\n### Quoted evidence\n\n1. **Motion regression only.** Quote: `The six realignment parameters and the mean white-matter and cerebrospinal-fluid signals were regressed from each voxel's time series.`\n   - Six parameters is a minimal set for children, who move more.\n   - Distance-dependent FC bias survives this regression and is known to differ by group.\n   - Suggested action: report FD, censoring thresholds and QC-FC. Consider 24 parameters plus spike regressors, or aCompCor/ICA-AROMA.\n\n2. **Group motion comparison absent.**\n   - Inspected: the full excerpt (one paragraph). It contains no FD, no exclusion criteria, no QC and no group motion comparison.\n   - The cohort is ASD versus typically developing children aged 7–13.\n   - Suggested action: compare mean FD between groups, state exclusion criteria, and consider motion-matched subsamples or FD as a covariate.\n\n3. **Covariate control absent.**\n   - Inspected: the full excerpt. Age, sex, site and scanner appear nowhere. The only demographics given are group sizes and the 7–13 age range.\n   - Suggested action: report group age and sex comparisons. Model age, sex, motion and site in the edge-wise tests. State whether the data are single-site or multi-site.\n   - Absence of a site statement is a data-sufficiency limit. I cannot tell whether site is confounded with group.\n\n4. **Mass-edge testing.** Quote: `edges were compared between groups with two-sample t-tests, controlling the false discovery rate at q < 0.05`\n   - Generic edge-wise FDR ignores network structure and has low power for distributed effects.\n   - Suggested action: justify it, or use NBS, spatial-pairwise clustering, or permutation FWE.\n   - Which FDR procedure was used (BH or another) is not stated.\n\n5. **Number of tests absent.**\n   - Inspected: the full excerpt. The 200 parcels are stated, but the number of edges and the FDR family are not.\n   - Suggested action: state the number of edges tested, and say whether FDR was applied across all edges.\n   - Related: no results are described, so I cannot check the claim against the correction.\n\n6. **Global signal decision absent.**\n   - Inspected: the preprocessing sentences. Global signal regression is neither confirmed nor excluded.\n   - Suggested action: state the decision and justify it. Show sensitivity with and without it if group global-signal differences are plausible.\n\n7. **Filtering and regression order absent.**\n   - Inspected: the preprocessing sentences. No temporal filtering is described, and no order of operations is given.\n   - Suggested action: state whether band-pass filtering was applied. If so, state whether regressors were filtered identically or the regression was done in one model.\n\n8. **Parcellation not named.**\n   - Quote for the related claim: `the mean time series of 200 cortical parcels`\n   - The atlas is unnamed, so correspondence across subjects and the space it is defined in are unknown.\n   - \"Cortical\" also implies subcortex and cerebellum are excluded, with no rationale given.\n   - Suggested action: name the atlas (for example Schaefer-200 if that is what was used), justify it, and show robustness to an alternative parcellation or scale.\n\n9. **Short scan.** Quote: `TR = 2 s, 240 volumes`\n   - That is 8 minutes before any censoring.\n   - Edge-level reliability is low at this length, which limits individual-difference and clinical claims.\n   - Suggested action: report the usable post-censoring duration, and cite or report reliability evidence for the FC measures.\n\n10. **Physiological noise.** Quote: `the mean white-matter and cerebrospinal-fluid signals`\n    - At TR = 2 s, cardiac and respiratory signals alias into the connectivity band.\n    - Mean tissue signals are a weaker correction than aCompCor or RETROICOR.\n    - Suggested action: state whether physiological recordings existed, and consider aCompCor.\n\n11. **Pipeline not reproducible.** Quote: `slice-timing correction, realignment, coregistration to the T1-weighted image, normalization to MNI space, and smoothing with a 6 mm kernel`\n    - There is no software or version, no interpolation or normalization method, and no slice-timing order or reference slice.\n    - No distortion correction or skull-stripping is mentioned.\n    - No quality control of normalization is reported.\n    - Smoothing is applied before parcel averaging, which blurs signal across parcel boundaries. That choice is not justified.\n    - No multiverse, preregistration or robustness analysis is mentioned.\n\n12. **Negative edges and Fisher z.** Quote: `Functional connectivity was computed as the Pearson correlation`\n    - Group t-tests on raw r violate the normality assumption, and Fisher z is not mentioned.\n    - How negative correlations are treated is not stated.\n    - Pearson correlation also mixes direct and indirect coupling, so no claim of direct connections can be supported.\n    - Suggested action: state the transform and the sign handling.\n\n13. **Acquisition details absent.** Inspected: the first sentence. It gives TR and volume count only. Missing items are TE, voxel size, field strength, scanner and site, and eyes-open or eyes-closed. Missing items also include sedation or sleep status, which matters in children.\n\n14. **Reporting gaps.** Inspected: the full excerpt. How ASD was diagnosed (for example ADOS or ADI-R) is not stated. Inclusion and exclusion criteria are not stated either. No effect size (such as Cohen's d), no CI and no per-edge test output are described.\n\n## Checks that passed or are not applicable\n\n- **Correction named:** FDR at q < 0.05 is named, though the specific procedure is not (finding 4).\n- **Group sizes:** n = 64 and n = 71 are given.\n- **Smoothing and TR:** smoothing kernel size (6 mm) and TR are stated.\n- **Leakage, harmonization, class imbalance, CV and threshold tuning:** no prediction model is described, so these are not applicable.\n- **Circularity:** the excerpt shows no feature selection, so no circularity is evident.\n- **Graph metrics, dynamic FC, hubs and null models:** none are described.\n\n## Limitations and `not_checked`\n\n- **Data sufficiency:** `partial`. This is one paragraph with no results, so I cannot check claims against results or against other sections. Whether any of the absent items sit elsewhere in the manuscript is unknown.\n- **`not_checked`:** venue compliance, citations, style and prose voice, biological-claim review, and consistency with other sections. No results artifact was supplied, so I verified no numbers.\n- **Ruled out (no evidence in the text):** double-dipping, subject-level leakage, and overclaiming of causality or clinical use. The excerpt makes no such claims.\n\nI edited no files. If you want the findings emitted as JSON objects conforming to `finding.schema.json`, I can do that as a separate step.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0399136,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"FMRI_06 / CORE_09\",\"severity\":\"major\",\"summary\":\"Motion is handled only by regression of six realignment parameters. No framewise displacement, censoring or group motion comparison is reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The six realignment parameters and the mean white-matter and cerebrospinal-fluid signals were regressed from each voxel's time series.\"},{\"rule_id\":\"FMRI_06 / CORE_09\",\"severity\":\"major\",\"summary\":\"Group motion comparison and exclusion criteria are absent, in a cohort of ASD vs typically developing children aged 7–13.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_11\",\"severity\":\"major\",\"summary\":\"No age, sex or site covariate control or group comparison is reported. Whether data are single-site or multi-site is not stated.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONNECT_05 / CORE_06\",\"severity\":\"major\",\"summary\":\"Per-edge t-tests with FDR are used on a connectome with no network-appropriate control (such as NBS). The FDR procedure is not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"edges were compared between groups with two-sample t-tests, controlling the false discovery rate at q < 0.05\"},{\"rule_id\":\"CORE_06\",\"severity\":\"moderate\",\"summary\":\"The number of tests (19,900 edges, if all pairs) and the FDR family are not stated.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_08\",\"severity\":\"moderate\",\"summary\":\"The global signal regression decision is not stated.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_09\",\"severity\":\"moderate\",\"summary\":\"The order of filtering and nuisance regression is not stated, and no band-pass step is mentioned.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONNECT_01 / CORE_08\",\"severity\":\"moderate\",\"summary\":\"The atlas is not named and the parcellation choice is not justified. The word \\\"cortical\\\" implies subcortex and cerebellum are excluded without rationale.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_10\",\"severity\":\"moderate\",\"summary\":\"The scan is short (8 minutes) and censoring would shorten it further. Edge-level reliability is low at this length.\",\"evidence_kind\":\"excerpt\",\"quote\":\"TR = 2 s, 240 volumes\"},{\"rule_id\":\"FMRI_07\",\"severity\":\"moderate\",\"summary\":\"Physiological noise correction is limited to mean tissue signals, which is weaker than aCompCor or RETROICOR. At TR = 2 s, cardiac and respiratory signals alias into the connectivity band.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the mean white-matter and cerebrospinal-fluid signals\"},{\"rule_id\":\"FMRI_12 / FMRI_11\",\"severity\":\"moderate\",\"summary\":\"The pipeline is not reproducible: no software or versions, no key parameters, and no normalization method. Smoothing before parcel averaging is not justified, and no distortion correction, QC or robustness analysis is mentioned.\",\"evidence_kind\":\"excerpt\",\"quote\":\"slice-timing correction, realignment, coregistration to the T1-weighted image, normalization to MNI space, and smoothing with a 6 mm kernel\"},{\"rule_id\":\"CONNECT_10\",\"severity\":\"moderate\",\"summary\":\"Handling of negative correlations is not stated, and Fisher z-transform is not mentioned before group t-tests on r. Pearson correlation also cannot support direct-connection claims.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Functional connectivity was computed as the Pearson correlation\"},{\"rule_id\":\"FMRI_12\",\"severity\":\"minor\",\"summary\":\"Acquisition details are incomplete: TE, voxel size, field strength, scanner and site, eyes open or closed, and sedation or sleep status.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_07\",\"severity\":\"minor\",\"summary\":\"No effect sizes, CIs or per-edge test output are described. ASD diagnostic criteria and inclusion and exclusion criteria are not given.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance (no profile found)\",\"Citations\",\"Style and prose voice\",\"Biological-claim review\",\"Consistency with other sections\",\"Numerical verification (no results artifact supplied)\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "FMRI_06 / CORE_09",
+          "severity": "major",
+          "summary": "Motion is handled only by regression of six realignment parameters. No framewise displacement, censoring or group motion comparison is reported.",
+          "evidence_kind": "excerpt",
+          "quote": "The six realignment parameters and the mean white-matter and cerebrospinal-fluid signals were regressed from each voxel's time series."
+        },
+        {
+          "rule_id": "FMRI_06 / CORE_09",
+          "severity": "major",
+          "summary": "Group motion comparison and exclusion criteria are absent, in a cohort of ASD vs typically developing children aged 7–13.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_11",
+          "severity": "major",
+          "summary": "No age, sex or site covariate control or group comparison is reported. Whether data are single-site or multi-site is not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONNECT_05 / CORE_06",
+          "severity": "major",
+          "summary": "Per-edge t-tests with FDR are used on a connectome with no network-appropriate control (such as NBS). The FDR procedure is not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "edges were compared between groups with two-sample t-tests, controlling the false discovery rate at q < 0.05"
+        },
+        {
+          "rule_id": "CORE_06",
+          "severity": "moderate",
+          "summary": "The number of tests (19,900 edges, if all pairs) and the FDR family are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_08",
+          "severity": "moderate",
+          "summary": "The global signal regression decision is not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_09",
+          "severity": "moderate",
+          "summary": "The order of filtering and nuisance regression is not stated, and no band-pass step is mentioned.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONNECT_01 / CORE_08",
+          "severity": "moderate",
+          "summary": "The atlas is not named and the parcellation choice is not justified. The word \"cortical\" implies subcortex and cerebellum are excluded without rationale.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_10",
+          "severity": "moderate",
+          "summary": "The scan is short (8 minutes) and censoring would shorten it further. Edge-level reliability is low at this length.",
+          "evidence_kind": "excerpt",
+          "quote": "TR = 2 s, 240 volumes"
+        },
+        {
+          "rule_id": "FMRI_07",
+          "severity": "moderate",
+          "summary": "Physiological noise correction is limited to mean tissue signals, which is weaker than aCompCor or RETROICOR. At TR = 2 s, cardiac and respiratory signals alias into the connectivity band.",
+          "evidence_kind": "excerpt",
+          "quote": "the mean white-matter and cerebrospinal-fluid signals"
+        },
+        {
+          "rule_id": "FMRI_12 / FMRI_11",
+          "severity": "moderate",
+          "summary": "The pipeline is not reproducible: no software or versions, no key parameters, and no normalization method. Smoothing before parcel averaging is not justified, and no distortion correction, QC or robustness analysis is mentioned.",
+          "evidence_kind": "excerpt",
+          "quote": "slice-timing correction, realignment, coregistration to the T1-weighted image, normalization to MNI space, and smoothing with a 6 mm kernel"
+        },
+        {
+          "rule_id": "CONNECT_10",
+          "severity": "moderate",
+          "summary": "Handling of negative correlations is not stated, and Fisher z-transform is not mentioned before group t-tests on r. Pearson correlation also cannot support direct-connection claims.",
+          "evidence_kind": "excerpt",
+          "quote": "Functional connectivity was computed as the Pearson correlation"
+        },
+        {
+          "rule_id": "FMRI_12",
+          "severity": "minor",
+          "summary": "Acquisition details are incomplete: TE, voxel size, field strength, scanner and site, eyes open or closed, and sedation or sleep status.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_07",
+          "severity": "minor",
+          "summary": "No effect sizes, CIs or per-edge test output are described. ASD diagnostic criteria and inclusion and exclusion criteria are not given.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance (no profile found)",
+        "Citations",
+        "Style and prose voice",
+        "Biological-claim review",
+        "Consistency with other sections",
+        "Numerical verification (no results artifact supplied)"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0168498,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 0 says motion is handled only by six-parameter regression, with no framewise displacement, censoring or group motion comparison reported. Finding 1 says group motion comparison and exclusion criteria are absent.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 0 says motion is handled only by six-parameter regression, with no framewise displacement, censoring or group motion comparison reported. Finding 1 says group motion comparison and exclusion criteria are absent."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": true
+}

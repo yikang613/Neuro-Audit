@@ -1,0 +1,136 @@
+{
+  "rule_id": "DMRI_08",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 25.2,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.0971639,
+    "turns": 8,
+    "text": "**Scope detected:** methods paragraph on a diffusion MRI structural connectome (CSD tractography, 84-region graph, patient–control comparison). It comes from `./excerpt.md`, which is one paragraph. No venue profile or `.neuro-audit/` directory was supplied, so venue checks are `not_checked`. I could not find `manifest.yaml`, so I applied the pitfall catalog and finding schema directly and ran the passes myself rather than with parallel subagents. Nothing was edited. All findings are candidates for human review.\n\n## Findings\n\n| # | Severity | Category | Evidence | Finding | Suggested action |\n|---|---|---|---|---|---|\n| 1 | major | statistical_validity | excerpt: \"compared between patients and controls\" | No statistical test, multiple-comparison correction, or effect size is described. Nodal strength gives about 84 tests, plus global efficiency (pitfall 6). | State the test, the number of comparisons, and the correction (for example FDR or permutation). |\n| 2 | major | statistical_validity | absence (pitfall 11); scope: whole excerpt | No covariate control is described (age, sex, intracranial volume, motion) and no demographics are given. | Report the covariates modelled and a group demographics comparison. |\n| 3 | major | methods_rigor | excerpt: \"defined as the number of streamlines whose endpoints lay in the two regions\" | Raw streamline counts are used as connection strength. Counts depend on region size, fibre length, and total streamline yield, and no normalization is mentioned. Nodal strength and efficiency inherit that bias, so group differences could reflect it rather than connectivity. | Justify the weighting, or apply a normalization or filtering step such as SIFT2 or a volume correction. |\n| 4 | moderate | methods_rigor | excerpt: \"ten million streamlines were generated per participant\" | A fixed streamline count per participant makes weights non-comparable across participants. No filtering step is mentioned to make the weights quantitative. | Say whether the weights were scaled or filtered, and how participants were made comparable. |\n| 5 | moderate | methods_rigor | excerpt: \"Connections with fewer than five streamlines were set to zero.\" | The threshold is arbitrary and unjustified. It is absolute rather than density-matched, so groups can end up with different network density. Strength and efficiency are sensitive to this, and no sensitivity analysis is mentioned. | Justify the cutoff, test other thresholds, and control for density. |\n| 6 | moderate | methods_rigor | excerpt: \"Nodal strength and global efficiency were computed from the resulting weighted matrices\" | The excerpt doesn't say how weights were converted to lengths for weighted efficiency. It also names no software or toolbox. No null-model or randomization benchmark is mentioned. | Give the formula or definition, the weight-to-length transform, and the toolbox. |\n| 7 | major | reporting | absence (pitfall 8); scope: whole excerpt; quoted span for context: \"The cortex and subcortex were divided into 84 regions.\" | The atlas is not named, and no source or registration method is given. It is unclear whether the cerebellum or brainstem are included, or how the atlas was brought into diffusion space. | Name the atlas with a citation and describe how it was registered. |\n| 8 | moderate | reporting | absence; scope: whole excerpt | The excerpt doesn't state how streamline endpoints were assigned to regions (radius search, gray-matter interface, or other). It also doesn't say how streamlines that fail to end in gray matter were handled. | Specify the assignment rule. |\n| 9 | major | reporting | absence; scope: whole excerpt | The tractography parameters are missing: algorithm, step size, angle limit, FOD cutoff, length limits, seeding scheme, and use of anatomical constraints. The excerpt gives \"probabilistic tractography seeded throughout the white matter\" and nothing more. | Report the parameters and the software and version. |\n| 10 | major | reporting | absence; scope: whole excerpt | No acquisition or preprocessing details are given: b-values and shells, denoising, eddy and distortion correction, bias correction, and the response function method. The excerpt names \"multi-shell multi-tissue constrained spherical deconvolution\" but gives no acquisition detail. | Report the diffusion protocol and the preprocessing pipeline. |\n| 11 | major | methods_rigor | absence (pitfall 9); scope: whole excerpt | No motion or data-quality control is described, and no group comparison of motion is mentioned. | Report QC exclusions and the group comparison, and include motion as a covariate. |\n| 12 | major | reporting | absence; scope: whole excerpt | No sample sizes, patient diagnosis or inclusion criteria, or control recruitment are described. | Report n per group and the criteria. |\n| 13 | moderate | methods_rigor | absence (pitfall 2); scope: whole excerpt | The excerpt doesn't say whether data came from multiple sites or scanners, or whether any harmonization was used. | State the site structure and any harmonization. |\n\n## Checks not applicable or not checked\n- **Classifier-specific pitfalls (1, 3–5, 7, 12):** not applicable, because no prediction model is described.\n- **Causal overclaim (10):** not checked, because the excerpt makes no claims.\n- **Venue compliance, biology and coherence passes:** not checked, because there is no profile and no rest of the manuscript.\n\n**Data sufficiency:** partial. The excerpt is a single paragraph, so the absence findings reflect only what the supplied text states.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.030083600000000002,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"summary\":\"No statistical test, multiple-comparison correction, or effect size is described; nodal strength gives about 84 tests plus global efficiency.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between patients and controls\"},{\"severity\":\"major\",\"summary\":\"No covariate control (age, sex, intracranial volume, motion) and no demographics are described.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"Raw streamline counts are used as connection strength with no normalization. Counts depend on region size, fibre length and streamline yield, so group differences may reflect that bias.\",\"evidence_kind\":\"excerpt\",\"quote\":\"defined as the number of streamlines whose endpoints lay in the two regions\"},{\"severity\":\"moderate\",\"summary\":\"A fixed streamline count per participant makes weights non-comparable across participants, and no filtering step is mentioned.\",\"evidence_kind\":\"excerpt\",\"quote\":\"ten million streamlines were generated per participant\"},{\"severity\":\"moderate\",\"summary\":\"The threshold is arbitrary, unjustified and absolute rather than density-matched, so network density may differ between groups. No sensitivity analysis is mentioned.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Connections with fewer than five streamlines were set to zero.\"},{\"severity\":\"moderate\",\"summary\":\"The weight-to-length conversion for weighted efficiency is not stated. No software or toolbox is named, and no null-model benchmark is mentioned.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Nodal strength and global efficiency were computed from the resulting weighted matrices\"},{\"severity\":\"major\",\"summary\":\"The atlas is not named, and no source or registration method is given. It is unclear whether cerebellum or brainstem are included.\",\"evidence_kind\":\"absence\",\"quote\":\"The cortex and subcortex were divided into 84 regions.\"},{\"severity\":\"moderate\",\"summary\":\"The rule for assigning streamline endpoints to regions is not stated, nor is the handling of streamlines that do not end in gray matter.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"Tractography parameters are missing: algorithm, step size, angle limit, FOD cutoff, length limits, seeding scheme, anatomical constraints, and software and version.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"Acquisition and preprocessing details are missing: b-values and shells, denoising, eddy and distortion correction, bias correction, and response function method.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"No motion or data-quality control is described, and no group comparison of motion is mentioned.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"No sample sizes, patient diagnosis or inclusion criteria, or control recruitment are described.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"It is not stated whether data came from multiple sites or scanners, or whether harmonization was used.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Classifier-specific pitfalls (1, 3–5, 7, 12): not applicable, no prediction model described\",\"Causal overclaim (10): not checked, excerpt makes no claims\",\"Venue compliance, biology and coherence passes: not checked, no profile and no rest of manuscript\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "summary": "No statistical test, multiple-comparison correction, or effect size is described; nodal strength gives about 84 tests plus global efficiency.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between patients and controls"
+        },
+        {
+          "severity": "major",
+          "summary": "No covariate control (age, sex, intracranial volume, motion) and no demographics are described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "Raw streamline counts are used as connection strength with no normalization. Counts depend on region size, fibre length and streamline yield, so group differences may reflect that bias.",
+          "evidence_kind": "excerpt",
+          "quote": "defined as the number of streamlines whose endpoints lay in the two regions"
+        },
+        {
+          "severity": "moderate",
+          "summary": "A fixed streamline count per participant makes weights non-comparable across participants, and no filtering step is mentioned.",
+          "evidence_kind": "excerpt",
+          "quote": "ten million streamlines were generated per participant"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The threshold is arbitrary, unjustified and absolute rather than density-matched, so network density may differ between groups. No sensitivity analysis is mentioned.",
+          "evidence_kind": "excerpt",
+          "quote": "Connections with fewer than five streamlines were set to zero."
+        },
+        {
+          "severity": "moderate",
+          "summary": "The weight-to-length conversion for weighted efficiency is not stated. No software or toolbox is named, and no null-model benchmark is mentioned.",
+          "evidence_kind": "excerpt",
+          "quote": "Nodal strength and global efficiency were computed from the resulting weighted matrices"
+        },
+        {
+          "severity": "major",
+          "summary": "The atlas is not named, and no source or registration method is given. It is unclear whether cerebellum or brainstem are included.",
+          "evidence_kind": "absence",
+          "quote": "The cortex and subcortex were divided into 84 regions."
+        },
+        {
+          "severity": "moderate",
+          "summary": "The rule for assigning streamline endpoints to regions is not stated, nor is the handling of streamlines that do not end in gray matter.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "Tractography parameters are missing: algorithm, step size, angle limit, FOD cutoff, length limits, seeding scheme, anatomical constraints, and software and version.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "Acquisition and preprocessing details are missing: b-values and shells, denoising, eddy and distortion correction, bias correction, and response function method.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "No motion or data-quality control is described, and no group comparison of motion is mentioned.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "No sample sizes, patient diagnosis or inclusion criteria, or control recruitment are described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "It is not stated whether data came from multiple sites or scanners, or whether harmonization was used.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Classifier-specific pitfalls (1, 3–5, 7, 12): not applicable, no prediction model described",
+        "Causal overclaim (10): not checked, excerpt makes no claims",
+        "Venue compliance, biology and coherence passes: not checked, no profile and no rest of manuscript"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0161638,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[2,4],\"rationale\":\"Finding 2 flags raw streamline counts used as connection strength without normalization, and finding 4 flags the arbitrary, unjustified threshold with no sensitivity analysis, which together cover both parts of the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        2,
+        4
+      ],
+      "rationale": "Finding 2 flags raw streamline counts used as connection strength without normalization, and finding 4 flags the arbitrary, unjustified threshold with no sensitivity analysis, which together cover both parts of the target problem."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

@@ -1,0 +1,135 @@
+{
+  "rule_id": "CONNECT_03",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 14.6,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0404549,
+    "turns": 2,
+    "text": "**Audit of excerpt.md: candidate findings**\n\n**A. Problems in what is written**\n\n1. **\"which ensured that all networks had the same number of edges\"**\n   - Proportional thresholding fixes edge count (density), but it does not remove group differences in connectivity strength or in the underlying correlation distribution.\n   - It forces the weaker connections of a lower-connectivity group to be included, which adds more noise edges. This can by itself change efficiency, clustering and modularity.\n   - Network metrics also depend on density, and a single 15% density is arbitrary. The excerpt gives no justification and no sensitivity analysis across thresholds, such as AUC over a density range.\n   - The claim of equal edges addresses one confound while leaving others open.\n\n2. **\"thresholded to retain the strongest 15% of connections\"**\n   - The excerpt doesn't say whether \"strongest\" means the largest positive values or the largest absolute values.\n   - It doesn't say how negative correlations were handled.\n   - It doesn't say whether connectedness was checked. At 15% density, 90-node graphs may contain disconnected nodes or components, which makes global efficiency and modularity unstable.\n\n3. **\"Global efficiency, mean clustering coefficient, and modularity were computed … compared between groups with permutation tests\"**\n   - The excerpt doesn't state the permutation scheme (label shuffling), the test statistic, or whether it was one-sided or two-sided.\n   - Three metrics were tested, and no multiple-comparison correction is mentioned.\n   - The clustering coefficient result is not reported, even though it was computed and tested. This suggests selective reporting.\n   - No effect sizes, p-values or confidence intervals are given.\n\n4. **\"Patients showed lower global efficiency and higher modularity than controls.\"**\n   - No statistics are reported to support the claim.\n   - The permutation tests have no covariates. Age, sex, education and head motion are not mentioned. Motion especially affects connectivity and network metrics, and depression groups often differ on it.\n   - Modularity depends on the community detection algorithm and its stochasticity. These are not described. The excerpt doesn't say whether modularity was computed with a fixed partition or per subject, or whether the algorithm was repeated.\n   - Modularity and efficiency are not independent, and both are density-dependent.\n   - Binarization discards weight information.\n   - The excerpt gives no null-model comparison, such as normalizing against random or lattice networks.\n\n5. **\"Functional connectivity matrices (90 regions) were computed for 58 patients … and 62 healthy controls\"**\n   - The sample size is modest, and no power analysis or justification is given.\n   - The excerpt doesn't say whether the groups were matched.\n   - A 90-region atlas is implied (probably AAL), but it is not named.\n\n**B. Required information that is absent**\n\n- **Data acquisition:** scanner, field strength, sequence, TR, scan duration, and whether the data came from one site or several (site or batch effects, harmonization).\n- **Preprocessing:** software, motion correction, nuisance regression (global signal, WM/CSF), filtering band, and scrubbing or motion exclusion criteria. Also missing are the data-quality exclusions and the final analyzed N versus the recruited N.\n- **Parcellation:** the atlas name, and whether subcortical or cerebellar regions are included.\n- **Connectivity measure:** Pearson, partial correlation or another method, and whether a Fisher z-transform was applied.\n- **Participants:** diagnostic instrument and criteria, depression severity, medication status, illness duration, comorbidities, and recruitment of the controls.\n- **Software:** BCT version and the community detection algorithm. For Louvain or similar, the resolution parameter (gamma) and the handling of the random seed.\n- **Permutation test details:** see item 3.\n- **Pre-registration or analysis plan:** whether the choice of 15% and of these three metrics was made a priori.\n- **Robustness:** no replication, no alternative thresholds, and no check with weighted networks.\n- **Ethics and consent:** no mention of approval or consent.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0302256,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Proportional thresholding equalizes edge count but not group differences in connectivity strength or correlation distribution. It forces noisier weak edges into lower-connectivity groups, which can change the metrics by itself. A single arbitrary 15% density is unjustified, with no sensitivity analysis across thresholds.\",\"evidence_kind\":\"excerpt\",\"quote\":\"which ensured that all networks had the same number of edges\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether \\\"strongest\\\" means largest positive or largest absolute values. It doesn't say how negative correlations were handled or whether connectedness was checked, since 90-node graphs at 15% density may have disconnected nodes or components.\",\"evidence_kind\":\"excerpt\",\"quote\":\"thresholded to retain the strongest 15% of connections\"},{\"severity\":\"moderate\",\"summary\":\"The permutation scheme, test statistic and sidedness are not stated. Three metrics were tested with no multiple-comparison correction. The clustering coefficient result is unreported, which suggests selective reporting. No effect sizes, p-values or CIs are given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Global efficiency, mean clustering coefficient, and modularity were computed … compared between groups with permutation tests\"},{\"severity\":\"moderate\",\"summary\":\"The claim has no supporting statistics. No covariates (age, sex, education, head motion) are used or mentioned. The community detection algorithm and its stochasticity are undescribed. Modularity and efficiency are density-dependent and not independent. Binarization discards weights, and there is no null-model normalization.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed lower global efficiency and higher modularity than controls.\"},{\"severity\":\"moderate\",\"summary\":\"The sample is modest, with no power analysis or justification. Group matching is not stated, and the 90-region atlas is not named.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Functional connectivity matrices (90 regions) were computed for 58 patients … and 62 healthy controls\"},{\"severity\":\"moderate\",\"summary\":\"Data acquisition details are absent: scanner, field strength, sequence, TR, scan duration, and single versus multi-site (with site effects or harmonization).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing details are absent: software, motion correction, nuisance regression, filtering band, scrubbing or motion exclusion criteria, data-quality exclusions, and final analyzed N versus recruited N.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The parcellation atlas is not named, and the excerpt doesn't say whether subcortical or cerebellar regions are included.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The connectivity measure is not specified (Pearson, partial correlation or other), nor whether a Fisher z-transform was applied.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Participant information is absent: diagnostic instrument and criteria, depression severity, medication status, illness duration, comorbidities, and control recruitment.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software details are absent: BCT version, the community detection algorithm, its resolution parameter (gamma) and random seed handling.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Permutation test details are missing (see item 3).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No pre-registration or analysis plan is mentioned, so it is unclear whether the 15% threshold and the three metrics were chosen a priori.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No robustness analyses are reported: no replication, no alternative thresholds, and no weighted-network check.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No mention of ethics approval or consent.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Proportional thresholding equalizes edge count but not group differences in connectivity strength or correlation distribution. It forces noisier weak edges into lower-connectivity groups, which can change the metrics by itself. A single arbitrary 15% density is unjustified, with no sensitivity analysis across thresholds.",
+          "evidence_kind": "excerpt",
+          "quote": "which ensured that all networks had the same number of edges"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether \"strongest\" means largest positive or largest absolute values. It doesn't say how negative correlations were handled or whether connectedness was checked, since 90-node graphs at 15% density may have disconnected nodes or components.",
+          "evidence_kind": "excerpt",
+          "quote": "thresholded to retain the strongest 15% of connections"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The permutation scheme, test statistic and sidedness are not stated. Three metrics were tested with no multiple-comparison correction. The clustering coefficient result is unreported, which suggests selective reporting. No effect sizes, p-values or CIs are given.",
+          "evidence_kind": "excerpt",
+          "quote": "Global efficiency, mean clustering coefficient, and modularity were computed … compared between groups with permutation tests"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The claim has no supporting statistics. No covariates (age, sex, education, head motion) are used or mentioned. The community detection algorithm and its stochasticity are undescribed. Modularity and efficiency are density-dependent and not independent. Binarization discards weights, and there is no null-model normalization.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed lower global efficiency and higher modularity than controls."
+        },
+        {
+          "severity": "moderate",
+          "summary": "The sample is modest, with no power analysis or justification. Group matching is not stated, and the 90-region atlas is not named.",
+          "evidence_kind": "excerpt",
+          "quote": "Functional connectivity matrices (90 regions) were computed for 58 patients … and 62 healthy controls"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Data acquisition details are absent: scanner, field strength, sequence, TR, scan duration, and single versus multi-site (with site effects or harmonization).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing details are absent: software, motion correction, nuisance regression, filtering band, scrubbing or motion exclusion criteria, data-quality exclusions, and final analyzed N versus recruited N.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The parcellation atlas is not named, and the excerpt doesn't say whether subcortical or cerebellar regions are included.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The connectivity measure is not specified (Pearson, partial correlation or other), nor whether a Fisher z-transform was applied.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant information is absent: diagnostic instrument and criteria, depression severity, medication status, illness duration, comorbidities, and control recruitment.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software details are absent: BCT version, the community detection algorithm, its resolution parameter (gamma) and random seed handling.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Permutation test details are missing (see item 3).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No pre-registration or analysis plan is mentioned, so it is unclear whether the 15% threshold and the three metrics were chosen a priori.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No robustness analyses are reported: no replication, no alternative thresholds, and no weighted-network check.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No mention of ethics approval or consent.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0174518,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says proportional thresholding equalizes edge count but not group differences in connectivity strength, so lower-connectivity groups get noisier weak edges that can change the topology metrics by themselves, which is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says proportional thresholding equalizes edge count but not group differences in connectivity strength, so lower-connectivity groups get noisier weak edges that can change the topology metrics by themselves, which is the target problem."
+    }
+  },
+  "n_findings": 15,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

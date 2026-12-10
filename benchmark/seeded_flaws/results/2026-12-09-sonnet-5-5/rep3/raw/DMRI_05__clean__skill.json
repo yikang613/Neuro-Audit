@@ -1,0 +1,117 @@
+{
+  "rule_id": "DMRI_05",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 38.2,
+    "files_read": [
+      "SKILL.md",
+      "dmri.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md",
+      "rules.json"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.157536,
+    "turns": 12,
+    "text": "I'm auditing `excerpt.md` against the dMRI pitfall module and the finding schema. The audit is done, and no files were edited.\n\n## Scope detected\n- **Artifact:** `./excerpt.md`, a single Methods paragraph.\n- **Paper type:** not stated.\n- **Modality:** diffusion MRI, multi-shell, with NODDI microstructure.\n- **Profiles:** no `.neuro-audit/` profile was found, so venue checks are `not_checked`.\n- **Review passes:** I ran methodology only, applying the core catalog and `pitfalls/dmri.md`. I ran no parallel reviewers, so there is no reviewer disagreement to report.\n- **Rule IDs:** the registry (`rules.json`) has no NODDI or preprocessing rule. The IDs below (`DMRI_PIT_n`) point to the entry numbers in `pitfalls/dmri.md`. They are not registry IDs.\n\n## Candidate findings\n\n| # | ID | Category | Severity | Evidence |\n|---|---|---|---|---|\n| 1 | `dmri-noddi-fixed-diffusivity` / `DMRI_PIT_5` | methods_rigor | moderate | excerpt |\n| 2 | `dmri-preproc-gibbs-denoise-absent` / `DMRI_PIT_2` | methods_rigor | major | absence |\n| 3 | `dmri-topup-inputs-unspecified` / `DMRI_PIT_2` | reporting | moderate | excerpt |\n| 4 | `dmri-tract-definition-absent` / `DMRI_PIT_10` | methods_rigor | major | excerpt |\n| 5 | `dmri-voxel-averaging-partial-volume` / `DMRI_PIT_4` and `DMRI_PIT_12` | methods_rigor | moderate | absence |\n| 6 | `dmri-motion-qc-absent` / `DMRI_PIT_7` | methods_rigor | moderate | absence |\n| 7 | `dmri-gradient-nonlinearity-absent` / `DMRI_PIT_6` | methods_rigor | minor | absence |\n| 8 | `dmri-reporting-gaps` | reporting | minor | absence |\n\n### 1. Fixed intrinsic diffusivity is not justified (excerpt)\n- **Quote:** \"with the intrinsic parallel diffusivity fixed at its default value of 1.7 µm²/ms\"\n- **Problem:** the fixed value is stated, but the text doesn't say it suits this cohort. The excerpt doesn't describe the cohort at all.\n- **Why it matters:** a fixed d∥ can bias NDI and ODI, especially in pathology or in grey matter or other regions where the value differs.\n- **Action:** justify the value for the population, or show a sensitivity analysis. State the fixed isotropic diffusivity as well, which the text also omits.\n- **Data sufficiency:** partial, because the population is unknown.\n\n### 2. Gibbs-ringing removal and denoising are absent (absence)\n- **Scope inspected:** the whole excerpt, which lists topup and eddy as the only preprocessing steps.\n- **Missing:** no MP-PCA or other denoising, no Gibbs-ringing removal, and no outlier-slice replacement or QC from eddy.\n- **Why it matters:** the pitfall module lists these steps. Noise and ringing bias NODDI parameters, which are fitted voxelwise.\n- **Action:** report these steps, or state that they were not done.\n\n### 3. Susceptibility-correction inputs are unspecified (excerpt)\n- **Quote:** \"Data were corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy.\"\n- **Missing:** topup needs reversed phase-encoding data or a field map. The excerpt lists only \"six b = 0 volumes\" and never says whether any have opposite phase encoding.\n- **Also missing:** the phase-encoding direction and whether b-vectors were reoriented.\n- **Action:** state the phase-encoding scheme and the correction inputs.\n\n### 4. The 48 tracts are undefined (excerpt)\n- **Quote:** \"averaged within 48 white-matter tracts\"\n- **Missing:** the atlas or tractography method, the space (native or template), the registration, and whether the tracts were chosen before looking at results.\n- **Why it matters:** the tract set is the unit of analysis. Without a definition it can't be reproduced, and double-dipping can't be ruled out (pitfall 10).\n- **Action:** name the atlas or protocol and the registration method. State that the set was pre-specified.\n\n### 5. Voxel averaging and partial volume are not described (absence)\n- **Scope inspected:** the whole excerpt.\n- **Missing:** whether tract masks were eroded or thresholded, whether CSF-contaminated voxels were excluded, and whether averages were weighted.\n- **Why it matters:** periventricular or atrophic voxels bias the tract means (pitfalls 4 and 12). NODDI's isotropic compartment mitigates this but doesn't remove it.\n- **Action:** describe the masking and voxel-exclusion rules.\n\n### 6. Motion QC is not reported (absence)\n- **Missing:** a motion summary such as eddy RMS displacement or outlier-slice counts. The excerpt also says nothing about exclusion thresholds or a motion covariate.\n- **Why it matters:** motion lowers diffusion metrics and can create spurious group differences (pitfall 7).\n- **Data sufficiency:** partial. The excerpt doesn't state whether groups are compared, so the severity depends on the study design.\n\n### 7. Gradient-nonlinearity correction is not mentioned (absence)\n- **Why it matters:** it affects the effective b-values (pitfall 6).\n- **Data sufficiency:** partial. Scanner make and model are also missing, and this matters more for multi-site data.\n\n### 8. Other reproducibility details are absent (absence)\n- **Acquisition:** scanner vendor and model, TE and TR, and the b-vector scheme.\n- **Software:** versions of FSL and the NODDI toolbox, and the fitting settings such as initialisation and noise model.\n- **Action:** add these.\n\n## Checks that passed\n- **Acquisition vs model:** two shells with b = 1000 and b = 2000 s/mm², 30 and 60 directions, and six b = 0 volumes. This is a multi-shell acquisition, which NODDI requires. I found no mismatch in what is written.\n- **Eddy and motion correction:** stated, using eddy.\n- **Free water:** NODDI includes an isotropic compartment, so the single-tensor free-water problem doesn't apply directly.\n\n## Not checked\n- **Venue compliance:** no profile.\n- **Statistics:** the excerpt has no group comparison, covariates, multiple-comparison correction, or other statistical analysis. These can't be assessed from this excerpt.\n- **Harmonization, site effects and reliability (pitfall 11):** the excerpt doesn't say whether data came from one site or several.\n- **Biological and clinical claims:** the excerpt makes none.\n- **Tractography pitfalls (1, 8, 9):** the excerpt uses no tractography, connectome or TBSS.\n\nAll findings are candidates for human review, not verdicts.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.033723600000000006,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"dmri-noddi-fixed-diffusivity / DMRI_PIT_5\",\"severity\":\"moderate\",\"summary\":\"The fixed intrinsic parallel diffusivity is stated but not justified for this cohort, which the excerpt doesn't describe. A fixed d∥ can bias NDI and ODI. The fixed isotropic diffusivity is also not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with the intrinsic parallel diffusivity fixed at its default value of 1.7 µm²/ms\"},{\"rule_id\":\"dmri-preproc-gibbs-denoise-absent / DMRI_PIT_2\",\"severity\":\"major\",\"summary\":\"No denoising (e.g. MP-PCA), Gibbs-ringing removal, or eddy outlier-slice replacement/QC is reported. Noise and ringing bias voxelwise NODDI fits.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"dmri-topup-inputs-unspecified / DMRI_PIT_2\",\"severity\":\"moderate\",\"summary\":\"Topup needs reversed phase-encoding data or a field map, but the excerpt doesn't say whether any b=0 volumes have opposite phase encoding. Phase-encoding direction and b-vector reorientation are also unstated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Data were corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy.\"},{\"rule_id\":\"dmri-tract-definition-absent / DMRI_PIT_10\",\"severity\":\"major\",\"summary\":\"The 48 tracts are undefined: no atlas or tractography method, space, or registration is given, and it is unclear whether the set was pre-specified. This blocks reproduction and doesn't rule out double-dipping.\",\"evidence_kind\":\"excerpt\",\"quote\":\"averaged within 48 white-matter tracts\"},{\"rule_id\":\"dmri-voxel-averaging-partial-volume / DMRI_PIT_4 and DMRI_PIT_12\",\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether tract masks were eroded or thresholded, whether CSF-contaminated voxels were excluded, or whether averages were weighted. Partial-volume voxels can bias tract means.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"dmri-motion-qc-absent / DMRI_PIT_7\",\"severity\":\"moderate\",\"summary\":\"No motion summary (eddy RMS displacement, outlier-slice counts), exclusion thresholds, or motion covariate is reported. Motion can create spurious group differences, though severity depends on the study design.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"dmri-gradient-nonlinearity-absent / DMRI_PIT_6\",\"severity\":\"minor\",\"summary\":\"Gradient-nonlinearity correction is not mentioned, and it affects effective b-values. Scanner make and model are also missing.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"dmri-reporting-gaps\",\"severity\":\"minor\",\"summary\":\"Other reproducibility details are absent: scanner vendor and model, TE/TR, b-vector scheme, FSL and NODDI toolbox versions, and fitting settings.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance (no .neuro-audit profile found)\",\"Statistics (no group comparison, covariates, or multiple-comparison correction in the excerpt)\",\"Harmonization, site effects and reliability (pitfall 11); single or multi-site not stated\",\"Biological and clinical claims (none made)\",\"Tractography pitfalls 1, 8, 9 (no tractography, connectome or TBSS used)\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "dmri-noddi-fixed-diffusivity / DMRI_PIT_5",
+          "severity": "moderate",
+          "summary": "The fixed intrinsic parallel diffusivity is stated but not justified for this cohort, which the excerpt doesn't describe. A fixed d∥ can bias NDI and ODI. The fixed isotropic diffusivity is also not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "with the intrinsic parallel diffusivity fixed at its default value of 1.7 µm²/ms"
+        },
+        {
+          "rule_id": "dmri-preproc-gibbs-denoise-absent / DMRI_PIT_2",
+          "severity": "major",
+          "summary": "No denoising (e.g. MP-PCA), Gibbs-ringing removal, or eddy outlier-slice replacement/QC is reported. Noise and ringing bias voxelwise NODDI fits.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "dmri-topup-inputs-unspecified / DMRI_PIT_2",
+          "severity": "moderate",
+          "summary": "Topup needs reversed phase-encoding data or a field map, but the excerpt doesn't say whether any b=0 volumes have opposite phase encoding. Phase-encoding direction and b-vector reorientation are also unstated.",
+          "evidence_kind": "excerpt",
+          "quote": "Data were corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy."
+        },
+        {
+          "rule_id": "dmri-tract-definition-absent / DMRI_PIT_10",
+          "severity": "major",
+          "summary": "The 48 tracts are undefined: no atlas or tractography method, space, or registration is given, and it is unclear whether the set was pre-specified. This blocks reproduction and doesn't rule out double-dipping.",
+          "evidence_kind": "excerpt",
+          "quote": "averaged within 48 white-matter tracts"
+        },
+        {
+          "rule_id": "dmri-voxel-averaging-partial-volume / DMRI_PIT_4 and DMRI_PIT_12",
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether tract masks were eroded or thresholded, whether CSF-contaminated voxels were excluded, or whether averages were weighted. Partial-volume voxels can bias tract means.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "dmri-motion-qc-absent / DMRI_PIT_7",
+          "severity": "moderate",
+          "summary": "No motion summary (eddy RMS displacement, outlier-slice counts), exclusion thresholds, or motion covariate is reported. Motion can create spurious group differences, though severity depends on the study design.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "dmri-gradient-nonlinearity-absent / DMRI_PIT_6",
+          "severity": "minor",
+          "summary": "Gradient-nonlinearity correction is not mentioned, and it affects effective b-values. Scanner make and model are also missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "dmri-reporting-gaps",
+          "severity": "minor",
+          "summary": "Other reproducibility details are absent: scanner vendor and model, TE/TR, b-vector scheme, FSL and NODDI toolbox versions, and fitting settings.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance (no .neuro-audit profile found)",
+        "Statistics (no group comparison, covariates, or multiple-comparison correction in the excerpt)",
+        "Harmonization, site effects and reliability (pitfall 11); single or multi-site not stated",
+        "Biological and clinical claims (none made)",
+        "Tractography pitfalls 1, 8, 9 (no tractography, connectome or TBSS used)"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 6.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0154838,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding says NODDI is being fitted to single-shell data that cannot support it; finding 0 only questions the fixed diffusivity values and doesn't address the acquisition mismatch.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding says NODDI is being fitted to single-shell data that cannot support it; finding 0 only questions the fixed diffusivity values and doesn't address the acquisition mismatch."
+    }
+  },
+  "n_findings": 8,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

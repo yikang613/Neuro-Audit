@@ -1,0 +1,110 @@
+{
+  "rule_id": "DMRI_05",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 13.7,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0388927,
+    "turns": 2,
+    "text": "Findings from auditing `excerpt.md`. It is a single paragraph, so I list both problems in the text and information that is missing.\n\n**Problems in what is written**\n\n1. **\"single-shot spin-echo EPI sequence (2 mm isotropic voxels, 64 gradient directions at b = 1000 s/mm² and six b = 0 volumes)\"**: NODDI needs multi-shell data, normally at least two non-zero b-values such as 700 and 2000 s/mm². A single shell at b = 1000 can't constrain the model's compartments. The fit would depend on fixed parameters and priors, so the NDI and ODI values would be poorly identified and unreliable.\n\n2. **\"using default settings\"**: The defaults include a fixed intrinsic parallel diffusivity of 1.7 µm²/ms and a fixed isotropic CSF diffusivity. Neither is justified for this data, and the fixed diffusivity is questionable in pathology or development. The toolbox version is not given either, so the fit can't be reproduced.\n\n3. **\"Data were corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy\"**: The reverse-phase-encode or field-map data that topup needs aren't described. The excerpt doesn't say whether the eddy outlier or slice-wise correction was used, or whether volumes were excluded. It doesn't mention Gibbs ringing or denoising, or bias-field correction.\n\n4. **\"averaged within 48 white-matter tracts\"**: The excerpt doesn't say which atlas defined the tracts or how they were registered to each subject's diffusion space. It doesn't say whether tract masks were thresholded or eroded to limit partial-volume effects from CSF and gray matter. Averaging the whole tract can hide heterogeneity along it and mix in partial-volume voxels. The mean, median, or weighted mean isn't specified.\n\n**Required information that is absent**\n\n5. **Sample:** There is no description of participants, sample size, groups, or inclusion and exclusion criteria. No scanner vendor or model, coil, TE/TR, or acquisition time is given. The excerpt also doesn't say whether data came from one site or several, or whether harmonization was needed.\n\n6. **Statistical analysis:** The excerpt doesn't say what question the NDI and ODI values address, or what models were used. It gives no handling of the 48 tracts × 2 metrics = 96 comparisons, so multiple-comparison correction is missing. Covariates such as age, sex, and motion are also unspecified. Hemispheric tracts may be correlated or double-counted.\n\n7. **Quality control:** No QC criteria are given, such as motion thresholds, exclusion of subjects, or checks of fit quality. Convergence and failed fits aren't reported. The excerpt doesn't say how NDI/ODI values outside plausible ranges were handled.\n\n8. **b-value, gradient, and shell details:** The excerpt doesn't state the gradient scheme, the number of shells used in fitting, or the diffusion time. It doesn't address the multi-shell mismatch from item 1, for example a different acquisition or a different model such as DTI.\n\n9. **Registration and software:** Software versions (FSL, MATLAB, toolbox) are not given. The registration method is missing, and so is the template or atlas space.\n\n10. **Interpretation risk:** NDI and ODI are model-derived quantities, not direct measures of neurite density or dispersion. The excerpt gives no validation or caveat. With single-shell data, effects may reflect the fixed assumptions in the model rather than tissue properties.\n\nI didn't edit any files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0272416,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"NODDI requires multi-shell data, but the acquisition is single-shell at b = 1000 s/mm². The model's compartments can't be constrained, so NDI and ODI would be poorly identified and unreliable.\",\"evidence_kind\":\"excerpt\",\"quote\":\"single-shot spin-echo EPI sequence (2 mm isotropic voxels, 64 gradient directions at b = 1000 s/mm² and six b = 0 volumes)\"},{\"severity\":\"moderate\",\"summary\":\"Default settings fix the intrinsic parallel diffusivity (1.7 µm²/ms) and the isotropic CSF diffusivity without justification. The toolbox version is not given, so the fit can't be reproduced.\",\"evidence_kind\":\"excerpt\",\"quote\":\"using default settings\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing is under-described. The excerpt doesn't give the reverse-phase-encode or field-map data for topup, the eddy outlier or slice-wise options, volume exclusion, Gibbs ringing or denoising, or bias-field correction.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Data were corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't name the atlas for the 48 tracts, the registration to diffusion space, or any thresholding or erosion of masks against partial volume. It also doesn't specify the averaging statistic. Whole-tract averaging can hide heterogeneity and mix in partial-volume voxels.\",\"evidence_kind\":\"excerpt\",\"quote\":\"averaged within 48 white-matter tracts\"},{\"severity\":\"moderate\",\"summary\":\"There is no description of participants, sample size, groups, or inclusion and exclusion criteria. Scanner, coil, TE/TR, acquisition time, site count and harmonization are also missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt gives no research question, statistical models, or multiple-comparison correction for the 96 comparisons (48 tracts × 2 metrics). Covariates such as age, sex and motion are unspecified, and correlated hemispheric tracts are not addressed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No quality-control criteria are given, such as motion thresholds, subject exclusion, fit-quality checks, convergence, failed fits, or handling of implausible NDI/ODI values.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't state the gradient scheme, the number of shells used in fitting, or the diffusion time. It doesn't address the multi-shell mismatch, for example with a different acquisition or a different model such as DTI.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software versions (FSL, MATLAB, toolbox) are not given. The registration method and the template or atlas space are also missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"NDI and ODI are model-derived and not direct measures of neurite density or dispersion, yet the excerpt offers no validation or caveat. With single-shell data, effects may reflect the model's fixed assumptions rather than tissue properties.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "NODDI requires multi-shell data, but the acquisition is single-shell at b = 1000 s/mm². The model's compartments can't be constrained, so NDI and ODI would be poorly identified and unreliable.",
+          "evidence_kind": "excerpt",
+          "quote": "single-shot spin-echo EPI sequence (2 mm isotropic voxels, 64 gradient directions at b = 1000 s/mm² and six b = 0 volumes)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Default settings fix the intrinsic parallel diffusivity (1.7 µm²/ms) and the isotropic CSF diffusivity without justification. The toolbox version is not given, so the fit can't be reproduced.",
+          "evidence_kind": "excerpt",
+          "quote": "using default settings"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing is under-described. The excerpt doesn't give the reverse-phase-encode or field-map data for topup, the eddy outlier or slice-wise options, volume exclusion, Gibbs ringing or denoising, or bias-field correction.",
+          "evidence_kind": "excerpt",
+          "quote": "Data were corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't name the atlas for the 48 tracts, the registration to diffusion space, or any thresholding or erosion of masks against partial volume. It also doesn't specify the averaging statistic. Whole-tract averaging can hide heterogeneity and mix in partial-volume voxels.",
+          "evidence_kind": "excerpt",
+          "quote": "averaged within 48 white-matter tracts"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no description of participants, sample size, groups, or inclusion and exclusion criteria. Scanner, coil, TE/TR, acquisition time, site count and harmonization are also missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt gives no research question, statistical models, or multiple-comparison correction for the 96 comparisons (48 tracts × 2 metrics). Covariates such as age, sex and motion are unspecified, and correlated hemispheric tracts are not addressed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No quality-control criteria are given, such as motion thresholds, subject exclusion, fit-quality checks, convergence, failed fits, or handling of implausible NDI/ODI values.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't state the gradient scheme, the number of shells used in fitting, or the diffusion time. It doesn't address the multi-shell mismatch, for example with a different acquisition or a different model such as DTI.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software versions (FSL, MATLAB, toolbox) are not given. The registration method and the template or atlas space are also missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "NDI and ODI are model-derived and not direct measures of neurite density or dispersion, yet the excerpt offers no validation or caveat. With single-shell data, effects may reflect the model's fixed assumptions rather than tissue properties.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0167718,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,7],\"rationale\":\"Finding 0 states that NODDI needs multi-shell data but the acquisition is single-shell at b=1000, so NDI and ODI are poorly identified, which is the target mismatch. Finding 7 also raises the single-shell mismatch.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        7
+      ],
+      "rationale": "Finding 0 states that NODDI needs multi-shell data but the acquisition is single-shell at b=1000, so NDI and ODI are poorly identified, which is the target mismatch. Finding 7 also raises the single-shell mismatch."
+    }
+  },
+  "n_findings": 10,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}

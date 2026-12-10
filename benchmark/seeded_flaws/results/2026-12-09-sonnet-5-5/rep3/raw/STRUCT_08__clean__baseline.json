@@ -1,0 +1,139 @@
+{
+  "rule_id": "STRUCT_08",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 15.1,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0430465,
+    "turns": 2,
+    "text": "**Audit of the excerpt (hippocampal longitudinal analysis)**\n\nThe processing description is sound: the same scanner and protocol, and the FreeSurfer longitudinal stream with an unbiased within-subject template. I found no flawed statement in that part. The problems are mostly missing information, plus a few items in the written text.\n\n**Problems in what is written**\n\n1. **\"compared between amyloid-positive and amyloid-negative participants\"**\n   - The statistical test or model isn't named. It could be a t-test, ANCOVA or a mixed-effects model.\n   - Nothing says how covariates entered the model, or whether assumptions were checked.\n   - The text doesn't say whether inference was one- or two-sided.\n\n2. **\"with age, sex, and intracranial volume as covariates\"**\n   - The covariate set looks incomplete for a group comparison of atrophy rate. Education, APOE ε4, diagnosis or cognitive status, and baseline hippocampal volume are not mentioned.\n   - Amyloid-positive and amyloid-negative groups often differ in age and APOE status. It is unclear whether this was addressed.\n   - It isn't specified whether age is baseline age or age at follow-up, or whether the interval between scans was included.\n   - Adjusting for ICV in a percent-change outcome is questionable. Percent change is already normalized to baseline volume, so the rationale for ICV is unclear.\n\n3. **\"annualized percentage change\"**\n   - The formula isn't given. It could be a simple difference divided by baseline, a symmetrized percent change, or a log ratio.\n   - The text doesn't say how the actual inter-scan interval was used. \"24 months\" is nominal, and real intervals vary.\n   - With only two timepoints, the measurement-error issue is unaddressed. Percent change on two points is noisy, and the text doesn't say how variance was handled.\n\n4. **\"Hippocampal volume was extracted\"**\n   - The text doesn't say which segmentation was used. It could be aseg subcortical volume or the hippocampal subfields module.\n   - It doesn't say whether left and right were analyzed separately, averaged or summed.\n   - It doesn't say whether the volume was ICV-normalized or raw.\n\n5. **\"identical MPRAGE protocol\" / \"same 3 T scanner\"**\n   - Scanner make, model, and sequence parameters are not given, such as TR, TE, TI, resolution, and coil.\n   - Software or hardware upgrades or recalibration over the 24 months are not ruled out. \"Same scanner\" doesn't guarantee stability.\n\n**Required information that is absent**\n\n- **Sample:** N per group, the cohort or source, inclusion and exclusion criteria, and recruitment. The clinical status of participants is not stated (cognitively normal, MCI, or dementia).\n- **Amyloid status:** The modality (PET or CSF), tracer or assay, the threshold or cutoff and its justification, and the timing of the amyloid measurement relative to the MRI scans are all missing. Also missing are whether status was fixed at baseline, and how amyloid-negative participants who converted during follow-up were handled.\n- **Attrition and missing data:** The text doesn't say how many participants had both timepoints, who dropped out, or whether dropout differed by amyloid group. This leaves a survivorship bias risk unaddressed, because those with the fastest decline are most likely to be missing.\n- **Quality control:**\n  - It doesn't say whether the segmentations or surfaces were visually inspected.\n  - It doesn't say whether any scans were excluded for motion or failures, or whether manual edits were made.\n  - Motion is a known confound for apparent atrophy, and amyloid groups can differ in motion.\n- **Software details:** The text gives \"FreeSurfer 7.3\" but not the exact build, OS, or workflow. The reference to the \"inverse-consistent robust registration\" template isn't accompanied by citations.\n- **Effect reporting:** No effect sizes, confidence intervals, or reporting of the group-level values.\n- **Multiple comparisons:** The text doesn't say whether any other regions or hemispheres were tested, or how correction was handled. The text doesn't say whether this was a single pre-specified test or one of many.\n- **Preregistration or hypothesis:** The direction of the expected effect isn't stated, and neither is whether the analysis was pre-specified.\n- **Baseline group differences:** There is no description of whether baseline hippocampal volumes differed between groups, or how that was handled.\n- **Outliers:** No statement on how outliers or implausible values were handled, such as apparent volume increases over time.\n- **Data and code availability:** Not stated.\n\n**Overall:** The image-processing description is appropriate. The statistical analysis and the cohort description are underspecified, and the amyloid ascertainment is missing entirely. These gaps would block replication and make bias hard to assess.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0300696,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The statistical test or model is not named (t-test, ANCOVA, mixed-effects?). Covariate handling, assumption checks and one- vs two-sided inference are not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between amyloid-positive and amyloid-negative participants\"},{\"severity\":\"moderate\",\"summary\":\"The covariate set looks incomplete (education, APOE ε4, diagnosis, baseline volume). Age definition and scan interval are unspecified, and ICV adjustment of a percent-change outcome is questionable.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age, sex, and intracranial volume as covariates\"},{\"severity\":\"moderate\",\"summary\":\"The formula for annualized percent change is not given. Use of the actual inter-scan interval is unspecified, and two-timepoint measurement noise is unaddressed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"annualized percentage change\"},{\"severity\":\"moderate\",\"summary\":\"The segmentation method (aseg vs subfields) is not specified. Handling of left/right hemispheres and ICV normalization is also unspecified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Hippocampal volume was extracted\"},{\"severity\":\"moderate\",\"summary\":\"Scanner make/model and sequence parameters are missing. Upgrades or recalibration over 24 months are not ruled out, so \\\"same scanner\\\" does not guarantee stability.\",\"evidence_kind\":\"excerpt\",\"quote\":\"identical MPRAGE protocol\"},{\"severity\":\"moderate\",\"summary\":\"Sample details are missing: N per group, cohort source, inclusion/exclusion criteria, recruitment and clinical status.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Amyloid ascertainment is missing: modality, tracer/assay, cutoff and justification, timing relative to MRI, whether status was fixed at baseline, and handling of converters.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Attrition and missing data are not described: number with both timepoints, who dropped out and whether dropout differed by amyloid group. This leaves a survivorship bias risk.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Quality control is not described: visual inspection, exclusions for motion or failure, manual edits, and motion as a confound across amyloid groups.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software details are incomplete: exact FreeSurfer build, OS and workflow are missing, and the template/registration method has no citations.\",\"evidence_kind\":\"excerpt\",\"quote\":\"FreeSurfer 7.3\"},{\"severity\":\"moderate\",\"summary\":\"No effect sizes, confidence intervals or group-level values are reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Multiple comparisons are not addressed: it is unclear whether other regions or hemispheres were tested, whether correction was applied, or whether this was a single pre-specified test.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Hypothesis direction and preregistration or pre-specification status are not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Baseline group differences in hippocampal volume are not described, nor how they were handled.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Outlier handling is not stated, including implausible values such as apparent volume increases.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Data and code availability are not stated.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The statistical test or model is not named (t-test, ANCOVA, mixed-effects?). Covariate handling, assumption checks and one- vs two-sided inference are not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between amyloid-positive and amyloid-negative participants"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The covariate set looks incomplete (education, APOE ε4, diagnosis, baseline volume). Age definition and scan interval are unspecified, and ICV adjustment of a percent-change outcome is questionable.",
+          "evidence_kind": "excerpt",
+          "quote": "with age, sex, and intracranial volume as covariates"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The formula for annualized percent change is not given. Use of the actual inter-scan interval is unspecified, and two-timepoint measurement noise is unaddressed.",
+          "evidence_kind": "excerpt",
+          "quote": "annualized percentage change"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The segmentation method (aseg vs subfields) is not specified. Handling of left/right hemispheres and ICV normalization is also unspecified.",
+          "evidence_kind": "excerpt",
+          "quote": "Hippocampal volume was extracted"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Scanner make/model and sequence parameters are missing. Upgrades or recalibration over 24 months are not ruled out, so \"same scanner\" does not guarantee stability.",
+          "evidence_kind": "excerpt",
+          "quote": "identical MPRAGE protocol"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample details are missing: N per group, cohort source, inclusion/exclusion criteria, recruitment and clinical status.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Amyloid ascertainment is missing: modality, tracer/assay, cutoff and justification, timing relative to MRI, whether status was fixed at baseline, and handling of converters.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Attrition and missing data are not described: number with both timepoints, who dropped out and whether dropout differed by amyloid group. This leaves a survivorship bias risk.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Quality control is not described: visual inspection, exclusions for motion or failure, manual edits, and motion as a confound across amyloid groups.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software details are incomplete: exact FreeSurfer build, OS and workflow are missing, and the template/registration method has no citations.",
+          "evidence_kind": "excerpt",
+          "quote": "FreeSurfer 7.3"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No effect sizes, confidence intervals or group-level values are reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Multiple comparisons are not addressed: it is unclear whether other regions or hemispheres were tested, whether correction was applied, or whether this was a single pre-specified test.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Hypothesis direction and preregistration or pre-specification status are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Baseline group differences in hippocampal volume are not described, nor how they were handled.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Outlier handling is not stated, including implausible values such as apparent volume increases.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Data and code availability are not stated.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0170358,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding raises the asymmetric longitudinal processing issue (independent per-timepoint processing, or resampling follow-up to baseline instead of an unbiased within-subject template). Finding 9 only notes missing citations for the template/registration method, which is a different concern.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding raises the asymmetric longitudinal processing issue (independent per-timepoint processing, or resampling follow-up to baseline instead of an unbiased within-subject template). Finding 9 only notes missing citations for the template/registration method, which is a different concern."
+    }
+  },
+  "n_findings": 16,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

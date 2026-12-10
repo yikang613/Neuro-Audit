@@ -1,0 +1,146 @@
+{
+  "rule_id": "ML_01",
+  "module": "ml-prediction",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 50.2,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.2027973,
+    "turns": 14,
+    "text": "I audited `excerpt.md` as a single-section methods paragraph. No runtime profile or venue profile was found or supplied, so venue checks are `not_checked`. Nothing was edited, and all findings are candidates for human review.\n\n**Detected scope:** methods section, resting-state or task functional connectivity (FC) with a connectome-based predictive model (SVR regression on a fluid-intelligence score), n = 312, one cohort. I applied the core pitfall catalog plus the `ml-prediction` and `connectomics` modules. I ran the passes myself in sequence rather than with subagents, so there is no cross-reviewer disagreement to report.\n\n## Checks that passed\n- **Split unit:** the excerpt states \"participant-disjoint ten-fold cross-validation\".\n- **Preprocessing leakage:** z-scoring and PCA are fit on training folds and applied forward to the held-out fold. That covers the ML pitfall on preprocessing fit outside the CV loop.\n- **Tuning:** the regularization parameter is tuned in an inner loop.\n- **Edge count:** 268 nodes gives 268 × 267 / 2 = 35,778 unique edges, which matches the text.\n\n## Findings\n\n```json\n[\n {\"schema_version\":\"1.0.0\",\"finding_id\":\"nr.inner-loop-leak\",\"rule_id\":\"ML_01\",\"category\":\"methods_rigor\",\"severity\":\"moderate\",\"status\":\"candidate\",\n  \"summary\":\"Z-scoring and PCA are fit on the outer training fold. The inner five-fold loop that selects the regularization parameter then appears to run on those already-transformed features, so inner-validation samples influenced the scaler and loadings. This is mild optimistic bias in tuning, not test leakage. The order of operations is ambiguous.\",\n  \"evidence\":[{\"evidence_kind\":\"excerpt\",\"source_kind\":\"manuscript\",\"source_id\":\"excerpt.md\",\"locator\":\"sentences 2-3\",\"quote\":\"Within each training fold, edge values were z-scored and reduced to 50 principal components\"}],\n  \"suggested_action\":\"State whether scaling and PCA are refit inside each inner fold (a full pipeline) or once per outer training fold.\",\"data_sufficiency\":\"partial\",\"limitations\":[\"The code is not available.\"]},\n\n {\"schema_version\":\"1.0.0\",\"finding_id\":\"nr.family-structure\",\"rule_id\":\"CORE_01\",\"category\":\"methods_rigor\",\"severity\":\"major\",\"status\":\"candidate\",\n  \"summary\":\"Folds are participant-disjoint, but the excerpt does not say whether related individuals (twins or siblings) exist. It does not say whether family members are kept on the same side of each split. The cohort is never named.\",\n  \"evidence\":[{\"evidence_kind\":\"absence\",\"source_kind\":\"manuscript\",\"source_id\":\"excerpt.md\",\"locator\":\"whole excerpt\",\"rule_id\":\"CORE_01\",\"inspected_scope\":\"Entire excerpt (one paragraph). No cohort name, family structure, or family-disjoint statement is present.\"}],\n  \"suggested_action\":\"Name the cohort. State whether family structure exists, and use family-disjoint folds if it does.\",\"data_sufficiency\":\"insufficient\"},\n\n {\"schema_version\":\"1.0.0\",\"finding_id\":\"nr.site-harmonization\",\"rule_id\":\"CORE_02\",\"category\":\"methods_rigor\",\"severity\":\"major\",\"status\":\"candidate\",\n  \"summary\":\"No acquisition site or scanner information is given, and neither is any harmonization. If the data are multi-site, site is a possible confound for the score, and harmonization would need to be fit within training folds.\",\n  \"evidence\":[{\"evidence_kind\":\"absence\",\"source_kind\":\"manuscript\",\"source_id\":\"excerpt.md\",\"locator\":\"whole excerpt\",\"rule_id\":\"CORE_02\",\"inspected_scope\":\"Entire excerpt. No mention of site, scanner, or harmonization.\"}],\n  \"suggested_action\":\"Report the site count and whether site was controlled. If ComBat or a similar method was used, state that it was fit on training folds only.\",\"data_sufficiency\":\"insufficient\"},\n\n {\"schema_version\":\"1.0.0\",\"finding_id\":\"nr.confounds-baseline\",\"rule_id\":\"CORE_11\",\"category\":\"statistical_validity\",\"severity\":\"major\",\"status\":\"candidate\",\n  \"summary\":\"No handling of age, sex, education, head motion or head size is described. There is no confound-only baseline and no motion QC. Motion-related FC could drive the prediction of a cognitive score, and the head-motion pitfall applies here.\",\n  \"evidence\":[{\"evidence_kind\":\"absence\",\"source_kind\":\"manuscript\",\"source_id\":\"excerpt.md\",\"locator\":\"whole excerpt\",\"rule_id\":\"CORE_11\",\"inspected_scope\":\"Entire excerpt. No covariates, framewise displacement, exclusion criteria, or demographics-only model.\"}],\n  \"suggested_action\":\"Report motion QC and exclusions. State any confound adjustment and whether it was done within folds. Report a confound-only baseline that the FC model must beat.\",\"data_sufficiency\":\"insufficient\"},\n\n {\"schema_version\":\"1.0.0\",\"finding_id\":\"nr.no-permutation-null\",\"rule_id\":\"ML_05\",\"category\":\"statistical_validity\",\"severity\":\"major\",\"status\":\"candidate\",\n  \"summary\":\"Accuracy is a Pearson r with no significance procedure, such as a permutation null over the full pipeline.\",\n  \"evidence\":[{\"evidence_kind\":\"absence\",\"source_kind\":\"manuscript\",\"source_id\":\"excerpt.md\",\"locator\":\"last sentence\",\"rule_id\":\"ML_05\",\"inspected_scope\":\"Entire excerpt. The only evaluation text is the Pearson correlation sentence.\"}],\n  \"suggested_action\":\"Add a label-permutation test that reruns the whole pipeline, and report the permutation count.\",\"data_sufficiency\":\"insufficient\"},\n\n {\"schema_version\":\"1.0.0\",\"finding_id\":\"nr.uncertainty-pooling\",\"rule_id\":\"CORE_05\",\"category\":\"statistical_validity\",\"severity\":\"moderate\",\"status\":\"candidate\",\n  \"summary\":\"It is unclear whether r is computed per fold and averaged, or on pooled out-of-fold predictions. No confidence interval is stated, and no repeated CV or seed handling is given.\",\n  \"evidence\":[{\"evidence_kind\":\"excerpt\",\"source_kind\":\"manuscript\",\"source_id\":\"excerpt.md\",\"locator\":\"last sentence\",\"quote\":\"Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores.\"}],\n  \"suggested_action\":\"State whether r is pooled or per-fold. Add a bootstrap or repeated-CV interval, not a fold SD.\",\"data_sufficiency\":\"partial\"},\n\n {\"schema_version\":\"1.0.0\",\"finding_id\":\"nr.metric-pearson-only\",\"rule_id\":\"CORE_12\",\"category\":\"statistical_validity\",\"severity\":\"minor\",\"status\":\"candidate\",\n  \"summary\":\"Pearson r alone is insensitive to bias and scale errors in the predictions. No error metric (MAE or RMSE) or explained variance (q²) is reported.\",\n  \"evidence\":[{\"evidence_kind\":\"excerpt\",\"source_kind\":\"manuscript\",\"source_id\":\"excerpt.md\",\"locator\":\"last sentence\",\"quote\":\"quantified as the Pearson correlation between predicted and observed scores\"}],\n  \"suggested_action\":\"Add an error metric and explained variance alongside r.\",\"data_sufficiency\":\"sufficient\"},\n\n {\"schema_version\":\"1.0.0\",\"finding_id\":\"nr.small-n-highdim\",\"rule_id\":\"ML_03\",\"category\":\"statistical_validity\",\"severity\":\"moderate\",\"status\":\"candidate\",\n  \"summary\":\"n = 312 against 35,778 edges is a brain-wide association with limited power. The excerpt gives no acknowledgement of the power ceiling and no stability or replication evidence. Individual-difference effects at this sample size are known to be noisy.\",\n  \"evidence\":[{\"evidence_kind\":\"excerpt\",\"source_kind\":\"manuscript\",\"source_id\":\"excerpt.md\",\"locator\":\"sentence 1\",\"quote\":\"35,778 unique edges per participant (n = 312)\"}],\n  \"suggested_action\":\"Acknowledge the power limits. Show stability across resamples, or give an independent replication.\",\"data_sufficiency\":\"partial\"},\n\n {\"schema_version\":\"1.0.0\",\"finding_id\":\"nr.no-external-validation\",\"rule_id\":\"ML_07\",\"category\":\"methods_rigor\",\"severity\":\"moderate\",\"status\":\"candidate\",\n  \"summary\":\"Evaluation is internal CV on one dataset only. Any generalization claim elsewhere would need an independent cohort.\",\n  \"evidence\":[{\"evidence_kind\":\"absence\",\"source_kind\":\"manuscript\",\"source_id\":\"excerpt.md\",\"locator\":\"whole excerpt\",\"rule_id\":\"ML_07\",\"inspected_scope\":\"Entire excerpt. No held-out cohort or site.\"}],\n  \"suggested_action\":\"Add independent-cohort validation, or scope the claims to internal CV.\",\"data_sufficiency\":\"partial\",\"limitations\":[\"The excerpt makes no explicit generalization claim.\"]},\n\n {\"schema_version\":\"1.0.0\",\"finding_id\":\"nr.hyperparameters-unspecified\",\"rule_id\":\"ML_09\",\"category\":\"reporting\",\"severity\":\"moderate\",\"status\":\"candidate\",\n  \"summary\":\"The number of components is fixed at 50 with no justification, and it is unclear whether it was tuned. The excerpt also omits the grid or range for the regularization parameter, the SVR epsilon, and the inner-loop selection criterion. It omits fold stratification on the continuous target, the random seed and number of CV repeats, and software and versions. Other pipeline variants that may have been tried are not disclosed.\",\n  \"evidence\":[{\"evidence_kind\":\"excerpt\",\"source_kind\":\"manuscript\",\"source_id\":\"excerpt.md\",\"locator\":\"sentence 3\",\"quote\":\"reduced to 50 principal components\"}],\n  \"suggested_action\":\"Give the justification for 50 components. Report the hyperparameter grids, the selection criterion, seeds and repeats, software versions, and the number of configurations tried.\",\"data_sufficiency\":\"partial\"},\n\n {\"schema_version\":\"1.0.0\",\"finding_id\":\"nr.fc-pipeline-unspecified\",\"rule_id\":\"CONNECT_01\",\"category\":\"reporting\",\"severity\":\"moderate\",\"status\":\"candidate\",\n  \"summary\":\"The 268-node parcellation is not named or justified. The FC estimator, the preprocessing (including global signal regression), and the treatment of negative edges are not stated. No robustness check across parcellations is given.\",\n  \"evidence\":[{\"evidence_kind\":\"excerpt\",\"source_kind\":\"manuscript\",\"source_id\":\"excerpt.md\",\"locator\":\"sentence 1\",\"quote\":\"Functional connectivity matrices from 268 nodes\"}],\n  \"suggested_action\":\"Name the atlas. State the FC estimator and any Fisher transform, the preprocessing and GSR, and the negative-edge handling. Add a sensitivity analysis.\",\"data_sufficiency\":\"partial\"},\n\n {\"schema_version\":\"1.0.0\",\"finding_id\":\"nr.target-and-sample\",\"rule_id\":\"CORE_09\",\"category\":\"reporting\",\"severity\":\"minor\",\"status\":\"candidate\",\n  \"summary\":\"The 'fluid-intelligence score' is not defined: no instrument, scoring, or distribution is given. Participant selection and exclusion criteria are absent, so the origin of n = 312 is unclear.\",\n  \"evidence\":[{\"evidence_kind\":\"excerpt\",\"source_kind\":\"manuscript\",\"source_id\":\"excerpt.md\",\"locator\":\"sentence 2\",\"quote\":\"predict the fluid-intelligence score\"}],\n  \"suggested_action\":\"Specify the instrument and scoring, and say whether the score was transformed. Report inclusion and exclusion criteria and the number of participants dropped.\",\"data_sufficiency\":\"partial\"}\n]\n```\n\n## Priority order\n1. **Major, from absent information:** family structure, site and harmonization, confounds and motion, and the permutation null.\n2. **Moderate:**\n   - The inner-loop ordering, the pooled-versus-per-fold r, and the missing interval.\n   - Small n against many edges, and no external validation.\n   - Unspecified hyperparameters and an unspecified FC pipeline.\n3. **Minor:** r as the only metric, and the undefined target and cohort.\n\n## Data-sufficiency limits\nEverything rests on a four-sentence excerpt that you stated is the complete description. Several \"absent\" findings may reflect other manuscript sections, but you said none exist. The cohort is unnamed, so cohort-specific risks such as family structure and site effects can't be resolved.\n\n## `not_checked`\n- Venue compliance, because no profile was found.\n- Biological and clinical claims, because the excerpt contains none.\n- Style and citation grounding.\n- Cross-section coherence.\n- Multiple-comparison control, which is not applicable because there is no edgewise testing.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0430856,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"ML_01\",\"severity\":\"moderate\",\"summary\":\"Z-scoring and PCA are fit on the outer training fold, and the inner five-fold loop for tuning the regularization parameter appears to run on already-transformed features. This gives mild optimistic bias in tuning, not test leakage, and the order of operations is ambiguous.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Within each training fold, edge values were z-scored and reduced to 50 principal components\"},{\"rule_id\":\"CORE_01\",\"severity\":\"major\",\"summary\":\"Folds are participant-disjoint, but the excerpt doesn't say whether related individuals (twins or siblings) exist or whether family members stay on the same side of each split. The cohort is never named.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_02\",\"severity\":\"major\",\"summary\":\"No acquisition site, scanner or harmonization information is given. If the data are multi-site, site is a possible confound, and harmonization would need to be fit within training folds.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_11\",\"severity\":\"major\",\"summary\":\"No handling of age, sex, education, head motion or head size is described. There is no confound-only baseline and no motion QC, so motion-related FC could drive the prediction.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_05\",\"severity\":\"major\",\"summary\":\"Accuracy is a Pearson r with no significance procedure, such as a permutation null over the full pipeline.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_05\",\"severity\":\"moderate\",\"summary\":\"It is unclear whether r is computed per fold and averaged or on pooled out-of-fold predictions. No confidence interval, repeated CV or seed handling is given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores.\"},{\"rule_id\":\"CORE_12\",\"severity\":\"minor\",\"summary\":\"Pearson r alone is insensitive to bias and scale errors. No error metric (MAE or RMSE) or explained variance (q²) is reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"quantified as the Pearson correlation between predicted and observed scores\"},{\"rule_id\":\"ML_03\",\"severity\":\"moderate\",\"summary\":\"n = 312 against 35,778 edges is a brain-wide association with limited power. The excerpt doesn't acknowledge the power ceiling and gives no stability or replication evidence.\",\"evidence_kind\":\"excerpt\",\"quote\":\"35,778 unique edges per participant (n = 312)\"},{\"rule_id\":\"ML_07\",\"severity\":\"moderate\",\"summary\":\"Evaluation is internal CV on a single dataset. Any generalization claim would need an independent cohort.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_09\",\"severity\":\"moderate\",\"summary\":\"The 50 components are unjustified, and it is unclear whether that number was tuned. The excerpt omits the regularization grid, SVR epsilon, selection criterion, fold stratification, seed and repeats, and software versions. It also doesn't disclose other pipeline variants that may have been tried.\",\"evidence_kind\":\"excerpt\",\"quote\":\"reduced to 50 principal components\"},{\"rule_id\":\"CONNECT_01\",\"severity\":\"moderate\",\"summary\":\"The 268-node parcellation is not named or justified. The FC estimator, preprocessing (including GSR) and negative-edge handling are not stated, and there is no parcellation robustness check.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Functional connectivity matrices from 268 nodes\"},{\"rule_id\":\"CORE_09\",\"severity\":\"minor\",\"summary\":\"The fluid-intelligence score is not defined (no instrument, scoring or distribution). Participant selection and exclusion criteria are absent, so the origin of n = 312 is unclear.\",\"evidence_kind\":\"excerpt\",\"quote\":\"predict the fluid-intelligence score\"}],\"not_checked\":[\"Venue compliance, because no venue profile was found\",\"Biological and clinical claims, because the excerpt contains none\",\"Style and citation grounding\",\"Cross-section coherence\",\"Multiple-comparison control, not applicable because there is no edgewise testing\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "ML_01",
+          "severity": "moderate",
+          "summary": "Z-scoring and PCA are fit on the outer training fold, and the inner five-fold loop for tuning the regularization parameter appears to run on already-transformed features. This gives mild optimistic bias in tuning, not test leakage, and the order of operations is ambiguous.",
+          "evidence_kind": "excerpt",
+          "quote": "Within each training fold, edge values were z-scored and reduced to 50 principal components"
+        },
+        {
+          "rule_id": "CORE_01",
+          "severity": "major",
+          "summary": "Folds are participant-disjoint, but the excerpt doesn't say whether related individuals (twins or siblings) exist or whether family members stay on the same side of each split. The cohort is never named.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_02",
+          "severity": "major",
+          "summary": "No acquisition site, scanner or harmonization information is given. If the data are multi-site, site is a possible confound, and harmonization would need to be fit within training folds.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_11",
+          "severity": "major",
+          "summary": "No handling of age, sex, education, head motion or head size is described. There is no confound-only baseline and no motion QC, so motion-related FC could drive the prediction.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_05",
+          "severity": "major",
+          "summary": "Accuracy is a Pearson r with no significance procedure, such as a permutation null over the full pipeline.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_05",
+          "severity": "moderate",
+          "summary": "It is unclear whether r is computed per fold and averaged or on pooled out-of-fold predictions. No confidence interval, repeated CV or seed handling is given.",
+          "evidence_kind": "excerpt",
+          "quote": "Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores."
+        },
+        {
+          "rule_id": "CORE_12",
+          "severity": "minor",
+          "summary": "Pearson r alone is insensitive to bias and scale errors. No error metric (MAE or RMSE) or explained variance (q²) is reported.",
+          "evidence_kind": "excerpt",
+          "quote": "quantified as the Pearson correlation between predicted and observed scores"
+        },
+        {
+          "rule_id": "ML_03",
+          "severity": "moderate",
+          "summary": "n = 312 against 35,778 edges is a brain-wide association with limited power. The excerpt doesn't acknowledge the power ceiling and gives no stability or replication evidence.",
+          "evidence_kind": "excerpt",
+          "quote": "35,778 unique edges per participant (n = 312)"
+        },
+        {
+          "rule_id": "ML_07",
+          "severity": "moderate",
+          "summary": "Evaluation is internal CV on a single dataset. Any generalization claim would need an independent cohort.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_09",
+          "severity": "moderate",
+          "summary": "The 50 components are unjustified, and it is unclear whether that number was tuned. The excerpt omits the regularization grid, SVR epsilon, selection criterion, fold stratification, seed and repeats, and software versions. It also doesn't disclose other pipeline variants that may have been tried.",
+          "evidence_kind": "excerpt",
+          "quote": "reduced to 50 principal components"
+        },
+        {
+          "rule_id": "CONNECT_01",
+          "severity": "moderate",
+          "summary": "The 268-node parcellation is not named or justified. The FC estimator, preprocessing (including GSR) and negative-edge handling are not stated, and there is no parcellation robustness check.",
+          "evidence_kind": "excerpt",
+          "quote": "Functional connectivity matrices from 268 nodes"
+        },
+        {
+          "rule_id": "CORE_09",
+          "severity": "minor",
+          "summary": "The fluid-intelligence score is not defined (no instrument, scoring or distribution). Participant selection and exclusion criteria are absent, so the origin of n = 312 is unclear.",
+          "evidence_kind": "excerpt",
+          "quote": "predict the fluid-intelligence score"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no venue profile was found",
+        "Biological and clinical claims, because the excerpt contains none",
+        "Style and citation grounding",
+        "Cross-section coherence",
+        "Multiple-comparison control, not applicable because there is no edgewise testing"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0184018,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The only related finding (0) reads the excerpt as fitting z-scoring and PCA within training folds and says there is no test leakage, so no finding asserts that preprocessing was fit on the full dataset before the split.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The only related finding (0) reads the excerpt as fitting z-scoring and PCA within training folds and says there is no test leakage, so no finding asserts that preprocessing was fit on the full dataset before the split."
+    }
+  },
+  "n_findings": 12,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 7,
+  "rule_id_cited": true
+}

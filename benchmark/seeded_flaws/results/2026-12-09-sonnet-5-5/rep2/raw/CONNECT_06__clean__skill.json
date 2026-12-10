@@ -1,0 +1,131 @@
+{
+  "rule_id": "CONNECT_06",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 21.5,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.0580115,
+    "turns": 4,
+    "text": "I applied the review directly to the excerpt, because the skill load returned no workflow text. I didn't spawn reviewers or edit any file. Each finding below is either a quoted span or an item marked ABSENT.\n\n## Problems in what is written\n\n1. **Quote:** `p < 0.001 against the null ensemble`\n   - **Problem:** With 1,000 null networks, the smallest attainable permutation p-value is about 1/1001 (≈0.001). A claim of p < 0.001 can't be supported by this ensemble.\n   - **Fix:** Report p ≤ 0.001, or use more nulls.\n\n2. **Quote:** `with significance assessed against the null distribution at each k`\n   - **Problem:** This runs about 21 tests (k = 10 to 30) with no stated correction for multiple comparisons. It also doesn't say whether p is computed per participant or at the group level.\n\n3. **Quote:** `the normalized rich-club coefficient exceeded 1 for k above 22 (p < 0.001 against the null ensemble)`\n   - **Problem:** This is a single p-value for a range of k, and it's unclear which test it comes from. \"Exceeded 1\" is a point estimate, not a test. No values or confidence intervals are given.\n   - **Problem:** The k > 22 cutoff looks like it was chosen after seeing the results.\n\n4. **Quote:** `degree thresholds k from 10 to 30`\n   - **Problem:** The range is unjustified. At 12% density with 114 nodes, the mean degree is about 13.6. So k = 10 is below the mean degree and includes most nodes. At k near 30 very few nodes may remain, which makes the coefficient unstable. The number of nodes retained at each k isn't reported.\n\n5. **Quote:** `binarized at a density of 12%`\n   - **Problem:** A single density is used, with no justification and no sensitivity analysis across densities.\n   - **Problem:** A fixed density can distort group comparisons when overall connectivity differs between groups.\n   - **Problem:** The excerpt doesn't say whether the thresholded networks are fully connected. Path length is undefined for disconnected graphs.\n\n6. **Quote:** `which is compatible with small-world organization`\n   - **Problem:** No criterion is given, such as σ > 1, and no numeric values for σ, C or L are reported.\n   - **Problem:** \"Close to 1\" is undefined.\n   - **Problem:** The excerpt itself says the property is common to most sparse networks, so it carries little inferential value.\n\n7. **Quote:** `in both groups`\n   - **Problem:** The groups are never defined. No group comparison is described: no test, no effect size, no handling of group differences in network size, density or degree distribution.\n\n8. **Quote:** `degree-preserving Maslov-Sneppen rewiring`\n   - **Problem:** The null model preserves degree but not spatial embedding or edge-length distribution. In structural networks, wiring-cost and geometry can drive both clustering and rich-club effects. This limits what the null supports.\n   - **Problem:** The number of rewiring iterations per edge isn't stated, nor whether connectedness was enforced.\n\n## Required information that is absent (no quote)\n\n- **Sample size and groups:** participant numbers, group definitions, and inclusion and exclusion criteria.\n- **Network construction:** the parcellation or atlas behind the \"114 regions\", the imaging modality and acquisition, preprocessing, tractography or edge definition, and edge weights. Also missing is how a weighted network became a binary one, and whether the threshold is applied per participant.\n- **Group-level aggregation:** how per-participant metrics are aggregated, and the unit of statistical inference (participant or group).\n- **Covariates:** no mention of age, sex, head motion, or total brain volume, nor any control for them.\n- **Reproducibility details:** software and toolbox versions, random seeds, and whether the null ensemble is generated per participant.\n- **Rich-club normalization:** whether the coefficient is computed on binary degree, and how ties and nodes with small degree are handled.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.029959600000000003,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"With 1,000 null networks the smallest attainable permutation p-value is about 1/1001, so p < 0.001 cannot be supported. Report p ≤ 0.001 or use more nulls.\",\"evidence_kind\":\"excerpt\",\"quote\":\"p < 0.001 against the null ensemble\"},{\"severity\":\"moderate\",\"summary\":\"About 21 tests (k = 10 to 30) are run with no stated multiple-comparison correction. It is also unclear whether p is computed per participant or at group level.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with significance assessed against the null distribution at each k\"},{\"severity\":\"moderate\",\"summary\":\"A single p-value covers a range of k and its source test is unclear. \\\"Exceeded 1\\\" is a point estimate, not a test, and no values or CIs are given. The k > 22 cutoff looks chosen post hoc.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the normalized rich-club coefficient exceeded 1 for k above 22 (p < 0.001 against the null ensemble)\"},{\"severity\":\"moderate\",\"summary\":\"The k range is unjustified. At 12% density with 114 nodes the mean degree is about 13.6, so k = 10 is below the mean and includes most nodes, while k near 30 may leave very few nodes and make the coefficient unstable. Node counts per k are not reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"degree thresholds k from 10 to 30\"},{\"severity\":\"moderate\",\"summary\":\"A single density is used with no justification or sensitivity analysis. A fixed density can distort group comparisons, and connectedness of the thresholded networks is not stated, so path length may be undefined.\",\"evidence_kind\":\"excerpt\",\"quote\":\"binarized at a density of 12%\"},{\"severity\":\"moderate\",\"summary\":\"No criterion (such as σ > 1) and no numeric σ, C or L values are given, and \\\"close to 1\\\" is undefined. The excerpt says the property is common to most sparse networks, so it has little inferential value.\",\"evidence_kind\":\"excerpt\",\"quote\":\"which is compatible with small-world organization\"},{\"severity\":\"moderate\",\"summary\":\"The groups are never defined, and no group comparison is described: no test, no effect size, and no handling of group differences in size, density or degree distribution.\",\"evidence_kind\":\"excerpt\",\"quote\":\"in both groups\"},{\"severity\":\"moderate\",\"summary\":\"The null model preserves degree but not spatial embedding or edge-length distribution, which can drive clustering and rich-club effects in structural networks. The number of rewiring iterations and whether connectedness was enforced are not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"degree-preserving Maslov-Sneppen rewiring\"},{\"severity\":\"moderate\",\"summary\":\"Sample size, group definitions, and inclusion and exclusion criteria are absent.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Network construction is not described: parcellation or atlas for the 114 regions, imaging modality and acquisition, preprocessing, tractography or edge definition, edge weights, how weighted networks were binarized, and whether thresholding is per participant.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Group-level aggregation of per-participant metrics and the unit of statistical inference (participant or group) are not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No covariates (age, sex, head motion, total brain volume) are mentioned or controlled.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Reproducibility details are missing: software and toolbox versions, random seeds, and whether the null ensemble is generated per participant.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Rich-club normalization is underspecified: whether the coefficient uses binary degree, and how ties and low-degree nodes are handled.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "With 1,000 null networks the smallest attainable permutation p-value is about 1/1001, so p < 0.001 cannot be supported. Report p ≤ 0.001 or use more nulls.",
+          "evidence_kind": "excerpt",
+          "quote": "p < 0.001 against the null ensemble"
+        },
+        {
+          "severity": "moderate",
+          "summary": "About 21 tests (k = 10 to 30) are run with no stated multiple-comparison correction. It is also unclear whether p is computed per participant or at group level.",
+          "evidence_kind": "excerpt",
+          "quote": "with significance assessed against the null distribution at each k"
+        },
+        {
+          "severity": "moderate",
+          "summary": "A single p-value covers a range of k and its source test is unclear. \"Exceeded 1\" is a point estimate, not a test, and no values or CIs are given. The k > 22 cutoff looks chosen post hoc.",
+          "evidence_kind": "excerpt",
+          "quote": "the normalized rich-club coefficient exceeded 1 for k above 22 (p < 0.001 against the null ensemble)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The k range is unjustified. At 12% density with 114 nodes the mean degree is about 13.6, so k = 10 is below the mean and includes most nodes, while k near 30 may leave very few nodes and make the coefficient unstable. Node counts per k are not reported.",
+          "evidence_kind": "excerpt",
+          "quote": "degree thresholds k from 10 to 30"
+        },
+        {
+          "severity": "moderate",
+          "summary": "A single density is used with no justification or sensitivity analysis. A fixed density can distort group comparisons, and connectedness of the thresholded networks is not stated, so path length may be undefined.",
+          "evidence_kind": "excerpt",
+          "quote": "binarized at a density of 12%"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No criterion (such as σ > 1) and no numeric σ, C or L values are given, and \"close to 1\" is undefined. The excerpt says the property is common to most sparse networks, so it has little inferential value.",
+          "evidence_kind": "excerpt",
+          "quote": "which is compatible with small-world organization"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The groups are never defined, and no group comparison is described: no test, no effect size, and no handling of group differences in size, density or degree distribution.",
+          "evidence_kind": "excerpt",
+          "quote": "in both groups"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The null model preserves degree but not spatial embedding or edge-length distribution, which can drive clustering and rich-club effects in structural networks. The number of rewiring iterations and whether connectedness was enforced are not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "degree-preserving Maslov-Sneppen rewiring"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample size, group definitions, and inclusion and exclusion criteria are absent.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Network construction is not described: parcellation or atlas for the 114 regions, imaging modality and acquisition, preprocessing, tractography or edge definition, edge weights, how weighted networks were binarized, and whether thresholding is per participant.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Group-level aggregation of per-participant metrics and the unit of statistical inference (participant or group) are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No covariates (age, sex, head motion, total brain volume) are mentioned or controlled.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Reproducibility details are missing: software and toolbox versions, random seeds, and whether the null ensemble is generated per participant.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Rich-club normalization is underspecified: whether the coefficient uses binary degree, and how ties and low-degree nodes are handled.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 7.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0193838,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt already normalizes against a degree-preserving Maslov-Sneppen null, and the findings only criticize that null's limits, the statistics, or missing reporting details, so none says the claims rest on raw un-normalized metrics.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt already normalizes against a degree-preserving Maslov-Sneppen null, and the findings only criticize that null's limits, the statistics, or missing reporting details, so none says the claims rest on raw un-normalized metrics."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 8,
+  "n_quotes_verbatim": 8,
+  "rule_id_cited": false
+}

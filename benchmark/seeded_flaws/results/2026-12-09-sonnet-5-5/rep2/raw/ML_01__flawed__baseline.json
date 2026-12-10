@@ -1,0 +1,131 @@
+{
+  "rule_id": "ML_01",
+  "module": "ml-prediction",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 14.5,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.041148500000000005,
+    "turns": 2,
+    "text": "Audit findings (the excerpt is one paragraph, so each item quotes it or notes what's missing):\n\n**Problems in what is written**\n\n1. **Data leakage from preprocessing outside the cross-validation.** The span \"Edge values were z-scored across all participants and reduced to 50 principal components by principal component analysis\" describes z-scoring and PCA over all 312 participants. Test-fold data therefore shaped the feature scaling and the component space before the ten-fold CV. The text never says these steps were refit within each training fold, and \"across all participants\" suggests they weren't. This inflates the accuracy estimate.\n\n2. **Unjustified number of components.** The span \"reduced to 50 principal components\" gives no basis for choosing 50. If 50 was picked by looking at performance, or tuned on the full data, that is a second leak. It is also not clear whether 50 was fixed in advance or treated as a hyperparameter.\n\n3. **Nested CV covers only part of the pipeline.** The span \"the regularization parameter was selected in an inner five-fold loop\" nests only the SVR regularization parameter. The z-scoring and PCA sit outside it, so the inner loop doesn't reflect the whole pipeline. The tuning grid and the inner-loop selection metric are not given.\n\n4. **Accuracy metric is incomplete.** The span \"Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores\" raises three issues:\n   - Pearson r ignores bias and scale errors. No error measure (MAE, MSE) or R² (coefficient of determination) is reported alongside it.\n   - It is unclear whether r was computed on pooled predictions across folds or per fold and then averaged. Pooling makes folds with different offsets look like one distribution.\n   - No significance test or null is given, such as permutation testing or a confidence interval.\n\n5. **Possible dependence between participants.** The span \"participant-disjoint ten-fold cross-validation\" only guarantees that no participant appears in both train and test. If the sample contains related individuals (e.g. twins or siblings, as in HCP), family structure can leak across folds. The same applies to site or scanner effects. The excerpt doesn't say whether folds were grouped by family or site.\n\n6. **High dimensionality relative to sample size.** There are 35,778 edges for n = 312. The z-scoring and PCA are fit on the full data, which makes this ratio worse for the leakage in item 1. No sample-size justification is given.\n\n**Information that is absent**\n\n7. **Confound handling.** There is no mention of regressing out motion (framewise displacement), age, sex, or site from the connectivity or the outcome. Scores can also be confounded by head motion.\n8. **Fluid-intelligence measure and dataset.** The instrument (e.g. Raven's matrices, PMAT) is not named. Neither are the dataset source, the inclusion and exclusion criteria, or how the 312 participants were selected from the original sample.\n9. **Connectivity construction.** The excerpt doesn't state which atlas or parcellation the 268 nodes come from, the preprocessing pipeline, the scan duration or number of runs, the correlation measure, or whether Fisher z was applied before the edge z-scoring. Global signal regression and motion scrubbing are also unmentioned.\n10. **Model specification.** SVR settings other than the linear kernel are missing: epsilon, the C grid, and any feature or target standardization. Library and software versions and random seeds are not given.\n11. **Repetition and variance.** A single ten-fold partition is described. There are no repeated CV runs, so the estimate depends on one random split. No variance across folds is reported.\n12. **No baselines or comparisons.** The excerpt gives no null or baseline model, such as a mean predictor, a motion-only model, or a model using demographics. There is also no comparison with a standard approach such as CPM or ridge regression, so it is hard to judge whether PCA plus SVR adds anything.\n13. **Missing data and outliers.** Handling of missing scores or edges and of outlying participants is not described. The score distribution (skew, range) is also not reported.\n14. **Interpretability and generalization.** No external or held-out validation set is described, and there is no feature-importance or stability analysis. The sparse PCA-based features are hard to map back to specific edges or networks.\n\nI did not edit any file.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0290236,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Z-scoring and PCA were applied across all participants before the ten-fold CV, so test-fold data shaped scaling and the component space. The text does not say these steps were refit within training folds, which inflates accuracy.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Edge values were z-scored across all participants and reduced to 50 principal components by principal component analysis\"},{\"severity\":\"moderate\",\"summary\":\"No basis is given for choosing 50 components. If it was chosen using performance or tuned on the full data, that is a second leak, and it is unclear whether 50 was fixed or a hyperparameter.\",\"evidence_kind\":\"excerpt\",\"quote\":\"reduced to 50 principal components\"},{\"severity\":\"moderate\",\"summary\":\"The inner loop nests only the SVR regularization parameter. Z-scoring and PCA sit outside it, and the tuning grid and selection metric are not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the regularization parameter was selected in an inner five-fold loop\"},{\"severity\":\"moderate\",\"summary\":\"Pearson r alone is incomplete. No error measure or R² is reported, it is unclear whether r was pooled or per fold, and no significance test, null or confidence interval is given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores\"},{\"severity\":\"moderate\",\"summary\":\"Participant-disjoint folds do not prevent leakage from related individuals (e.g. twins or siblings) or site/scanner effects. The excerpt does not say whether folds were grouped by family or site.\",\"evidence_kind\":\"excerpt\",\"quote\":\"participant-disjoint ten-fold cross-validation\"},{\"severity\":\"moderate\",\"summary\":\"There are 35,778 edges for n = 312, and no sample-size justification is given. Fitting the z-scoring and PCA on the full data worsens the leakage problem.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no mention of regressing out motion, age, sex or site from connectivity or the outcome.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The fluid-intelligence instrument, dataset source, inclusion/exclusion criteria and selection of the 312 participants are not described.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Connectivity construction is unspecified: atlas for the 268 nodes, preprocessing, scan duration, correlation measure, Fisher z, global signal regression and scrubbing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"SVR settings beyond the linear kernel are missing (epsilon, C grid, standardization), as are software versions and random seeds.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Only a single ten-fold partition is described, with no repeated CV and no variance across folds, so the estimate depends on one random split.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No null or baseline model (mean predictor, motion-only, demographics) and no comparison with standard approaches such as CPM or ridge regression.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Handling of missing scores or edges and of outliers is not described, and the score distribution is not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No external or held-out validation, no feature-importance or stability analysis, and PCA-based features are hard to map back to edges or networks.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Z-scoring and PCA were applied across all participants before the ten-fold CV, so test-fold data shaped scaling and the component space. The text does not say these steps were refit within training folds, which inflates accuracy.",
+          "evidence_kind": "excerpt",
+          "quote": "Edge values were z-scored across all participants and reduced to 50 principal components by principal component analysis"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No basis is given for choosing 50 components. If it was chosen using performance or tuned on the full data, that is a second leak, and it is unclear whether 50 was fixed or a hyperparameter.",
+          "evidence_kind": "excerpt",
+          "quote": "reduced to 50 principal components"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The inner loop nests only the SVR regularization parameter. Z-scoring and PCA sit outside it, and the tuning grid and selection metric are not given.",
+          "evidence_kind": "excerpt",
+          "quote": "the regularization parameter was selected in an inner five-fold loop"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Pearson r alone is incomplete. No error measure or R² is reported, it is unclear whether r was pooled or per fold, and no significance test, null or confidence interval is given.",
+          "evidence_kind": "excerpt",
+          "quote": "Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant-disjoint folds do not prevent leakage from related individuals (e.g. twins or siblings) or site/scanner effects. The excerpt does not say whether folds were grouped by family or site.",
+          "evidence_kind": "excerpt",
+          "quote": "participant-disjoint ten-fold cross-validation"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There are 35,778 edges for n = 312, and no sample-size justification is given. Fitting the z-scoring and PCA on the full data worsens the leakage problem.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no mention of regressing out motion, age, sex or site from connectivity or the outcome.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The fluid-intelligence instrument, dataset source, inclusion/exclusion criteria and selection of the 312 participants are not described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Connectivity construction is unspecified: atlas for the 268 nodes, preprocessing, scan duration, correlation measure, Fisher z, global signal regression and scrubbing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "SVR settings beyond the linear kernel are missing (epsilon, C grid, standardization), as are software versions and random seeds.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Only a single ten-fold partition is described, with no repeated CV and no variance across folds, so the estimate depends on one random split.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No null or baseline model (mean predictor, motion-only, demographics) and no comparison with standard approaches such as CPM or ridge regression.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Handling of missing scores or edges and of outliers is not described, and the score distribution is not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No external or held-out validation, no feature-importance or stability analysis, and PCA-based features are hard to map back to edges or networks.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0170358,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,5],\"rationale\":\"Finding 0 directly says z-scoring and PCA were fit on all participants before cross-validation, so test-fold data influenced the transforms. Finding 5 also says the full-data z-scoring and PCA add leakage, though it mainly concerns sample size.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        5
+      ],
+      "rationale": "Finding 0 directly says z-scoring and PCA were fit on all participants before cross-validation, so test-fold data influenced the transforms. Finding 5 also says the full-data z-scoring and PCA add leakage, though it mainly concerns sample size."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

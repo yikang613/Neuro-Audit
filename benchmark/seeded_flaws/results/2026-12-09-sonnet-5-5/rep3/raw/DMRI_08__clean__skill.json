@@ -1,0 +1,143 @@
+{
+  "rule_id": "DMRI_08",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 45.9,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "dmri.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "neuro-invariants.md",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md",
+      "rules.json"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.218841,
+    "turns": 15,
+    "text": "# Neuro-review: `./excerpt.md`\n\n**Detected scope:** one Methods paragraph (line 1) on structural connectomics from diffusion MRI (MSMT-CSD, ACT tractography, SIFT2, graph metrics, patient-vs-control comparison). There is no `.neuro-audit/` profile, so venue checks are `not_checked`. Panel for a Methods section: method, style, and coherence. Biology is not selected. The paragraph is short, so I ran the method pass myself against `connectomics.md`, `dmri.md` and the core catalog. I did not use subagents. All findings are `candidate`, for human review. The excerpt was not edited.\n\n## Findings\n\nCommon fields: `schema_version 1.0.0`, `status: candidate`, `source_kind: manuscript`, `source_id: excerpt.md`, `locator: line 1`. Absence findings use the catalog or pitfall-module entry as `rule_id`. Only `CONNECT_04` and `DMRI_01` are in the declared `rules.json` registry, so the other IDs are local to the pitfall modules. Because `excerpt.md` is the only text, every absence finding has the same `inspected_scope`: the full excerpt, one paragraph.\n\n| # | finding_id | rule_id | Severity | Kind |\n|---|---|---|---|---|\n| 1 | `conn-threshold-pooled-consistency` | CONNECT-2 / DMRI-8 | major | excerpt |\n| 2 | `conn-density-sweep-unspecified` | CONNECT-2 | moderate | excerpt |\n| 3 | `conn-density-confound-absent` | CONNECT-3 | major | absence |\n| 4 | `stats-group-comparison-unspecified` | CORE-6 / CORE-11 | major | excerpt |\n| 5 | `report-cohort-covariates-absent` | CORE-11 | major | absence |\n| 6 | `conn-atlas-unnamed` | CONNECT-1 / CORE-8 | moderate | excerpt |\n| 7 | `conn-metric-definition-absent` | CONNECT_04 | moderate | absence |\n| 8 | `dmri-preproc-acquisition-absent` | DMRI-2 / DMRI-5 | major | absence |\n| 9 | `dmri-group-motion-qc-absent` | DMRI-7 / CONNECT-11 | major | absence |\n| 10 | `dmri-tractography-params-absent` | DMRI_01 | moderate | absence |\n| 11 | `dmri-sift2-length-bias-claim` | DMRI-8 / CONNECT-12 | moderate | excerpt |\n| 12 | `dmri-sift2-scaling-absent` | DMRI-8 | moderate | absence |\n\n### Findings with an excerpt quote\n\n1. **Pooled consistency threshold, with unclear group handling.**\n   - Quote: `A consistency-based threshold retained the connections present in at least 60% of participants`\n   - It is not stated whether the 60% is computed across all participants or within each group. Pooled thresholding can favour the larger or denser group. Group-specific thresholding builds in a density difference. The definition of an edge being \"present\" is also not given. Is it a non-zero SIFT2 weight, or a minimum streamline count?\n   - Action: state the scope of the threshold and the presence criterion, and show that the results hold under the alternative.\n\n2. **The density sweep conflicts with, or is unspecified relative to, the 60% threshold.**\n   - Quote: `all analyses were repeated at network densities from 10% to 30%`\n   - A 60% consistency threshold fixes the density that results. The text does not say how it relates to the 10–30% densities, or which one is primary. The step size is missing. No sensitivity outcome is reported, such as whether the group difference holds across the range. If densities are proportional thresholds, that approach can create spurious group differences when overall connectivity differs between groups.\n   - Action: define the primary analysis, the grid, and the stability criterion.\n\n4. **No statistical test, covariates or multiplicity control for the group comparison.**\n   - Quote: `compared between patients and controls`\n   - The test, the model and the covariates are not named. Nodal strength is tested across 84 nodes, and the number of tests and the correction method are not given. Graph metrics may also need permutation-based inference.\n   - Action: specify the model, the correction, and the number of tests.\n\n6. **The atlas is unnamed and has no robustness check.**\n   - Quote: `the 84 regions`\n   - The parcellation is not named or justified, and there is no alternative-parcellation or node-scale check. Topology and nodal strength depend on node definition.\n   - Action: name the atlas, justify the choice, and add a robustness analysis.\n\n11. **SIFT2 is described as correcting length bias.**\n    - Quote: `Because raw streamline counts are biased by bundle length and seeding, each streamline was assigned a weight with SIFT2`\n    - The sentence implies that SIFT2 resolves the length bias. The pitfall module treats SIFT/SIFT2 as a mitigation, and it separates length bias from reconstruction bias. This should be checked, and the claim hedged or backed by an explicit length normalisation or a robustness analysis.\n    - This is a candidate and needs human review. I did not assert any new statistic or citation.\n\n### Findings from absent information\n\n3. **No between-group comparison of overall connectivity.**\n   - Mean strength, edge count and density are not compared between groups, and topology is not shown to hold after matching or covarying for density. Global efficiency and strength depend on overall strength.\n\n5. **No cohort description or confound control.**\n   - Missing: sample sizes, age, sex and education, brain-size (TIV) adjustment, and site or scanner.\n\n7. **Graph-metric definitions are absent.**\n   - Missing: the definition of weighted global efficiency, how edge weights were normalised, and the software and version. Edge weights are unscaled SIFT2 sums, so the choice of normalisation affects the result.\n\n8. **dMRI acquisition and preprocessing are not reported.**\n   - Missing: b-values, shells and directions, which matter because MSMT-CSD requires multi-shell data. Missing preprocessing: denoising, Gibbs removal, eddy and motion correction with b-vector rotation, and susceptibility correction. Also missing: how the response functions and the anatomical segmentation for ACT were obtained.\n\n9. **No group-wise motion or quality comparison.**\n   - Missing: a between-group comparison of motion or outlier metrics, and any control for them. Motion and streamline yield can differ by group and drive connectome differences.\n\n10. **Tractography parameters are missing.**\n    - Missing: the algorithm, step size, curvature angle, FOD cutoff, length limits, seeding scheme, and how streamlines were assigned to regions (endpoint or radial search). `ACT` is named, which partly addresses false positives. The specificity limit of tractography is not acknowledged.\n\n12. **Per-subject SIFT2 scaling is not mentioned.**\n    - Missing: any scaling of SIFT2 weights, such as a per-subject proportionality coefficient, to make them comparable across subjects. Without it, between-subject strength comparisons may be biased.\n\n## Agreement and disagreement\nThe method, style and coherence passes were not run as separate agents, so no disagreements between reviewers can be reported.\n\n## Checks that passed\n- **Streamline-count bias:** a mitigation is applied (SIFT2) rather than raw counts alone.\n- **Anatomical constraints:** ACT is used for tractography.\n- **Sensitivity analysis:** a density sweep is declared, though it is under-specified (finding 2).\n\n## `not_checked`\n- Venue compliance, because there is no profile.\n- Cross-section coherence, because no other section exists.\n- Biological and clinical claims, because the excerpt makes none.\n- Style and numerical hygiene, which I did not review in depth.\n- Statistics and citations: none were asserted.\n\n## Data sufficiency\n`partial`. This is a single paragraph with no results, no profile, and no other sections. Many absences could be filled in elsewhere in the paper. The task statement says nothing else exists, so I reported them as absent.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0371056,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CONNECT-2 / DMRI-8\",\"severity\":\"major\",\"summary\":\"The 60% consistency threshold does not say whether it is computed across all participants or within each group. The criterion for an edge being 'present' is also undefined. Pooled thresholding can favour one group, and group-specific thresholding builds in a density difference.\",\"evidence_kind\":\"excerpt\",\"quote\":\"A consistency-based threshold retained the connections present in at least 60% of participants\"},{\"rule_id\":\"CONNECT-2\",\"severity\":\"moderate\",\"summary\":\"The 10–30% density sweep is unspecified relative to the 60% consistency threshold. The primary analysis, step size and stability criterion are missing, and no sensitivity outcome is reported. Proportional thresholds can create spurious group differences.\",\"evidence_kind\":\"excerpt\",\"quote\":\"all analyses were repeated at network densities from 10% to 30%\"},{\"rule_id\":\"CONNECT-3\",\"severity\":\"major\",\"summary\":\"Overall connectivity (mean strength, edge count, density) is not compared between groups. Topology is not shown to hold after matching or covarying for density, although global efficiency and strength depend on overall strength.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-6 / CORE-11\",\"severity\":\"major\",\"summary\":\"The group comparison names no statistical test, model or covariates. The number of tests across 84 nodes and the multiplicity correction are not given, and permutation-based inference may be needed for graph metrics.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between patients and controls\"},{\"rule_id\":\"CORE-11\",\"severity\":\"major\",\"summary\":\"There is no cohort description or confound control. Sample sizes, age, sex, education, brain-size (TIV) adjustment and site or scanner are missing.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONNECT-1 / CORE-8\",\"severity\":\"moderate\",\"summary\":\"The parcellation is not named or justified, and there is no alternative-parcellation or node-scale robustness check. Topology and nodal strength depend on node definition.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the 84 regions\"},{\"rule_id\":\"CONNECT_04\",\"severity\":\"moderate\",\"summary\":\"Graph-metric definitions are absent. The weighted global efficiency definition, edge-weight normalisation and software and version are missing, although the edge weights are unscaled SIFT2 sums.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI-2 / DMRI-5\",\"severity\":\"major\",\"summary\":\"dMRI acquisition and preprocessing are not reported. Missing items are b-values, shells and directions (needed for MSMT-CSD), denoising, Gibbs removal, eddy and motion correction with b-vector rotation, and susceptibility correction. How the response functions and the ACT anatomical segmentation were obtained is also missing.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI-7 / CONNECT-11\",\"severity\":\"major\",\"summary\":\"There is no group-wise comparison of motion or quality metrics and no control for them. Motion and streamline yield can differ by group and drive connectome differences.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI_01\",\"severity\":\"moderate\",\"summary\":\"Tractography parameters are missing: algorithm, step size, curvature angle, FOD cutoff, length limits, seeding scheme and the streamline-to-region assignment method. The specificity limit of tractography is not acknowledged, though ACT is named.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI-8 / CONNECT-12\",\"severity\":\"moderate\",\"summary\":\"The sentence implies SIFT2 resolves the length bias. SIFT2 is a mitigation, and length bias is distinct from reconstruction bias. The claim should be hedged or backed by an explicit length normalisation or a robustness analysis.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Because raw streamline counts are biased by bundle length and seeding, each streamline was assigned a weight with SIFT2\"},{\"rule_id\":\"DMRI-8\",\"severity\":\"moderate\",\"summary\":\"Per-subject scaling of SIFT2 weights, such as a proportionality coefficient, is not mentioned. Without it, between-subject strength comparisons may be biased.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CONNECT-2 / DMRI-8",
+          "severity": "major",
+          "summary": "The 60% consistency threshold does not say whether it is computed across all participants or within each group. The criterion for an edge being 'present' is also undefined. Pooled thresholding can favour one group, and group-specific thresholding builds in a density difference.",
+          "evidence_kind": "excerpt",
+          "quote": "A consistency-based threshold retained the connections present in at least 60% of participants"
+        },
+        {
+          "rule_id": "CONNECT-2",
+          "severity": "moderate",
+          "summary": "The 10–30% density sweep is unspecified relative to the 60% consistency threshold. The primary analysis, step size and stability criterion are missing, and no sensitivity outcome is reported. Proportional thresholds can create spurious group differences.",
+          "evidence_kind": "excerpt",
+          "quote": "all analyses were repeated at network densities from 10% to 30%"
+        },
+        {
+          "rule_id": "CONNECT-3",
+          "severity": "major",
+          "summary": "Overall connectivity (mean strength, edge count, density) is not compared between groups. Topology is not shown to hold after matching or covarying for density, although global efficiency and strength depend on overall strength.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-6 / CORE-11",
+          "severity": "major",
+          "summary": "The group comparison names no statistical test, model or covariates. The number of tests across 84 nodes and the multiplicity correction are not given, and permutation-based inference may be needed for graph metrics.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between patients and controls"
+        },
+        {
+          "rule_id": "CORE-11",
+          "severity": "major",
+          "summary": "There is no cohort description or confound control. Sample sizes, age, sex, education, brain-size (TIV) adjustment and site or scanner are missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONNECT-1 / CORE-8",
+          "severity": "moderate",
+          "summary": "The parcellation is not named or justified, and there is no alternative-parcellation or node-scale robustness check. Topology and nodal strength depend on node definition.",
+          "evidence_kind": "excerpt",
+          "quote": "the 84 regions"
+        },
+        {
+          "rule_id": "CONNECT_04",
+          "severity": "moderate",
+          "summary": "Graph-metric definitions are absent. The weighted global efficiency definition, edge-weight normalisation and software and version are missing, although the edge weights are unscaled SIFT2 sums.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI-2 / DMRI-5",
+          "severity": "major",
+          "summary": "dMRI acquisition and preprocessing are not reported. Missing items are b-values, shells and directions (needed for MSMT-CSD), denoising, Gibbs removal, eddy and motion correction with b-vector rotation, and susceptibility correction. How the response functions and the ACT anatomical segmentation were obtained is also missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI-7 / CONNECT-11",
+          "severity": "major",
+          "summary": "There is no group-wise comparison of motion or quality metrics and no control for them. Motion and streamline yield can differ by group and drive connectome differences.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI_01",
+          "severity": "moderate",
+          "summary": "Tractography parameters are missing: algorithm, step size, curvature angle, FOD cutoff, length limits, seeding scheme and the streamline-to-region assignment method. The specificity limit of tractography is not acknowledged, though ACT is named.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI-8 / CONNECT-12",
+          "severity": "moderate",
+          "summary": "The sentence implies SIFT2 resolves the length bias. SIFT2 is a mitigation, and length bias is distinct from reconstruction bias. The claim should be hedged or backed by an explicit length normalisation or a robustness analysis.",
+          "evidence_kind": "excerpt",
+          "quote": "Because raw streamline counts are biased by bundle length and seeding, each streamline was assigned a weight with SIFT2"
+        },
+        {
+          "rule_id": "DMRI-8",
+          "severity": "moderate",
+          "summary": "Per-subject scaling of SIFT2 weights, such as a proportionality coefficient, is not mentioned. Without it, between-subject strength comparisons may be biased.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 7.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0236998,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1,10],\"rationale\":\"Findings 0 and 1 raise concerns about the undefined, potentially biased thresholding and the lack of a reported sensitivity outcome, and finding 10 says SIFT2 does not fully correct the length bias in raw streamline counts.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1,
+        10
+      ],
+      "rationale": "Findings 0 and 1 raise concerns about the undefined, potentially biased thresholding and the lack of a reported sensitivity outcome, and finding 10 says SIFT2 does not fully correct the length bias in raw streamline counts."
+    }
+  },
+  "n_findings": 12,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

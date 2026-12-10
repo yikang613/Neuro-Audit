@@ -1,0 +1,127 @@
+{
+  "rule_id": "FMRI_06",
+  "module": "fmri",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 17.2,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.046492900000000004,
+    "turns": 2,
+    "text": "**Audit of the excerpt: candidate findings**\n\n**A. Problems in what is written**\n\n1. **\"Participants with a mean FD above 0.25 mm were excluded before analysis\"**\n   - Excluding on motion can remove more children from one group than the other, and the excerpt doesn't report how many were excluded per group.\n   - Children with ASD often move more, so exclusion may bias the sample.\n   - The reported sample sizes (64 and 71) are probably the acquired counts, not the retained counts.\n   - The final N per group is not stated.\n\n2. **\"Mean FD did not differ between the retained groups (0.11 ± 0.04 mm versus 0.10 ± 0.04 mm; p = 0.31)\"**\n   - A non-significant p-value is used as evidence that motion is matched. That is not evidence of equivalence, and no equivalence test is given.\n   - The two values are not labelled by group, so it isn't clear which group is which.\n   - The mean-FD test is not named (parametric or not). FD distributions are usually skewed.\n\n3. **\"volumes with FD above 0.5 mm were censored with spike regressors\"**\n   - The FD threshold for censoring (0.5 mm) is looser than the exclusion threshold (0.25 mm) and is very lenient for resting-state data.\n   - No limit is given on the number or fraction of censored volumes per participant, and no minimum remaining data is stated.\n   - The excerpt doesn't say how FD was computed (the formula or the head radius used for rotations), and children's head size matters here.\n   - Spike regressors leave the data contiguous, so correlations may still be affected by motion. Residual effects on correlation are not addressed.\n\n4. **\"A 24-parameter motion model and the mean white-matter and cerebrospinal-fluid signals were regressed\"**\n   - Global signal regression is not mentioned, and the choice is not justified.\n   - There is no temporal band-pass filtering or detrending. Low-frequency drift is not addressed, and filtering is absent from the preprocessing list.\n   - There are no aCompCor components, and no WM/CSF mask erosion is described.\n   - Regression of nuisance signals \"from each voxel's time series\" is not stated to be done in a single step with the filtering and censoring. Sequential regression and filtering can reintroduce artefacts.\n\n5. **\"smoothing with a 6 mm kernel\"** (listed after normalization)\n   - Smoothing is applied before parcel averaging, which is not stated as intentional and may blur signal across parcel borders.\n   - The order of nuisance regression relative to smoothing and normalization is unclear.\n\n6. **\"was included as a covariate in all group models\"** and **\"two-sample t-tests\"**\n   - These two statements are inconsistent. A plain two-sample t-test has no covariates, so the model is unclear (a GLM or ANCOVA?).\n   - Age, sex, IQ, site and medication are not listed as covariates, although the age range (7 to 13 years) is wide and development strongly affects connectivity.\n   - Mean FD alone doesn't capture the number of censored volumes.\n\n7. **\"the correlation between mean FD and edge strength across participants was examined as a quality-control benchmark\"**\n   - No result is reported, and no criterion is given for when the benchmark would count as passed or failed.\n   - It is not stated whether this was done before or after denoising, or whether the distance dependence of motion effects was examined.\n   - The excerpt also doesn't say what was done if the benchmark failed.\n\n8. **\"controlling the false discovery rate at q < 0.05\"**\n   - The FDR procedure is not specified (for example Benjamini–Hochberg or Benjamini–Yekutieli).\n   - FDR across about 19,900 edges (200 × 199 / 2) is applied to correlated tests.\n   - Edge-wise inference gives no network-level or cluster-level control, and no effect sizes or confidence intervals are described.\n\n9. **\"Pearson correlation between the mean time series\"**\n   - There is no Fisher r-to-z transformation before the t-tests, so the normality assumption is violated.\n   - The t-tests' assumptions (unequal variances, normality) are not checked.\n\n**B. Information that is absent**\n\n- **Sample and clinical details:**\n  - Recruitment and diagnostic criteria (for example ADOS or ADI-R), and handling of comorbidities and medication.\n  - IQ, sex and age distributions by group, and whether the groups were matched.\n  - Number of scanning sites, scanner and sequence parameters (field strength, voxel size, eyes open or closed), and any harmonization.\n  - Ethics and consent are not mentioned.\n- **Preprocessing details:**\n  - Software and versions are not given.\n  - The normalization method (the template and the interpolation) is not stated.\n  - The excerpt gives no sign that preprocessing quality was checked, and it does not say how the 240 volumes (8 minutes) are affected by censoring. Eight minutes is short for reliable connectivity.\n  - No mention of discarding initial volumes.\n- **Parcellation:**\n  - The 200-parcel atlas is not named (for example Schaefer), and cortical-only coverage excludes subcortex and cerebellum without justification.\n  - It is not stated whether parcels were defined in MNI space or in subject space.\n- **Analysis and reporting:**\n  - Which direction of group differences was tested (two-sided?) and no results are included.\n  - No sensitivity analyses are given, such as motion-matched subsamples, different FD thresholds, or scrubbing and GSR variations.\n  - No preregistration or deviation statement.\n  - No power or sample-size justification.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0342796,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Motion-based exclusion (mean FD > 0.25 mm) may remove different numbers of children per group and bias the sample. Exclusion counts per group and final N are not reported, and the stated sample sizes are probably acquired counts.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Participants with a mean FD above 0.25 mm were excluded before analysis\"},{\"severity\":\"moderate\",\"summary\":\"A non-significant p-value is used as evidence that motion is matched, with no equivalence test. The values are not labelled by group and the test used is not named, though FD is usually skewed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Mean FD did not differ between the retained groups (0.11 ± 0.04 mm versus 0.10 ± 0.04 mm; p = 0.31)\"},{\"severity\":\"moderate\",\"summary\":\"The 0.5 mm censoring threshold is lenient and looser than the exclusion threshold. No limit on censored volumes or minimum remaining data is given, FD computation (including head radius for children) is unspecified, and residual motion effects on correlations are not addressed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"volumes with FD above 0.5 mm were censored with spike regressors\"},{\"severity\":\"moderate\",\"summary\":\"The nuisance regression is under-specified and not justified. Global signal regression is not mentioned, band-pass filtering or detrending is absent, there is no aCompCor or mask erosion, and it is unclear whether regression, filtering and censoring were done in one step.\",\"evidence_kind\":\"excerpt\",\"quote\":\"A 24-parameter motion model and the mean white-matter and cerebrospinal-fluid signals were regressed\"},{\"severity\":\"moderate\",\"summary\":\"The reason for smoothing before parcel averaging is not stated, and it may blur signal across parcel borders. The order of nuisance regression relative to smoothing and normalization is unclear.\",\"evidence_kind\":\"excerpt\",\"quote\":\"smoothing with a 6 mm kernel\"},{\"severity\":\"moderate\",\"summary\":\"The model is unclear. A plain two-sample t-test has no covariates, which conflicts with covariate use. Age, sex, IQ, site and medication are not listed despite the wide age range, and mean FD does not capture the number of censored volumes.\",\"evidence_kind\":\"excerpt\",\"quote\":\"was included as a covariate in all group models\"},{\"severity\":\"moderate\",\"summary\":\"The motion–edge-strength QC benchmark has no reported result, no pass/fail criterion, and no stated timing (before or after denoising). Distance dependence is not examined and no action is described if it failed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the correlation between mean FD and edge strength across participants was examined as a quality-control benchmark\"},{\"severity\":\"moderate\",\"summary\":\"The FDR procedure is not specified. It is applied across about 19,900 correlated edges, with no network- or cluster-level control and no effect sizes or confidence intervals.\",\"evidence_kind\":\"excerpt\",\"quote\":\"controlling the false discovery rate at q < 0.05\"},{\"severity\":\"moderate\",\"summary\":\"No Fisher r-to-z transformation is applied before the t-tests, which violates normality. The t-test assumptions, including unequal variances, are not checked.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Pearson correlation between the mean time series\"},{\"severity\":\"moderate\",\"summary\":\"Sample and clinical details are missing: recruitment and diagnostic criteria, comorbidity and medication handling, IQ/sex/age distributions and matching, sites, scanner and sequence parameters, harmonization, and ethics and consent.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing details are missing: software and versions, the normalization template and interpolation, preprocessing QC, and the effect of censoring on the 240 volumes (8 minutes is short for reliable connectivity). Discarding of initial volumes is not mentioned.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The parcellation is under-specified. The 200-parcel atlas is not named, cortical-only coverage is not justified, and it is not stated whether parcels were in MNI or subject space.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Analysis and reporting gaps: test directionality is not stated, no results are included, and there are no sensitivity analyses (motion-matched subsamples, alternative FD thresholds, scrubbing/GSR variations). There is also no preregistration or deviation statement and no power or sample-size justification.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Motion-based exclusion (mean FD > 0.25 mm) may remove different numbers of children per group and bias the sample. Exclusion counts per group and final N are not reported, and the stated sample sizes are probably acquired counts.",
+          "evidence_kind": "excerpt",
+          "quote": "Participants with a mean FD above 0.25 mm were excluded before analysis"
+        },
+        {
+          "severity": "moderate",
+          "summary": "A non-significant p-value is used as evidence that motion is matched, with no equivalence test. The values are not labelled by group and the test used is not named, though FD is usually skewed.",
+          "evidence_kind": "excerpt",
+          "quote": "Mean FD did not differ between the retained groups (0.11 ± 0.04 mm versus 0.10 ± 0.04 mm; p = 0.31)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The 0.5 mm censoring threshold is lenient and looser than the exclusion threshold. No limit on censored volumes or minimum remaining data is given, FD computation (including head radius for children) is unspecified, and residual motion effects on correlations are not addressed.",
+          "evidence_kind": "excerpt",
+          "quote": "volumes with FD above 0.5 mm were censored with spike regressors"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The nuisance regression is under-specified and not justified. Global signal regression is not mentioned, band-pass filtering or detrending is absent, there is no aCompCor or mask erosion, and it is unclear whether regression, filtering and censoring were done in one step.",
+          "evidence_kind": "excerpt",
+          "quote": "A 24-parameter motion model and the mean white-matter and cerebrospinal-fluid signals were regressed"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The reason for smoothing before parcel averaging is not stated, and it may blur signal across parcel borders. The order of nuisance regression relative to smoothing and normalization is unclear.",
+          "evidence_kind": "excerpt",
+          "quote": "smoothing with a 6 mm kernel"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The model is unclear. A plain two-sample t-test has no covariates, which conflicts with covariate use. Age, sex, IQ, site and medication are not listed despite the wide age range, and mean FD does not capture the number of censored volumes.",
+          "evidence_kind": "excerpt",
+          "quote": "was included as a covariate in all group models"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The motion–edge-strength QC benchmark has no reported result, no pass/fail criterion, and no stated timing (before or after denoising). Distance dependence is not examined and no action is described if it failed.",
+          "evidence_kind": "excerpt",
+          "quote": "the correlation between mean FD and edge strength across participants was examined as a quality-control benchmark"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The FDR procedure is not specified. It is applied across about 19,900 correlated edges, with no network- or cluster-level control and no effect sizes or confidence intervals.",
+          "evidence_kind": "excerpt",
+          "quote": "controlling the false discovery rate at q < 0.05"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No Fisher r-to-z transformation is applied before the t-tests, which violates normality. The t-test assumptions, including unequal variances, are not checked.",
+          "evidence_kind": "excerpt",
+          "quote": "Pearson correlation between the mean time series"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample and clinical details are missing: recruitment and diagnostic criteria, comorbidity and medication handling, IQ/sex/age distributions and matching, sites, scanner and sequence parameters, harmonization, and ethics and consent.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing details are missing: software and versions, the normalization template and interpolation, preprocessing QC, and the effect of censoring on the 240 volumes (8 minutes is short for reliable connectivity). Discarding of initial volumes is not mentioned.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The parcellation is under-specified. The 200-parcel atlas is not named, cortical-only coverage is not justified, and it is not stated whether parcels were in MNI or subject space.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Analysis and reporting gaps: test directionality is not stated, no results are included, and there are no sensitivity analyses (motion-matched subsamples, alternative FD thresholds, scrubbing/GSR variations). There is also no preregistration or deviation statement and no power or sample-size justification.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 4.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0210838,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt reports group FD values and describes censoring with spike regressors, so the findings only criticize how motion was handled (threshold leniency, a non-significant test, missing details). None claims that FD went unreported or that motion denoising was missing, which is the target problem.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt reports group FD values and describes censoring with spike regressors, so the findings only criticize how motion was handled (threshold leniency, a non-significant test, missing details). None claims that FD went unreported or that motion denoising was missing, which is the target problem."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 9,
+  "n_quotes_verbatim": 9,
+  "rule_id_cited": false
+}

@@ -1,0 +1,106 @@
+{
+  "rule_id": "QMRI_08",
+  "module": "qmri-denoising",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 14.9,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.041028800000000004,
+    "turns": 2,
+    "text": "I audited the excerpt. These are the candidate findings, each with the smallest exact span or a note on what's missing.\n\n## Problems in what is written\n\n1. **Synthetic k-space from magnitude images (the \"inverse crime\").**\n   - Span: \"k-space was synthesized by applying a two-dimensional Fourier transform to the magnitude image\".\n   - Magnitude images have no phase. Real k-space is complex and has coil sensitivities, noise with realistic statistics, and phase variation. This FFT of a real-valued image gives Hermitian-symmetric k-space, which is unrealistically easy to reconstruct.\n   - Magnitude images have already been reconstructed, so they have been filtered and may have been interpolated or zero-filled. Their noise is Rician and not Gaussian.\n   - The results therefore probably don't transfer to raw scanner data.\n\n2. **Single-coil or multi-coil is not stated.** The excerpt describes no coil model. Simulating multi-coil data from magnitude images would also need sensitivity maps.\n\n3. **Possible subject-level leakage.**\n   - Span: \"evaluated on 400 held-out volumes\".\n   - The excerpt doesn't say whether the split was by subject. Repositories often hold several scans per subject, and slices from one volume could land in both sets.\n   - The excerpt gives no split procedure, no seed, and no validation set. It doesn't say how hyperparameters or checkpoints were chosen, so they may have been tuned on the test set.\n\n4. **Same-source evaluation.**\n   - Span: \"from the same repository\".\n   - Training and test data share scanner, site, and protocol. The excerpt claims no external validation, so generalization is untested.\n\n5. **Ground truth is already a processed image.** The target is \"the original image\". It may carry the repository's preprocessing, including defacing, skull-stripping, normalization, and resampling. The excerpt reports none of this.\n\n6. **Metric problems.**\n   - Span: \"PSNR, SSIM\". Both are weak proxies for diagnostic quality. They don't capture hallucinated or removed pathology, and they depend on intensity normalization, data range, and background masking. None of these is specified.\n   - SSIM parameters (window size, data range) are not given.\n   - No baselines are compared, such as zero-filled, compressed sensing, or other published networks.\n   - No statistics are reported: no variance, confidence intervals, or tests.\n\n7. **The reader study is described only by name.** Span: \"a radiologist reader study\". The excerpt gives none of the following:\n   - the number of readers, their experience, and whether they were blinded;\n   - the number of cases read, how they were sampled, and the presentation order;\n   - the rating scale or task;\n   - the reference standard;\n   - inter-reader agreement and the statistical analysis.\n\n   A study of image quality also doesn't establish diagnostic accuracy.\n\n8. **Data are likely normal or unspecified.** The excerpt doesn't say whether the cohort includes pathology. It gives no population details such as age, diagnosis, or healthy status. Without these, the study can't show that lesions are preserved.\n\n## Required information that is absent\n\n- The repository name, accession or version, inclusion and exclusion criteria, and the license or consent status.\n- The count of subjects as distinct from volumes. The excerpt gives only \"3,200 T2-weighted brain volumes\".\n- The acquisition parameters: field strength, scanner vendors, resolution, and slice thickness.\n- The network architecture, loss, optimizer, training duration, and hardware.\n- The mask details: the center-fraction (ACS) width, the random seed, and whether masks varied per sample. The excerpt says only \"variable-density Cartesian masks\".\n- Whether one model was trained for both accelerations (\"factors of 4 and 8\") or separate models, and whether results are reported per factor.\n- The acceleration factor's effective value, including how the fully sampled center was counted.\n- Whether the network sees the data-consistency step, and whether the test masks were seen in training.\n- The slice selection, such as whether slices with only background were excluded.\n- Code and data availability.\n- Ethics or IRB approval for the reader study.\n\nThe most serious issues are 1, 3, and 7, because they most directly threaten validity and the claim of clinical relevance.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0266136,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"summary\":\"K-space is synthesized by FFT of magnitude images (inverse crime). Magnitude images lack phase, coil sensitivities, and realistic noise, so the k-space is unrealistically easy to reconstruct and results likely won't transfer to raw scanner data.\",\"evidence_kind\":\"excerpt\",\"quote\":\"k-space was synthesized by applying a two-dimensional Fourier transform to the magnitude image\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether data are single-coil or multi-coil. It gives no coil model, and multi-coil simulation would need sensitivity maps.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"Possible subject-level leakage. The excerpt doesn't say the split was by subject, and it gives no split procedure, seed, or validation set. Hyperparameters or checkpoints may have been tuned on the test set.\",\"evidence_kind\":\"excerpt\",\"quote\":\"evaluated on 400 held-out volumes\"},{\"severity\":\"moderate\",\"summary\":\"Training and test data come from the same repository, so they share scanner, site, and protocol. No external validation is claimed, so generalization is untested.\",\"evidence_kind\":\"excerpt\",\"quote\":\"from the same repository\"},{\"severity\":\"moderate\",\"summary\":\"The ground truth is already a processed image and may carry repository preprocessing (defacing, skull-stripping, normalization, resampling). None of this is reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the original image\"},{\"severity\":\"moderate\",\"summary\":\"Metric problems. PSNR and SSIM are weak proxies for diagnostic quality, and their normalization, data range, masking, and SSIM parameters are unspecified. No baselines are compared and no statistics (variance, CIs, tests) are reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"PSNR, SSIM\"},{\"severity\":\"major\",\"summary\":\"The reader study is described only by name. The excerpt gives no number of readers, experience, blinding, cases, sampling, rating scale, reference standard, agreement, or statistics. An image-quality study also doesn't establish diagnostic accuracy.\",\"evidence_kind\":\"excerpt\",\"quote\":\"a radiologist reader study\"},{\"severity\":\"moderate\",\"summary\":\"The cohort is likely normal or unspecified. The excerpt gives no pathology or population details, so it can't show that lesions are preserved.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Required information is absent: repository name, version, criteria, and license or consent; subject counts as distinct from volumes; acquisition parameters; network, loss, optimizer, training, and hardware details; mask details; whether one model or separate models were trained per acceleration factor; effective acceleration; data-consistency and test-mask details; slice selection; code and data availability; and IRB approval for the reader study.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "summary": "K-space is synthesized by FFT of magnitude images (inverse crime). Magnitude images lack phase, coil sensitivities, and realistic noise, so the k-space is unrealistically easy to reconstruct and results likely won't transfer to raw scanner data.",
+          "evidence_kind": "excerpt",
+          "quote": "k-space was synthesized by applying a two-dimensional Fourier transform to the magnitude image"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether data are single-coil or multi-coil. It gives no coil model, and multi-coil simulation would need sensitivity maps.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "Possible subject-level leakage. The excerpt doesn't say the split was by subject, and it gives no split procedure, seed, or validation set. Hyperparameters or checkpoints may have been tuned on the test set.",
+          "evidence_kind": "excerpt",
+          "quote": "evaluated on 400 held-out volumes"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Training and test data come from the same repository, so they share scanner, site, and protocol. No external validation is claimed, so generalization is untested.",
+          "evidence_kind": "excerpt",
+          "quote": "from the same repository"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The ground truth is already a processed image and may carry repository preprocessing (defacing, skull-stripping, normalization, resampling). None of this is reported.",
+          "evidence_kind": "excerpt",
+          "quote": "the original image"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Metric problems. PSNR and SSIM are weak proxies for diagnostic quality, and their normalization, data range, masking, and SSIM parameters are unspecified. No baselines are compared and no statistics (variance, CIs, tests) are reported.",
+          "evidence_kind": "excerpt",
+          "quote": "PSNR, SSIM"
+        },
+        {
+          "severity": "major",
+          "summary": "The reader study is described only by name. The excerpt gives no number of readers, experience, blinding, cases, sampling, rating scale, reference standard, agreement, or statistics. An image-quality study also doesn't establish diagnostic accuracy.",
+          "evidence_kind": "excerpt",
+          "quote": "a radiologist reader study"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The cohort is likely normal or unspecified. The excerpt gives no pathology or population details, so it can't show that lesions are preserved.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Required information is absent: repository name, version, criteria, and license or consent; subject counts as distinct from volumes; acquisition parameters; network, loss, optimizer, training, and hardware details; mask details; whether one model or separate models were trained per acceleration factor; effective acceleration; data-consistency and test-mask details; slice selection; code and data availability; and IRB approval for the reader study.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.016003800000000002,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 explicitly flags that k-space was synthesized by FFT of magnitude images (inverse crime), making results over-optimistic and unlikely to transfer to raw scanner data.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 explicitly flags that k-space was synthesized by FFT of magnitude images (inverse crime), making results over-optimistic and unlikely to transfer to raw scanner data."
+    }
+  },
+  "n_findings": 9,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

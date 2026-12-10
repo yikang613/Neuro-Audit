@@ -1,0 +1,124 @@
+{
+  "rule_id": "ML_01",
+  "module": "ml-prediction",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 37.3,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.18413499999999997,
+    "turns": 15,
+    "text": "## Neuro-review audit of `excerpt.md`\n\n**Detected scope:** a single Methods paragraph. It covers functional-connectivity (connectome) edges, PCA, and SVR prediction of fluid intelligence with cross-validation. Modality packs loaded: `ml-prediction` and `connectomics`. I found no `.neuro-audit/` profile and `NEURO_AUDIT_HOME` isn't set, so all venue checks are `not_checked`. I ran the passes myself, sequentially, instead of spawning subagents, because the excerpt is one paragraph. Every result is a candidate for human review.\n\n### Findings\n\nEach finding uses the schema fields. All have `status: candidate` and `source_kind: manuscript`, with `source_id: excerpt.md`. Locators are all \"paragraph 1\" and are omitted below.\n\n**1. PCA and z-scoring fit before the CV split.** `ML_01`, `methods_rigor`, **major** (fatal if confirmed to precede the split), data sufficiency: partial.\n- Quote: `Edge values were z-scored across all participants and reduced to 50 principal components by principal component analysis.`\n- The wording puts normalization and PCA on all participants, ahead of the CV described in the next sentence. Even unsupervised steps leak held-out information, so the test-fold scores may be optimistic.\n- Action: refit the scaler and PCA inside each training fold, or state explicitly that they were.\n- Limitation: the order of steps is implied, not stated outright.\n\n**2. The choice of 50 components is unjustified.** `ML_10`, `methods_rigor`, **minor**, data sufficiency: partial.\n- Quote: `reduced to 50 principal components`\n- The excerpt doesn't say how 50 was chosen, or whether it was tuned on the outcome or the test data. There is no sensitivity analysis.\n\n**3. Absence: family or relatedness structure.** `CORE_01`, `methods_rigor`, **major**, data sufficiency: insufficient.\n- Evidence kind: `absence`. Inspected scope: the whole excerpt, one paragraph.\n- The excerpt only says `participant-disjoint`. It doesn't say whether related participants (twins or siblings) were kept in the same fold. It also gives no cohort name, so the relatedness structure is unknown.\n\n**4. Absence: confound control.** `CORE_11` and `ML_06`, `methods_rigor`, **major**, data sufficiency: insufficient.\n- Evidence kind: `absence`. Scope: whole excerpt.\n- Nothing is said about age, sex, head motion, site or scanner, or education. There is no confound-only baseline. Motion and age can drive both FC and fluid-intelligence scores.\n\n**5. Absence: connectome construction and preprocessing.** `CORE_08`, `CONNECT_07` and `CONNECT_10`, `reporting`, **moderate**, data sufficiency: insufficient.\n- Evidence kind: `absence`. Scope: whole excerpt.\n- Quote for context only: `Functional connectivity matrices from 268 nodes`. The atlas isn't named.\n- Also missing:\n  - the FC estimator (Pearson or partial) and any Fisher transform;\n  - the denoising, global-signal regression and motion-censoring choices;\n  - how negative edges were handled;\n  - scan length.\n\n**6. Absence: uncertainty and significance for the headline metric.** `ML_05` and `CORE_05`, `statistical_validity`, **major**, data sufficiency: partial.\n- Quote: `Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores.`\n- Missing:\n  - whether r is pooled over out-of-fold predictions or averaged per fold;\n  - a confidence interval (bootstrap);\n  - a permutation null that reruns the whole pipeline;\n  - any repeated CV, since a single 10-fold split at n = 312 has wide error bars.\n- Pearson r also ignores calibration or bias in the predictions. Consider reporting R² or MAE as well.\n\n**7. Absence: SVR and tuning specification.** `ML_09`, `reporting`, **moderate**, data sufficiency: insufficient.\n- Evidence kind: `absence`. Scope: whole excerpt.\n- Quote for context only: `the regularization parameter was selected in an inner five-fold loop`.\n- Missing:\n  - the C grid and its scale;\n  - the epsilon setting;\n  - the inner-loop selection criterion;\n  - the software and version;\n  - the random seeds and fold stratification;\n  - whether other models or settings were tried (best-of-many).\n\n**8. Absence: sample and target description.** `CORE_07`, `reporting`, **moderate**, data sufficiency: insufficient.\n- Evidence kind: `absence`. Scope: whole excerpt.\n- Quote for context only: `(n = 312)`.\n- Missing:\n  - the dataset source and inclusion or exclusion criteria;\n  - how many participants were screened out;\n  - how fluid intelligence was measured, and whether it was age-adjusted;\n  - how missing data were handled;\n  - the target distribution.\n- The ratio of about 36k raw features to 312 participants is only partly mitigated by PCA. No power or effect-size context is given.\n\n### Checks that passed\n- **Edge count:** 268 nodes give 268×267/2 = 35,778 unique edges, which matches the text.\n- **Split unit:** the split unit is stated as participants (`participant-disjoint`).\n- **Nested tuning:** hyperparameter tuning is described as an inner five-fold loop, so it is nested.\n- **Multiple comparisons and class imbalance:** these don't apply, because the analysis is regression with no mass-univariate testing.\n\n### `not_checked`\n- Venue compliance, because there is no profile.\n- Biological and clinical overclaim, because the excerpt makes no interpretive claims.\n- External or out-of-distribution validation. This only matters if generalization is claimed elsewhere.\n- Coherence with other sections, because none were supplied.\n- Weight interpretation (Haufe), because no feature-importance claims appear.\n\n### Reviewer agreement\nThis was a single sequential pass, so there were no disagreements. Finding 1 is the only one with direct textual evidence of a likely validity problem. The rest are missing information that blocks reproduction and error-bounding.\n\nNo files were edited.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.030433599999999998,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"ML_01\",\"severity\":\"major\",\"summary\":\"Z-scoring and PCA appear to be fit on all participants before the cross-validation split, so held-out information may leak and test-fold scores may be optimistic. The review says it would be fatal if confirmed to precede the split.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Edge values were z-scored across all participants and reduced to 50 principal components by principal component analysis.\"},{\"rule_id\":\"ML_10\",\"severity\":\"minor\",\"summary\":\"The choice of 50 principal components is not justified. The excerpt doesn't say whether it was tuned on the outcome or test data, and it reports no sensitivity analysis.\",\"evidence_kind\":\"excerpt\",\"quote\":\"reduced to 50 principal components\"},{\"rule_id\":\"CORE_01\",\"severity\":\"major\",\"summary\":\"The excerpt doesn't say whether related participants (twins or siblings) were kept in the same fold. It names no cohort, so the relatedness structure is unknown.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_11, ML_06\",\"severity\":\"major\",\"summary\":\"The excerpt doesn't mention control for confounds such as age, sex, head motion, site or scanner, or education. It has no confound-only baseline.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_08, CONNECT_07, CONNECT_10\",\"severity\":\"moderate\",\"summary\":\"The connectome construction and preprocessing are underspecified. The atlas, FC estimator, Fisher transform, denoising, global-signal regression, motion censoring, handling of negative edges and scan length are all missing.\",\"evidence_kind\":\"absence\",\"quote\":\"Functional connectivity matrices from 268 nodes\"},{\"rule_id\":\"ML_05, CORE_05\",\"severity\":\"major\",\"summary\":\"The headline Pearson r has no stated aggregation (pooled or per fold), confidence interval, whole-pipeline permutation null or repeated CV. Pearson r also ignores calibration and bias, so R² or MAE should be considered.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores.\"},{\"rule_id\":\"ML_09\",\"severity\":\"moderate\",\"summary\":\"The SVR and tuning specification is incomplete. The C grid, epsilon, inner-loop criterion, software and version, seeds, fold stratification, and whether other models were tried are missing.\",\"evidence_kind\":\"absence\",\"quote\":\"the regularization parameter was selected in an inner five-fold loop\"},{\"rule_id\":\"CORE_07\",\"severity\":\"moderate\",\"summary\":\"The sample and target description is missing. This covers the dataset source, inclusion and exclusion criteria, fluid-intelligence measurement and age adjustment, missing-data handling, target distribution, and power or effect-size context.\",\"evidence_kind\":\"absence\",\"quote\":\"(n = 312)\"}],\"not_checked\":[\"Venue compliance, because there is no profile\",\"Biological and clinical overclaim\",\"External or out-of-distribution validation\",\"Coherence with other sections\",\"Weight interpretation (Haufe)\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "ML_01",
+          "severity": "major",
+          "summary": "Z-scoring and PCA appear to be fit on all participants before the cross-validation split, so held-out information may leak and test-fold scores may be optimistic. The review says it would be fatal if confirmed to precede the split.",
+          "evidence_kind": "excerpt",
+          "quote": "Edge values were z-scored across all participants and reduced to 50 principal components by principal component analysis."
+        },
+        {
+          "rule_id": "ML_10",
+          "severity": "minor",
+          "summary": "The choice of 50 principal components is not justified. The excerpt doesn't say whether it was tuned on the outcome or test data, and it reports no sensitivity analysis.",
+          "evidence_kind": "excerpt",
+          "quote": "reduced to 50 principal components"
+        },
+        {
+          "rule_id": "CORE_01",
+          "severity": "major",
+          "summary": "The excerpt doesn't say whether related participants (twins or siblings) were kept in the same fold. It names no cohort, so the relatedness structure is unknown.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_11, ML_06",
+          "severity": "major",
+          "summary": "The excerpt doesn't mention control for confounds such as age, sex, head motion, site or scanner, or education. It has no confound-only baseline.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_08, CONNECT_07, CONNECT_10",
+          "severity": "moderate",
+          "summary": "The connectome construction and preprocessing are underspecified. The atlas, FC estimator, Fisher transform, denoising, global-signal regression, motion censoring, handling of negative edges and scan length are all missing.",
+          "evidence_kind": "absence",
+          "quote": "Functional connectivity matrices from 268 nodes"
+        },
+        {
+          "rule_id": "ML_05, CORE_05",
+          "severity": "major",
+          "summary": "The headline Pearson r has no stated aggregation (pooled or per fold), confidence interval, whole-pipeline permutation null or repeated CV. Pearson r also ignores calibration and bias, so R² or MAE should be considered.",
+          "evidence_kind": "excerpt",
+          "quote": "Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores."
+        },
+        {
+          "rule_id": "ML_09",
+          "severity": "moderate",
+          "summary": "The SVR and tuning specification is incomplete. The C grid, epsilon, inner-loop criterion, software and version, seeds, fold stratification, and whether other models were tried are missing.",
+          "evidence_kind": "absence",
+          "quote": "the regularization parameter was selected in an inner five-fold loop"
+        },
+        {
+          "rule_id": "CORE_07",
+          "severity": "moderate",
+          "summary": "The sample and target description is missing. This covers the dataset source, inclusion and exclusion criteria, fluid-intelligence measurement and age adjustment, missing-data handling, target distribution, and power or effect-size context.",
+          "evidence_kind": "absence",
+          "quote": "(n = 312)"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because there is no profile",
+        "Biological and clinical overclaim",
+        "External or out-of-distribution validation",
+        "Coherence with other sections",
+        "Weight interpretation (Haufe)"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0154918,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 flags that z-scoring and PCA were fit on all participants before the cross-validation split, so held-out data may leak into the transforms. That is the target preprocessing leakage.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 flags that z-scoring and PCA were fit on all participants before the cross-validation split, so held-out data may leak into the transforms. That is the target preprocessing leakage."
+    }
+  },
+  "n_findings": 8,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": true
+}

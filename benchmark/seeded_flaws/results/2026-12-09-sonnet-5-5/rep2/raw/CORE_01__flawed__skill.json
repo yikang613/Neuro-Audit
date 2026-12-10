@@ -1,0 +1,143 @@
+{
+  "rule_id": "CORE_01",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 37.5,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md",
+      "structural.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1819768,
+    "turns": 12,
+    "text": "**Neuro-review audit of `./excerpt.md`** (read-only; no files edited)\n\n**Detected scope:** Methods/Experimental Setup excerpt, one paragraph. It is a supervised deep-learning classifier (3D ResNet, AD vs cognitively normal) on structural T1 MRI, so I applied the ML-prediction and structural packs plus the core catalog.\n- **Passes run:** method pass, and coherence for internal consistency. I ran both myself, sequentially, in one context. They are not independent subagent passes.\n- **Profile:** I found no `.neuro-audit` profile, so venue checks are `not_checked`.\n- **Rule IDs:** the IDs below are my labels for catalog entries (`CORE-n` is the core rigor catalog, `ML-n` is the ML pitfall pack, `STRUCT-n` is the structural pack). They are not IDs from a registry.\n- **Evidence scope for every absence finding:** the full excerpt, which is one paragraph.\n\n## Findings, ordered by priority\n\n| # | Sev. | Rule | Kind | Evidence | Finding | Suggested action |\n|---|---|---|---|---|---|---|\n| 1 | **fatal** | CORE-1 | excerpt | \"Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis.\" Context: \"1,412 T1-weighted scans from 486 participants\" | The split unit is the scan, not the participant. With about 2.9 scans per participant, the same person's scans almost certainly fall on both sides. Test performance would then reflect subject identity as well as disease. | Re-split at the participant level, stratified by diagnosis, and re-run. Report the participant counts and scan counts on each side. |\n| 2 | major | CORE-5 / ML-9 | absence | Rule: CORE-5 (tuning belongs in an inner loop) | No validation split, early-stopping rule, or checkpoint-selection rule is given. \"Trained ... for 100 epochs\" with a test set \"evaluated once\" does not say how hyperparameters or the final epoch were chosen. Test-set peeking can't be ruled out. | State how the epoch and hyperparameters were selected, ideally on a participant-disjoint validation set. State the number of configurations tried. |\n| 3 | major | CORE-4 / CORE-12 | absence | Rule: CORE-4 (imbalance-aware metrics). Counts present: 221 AD vs 265 cognitively normal. | No performance metric is named. Classes are mildly imbalanced (about 45.5% vs 54.5%). No threshold or operating-point selection is described. Threshold selection on the test set is a CORE-12 risk. | Name the metrics (balanced accuracy, AUROC, sensitivity and specificity). Say how the threshold was fixed, on training or validation data only. |\n| 4 | major | CORE-5 / CORE-7 / ML-4 | absence | Rule: CORE-5 (proper CIs). Test set is about 20% of 1,412, roughly 280 scans. | No confidence interval or uncertainty estimate is given. No seed variability is given. The excerpt describes a single training run. | Report bootstrap or DeLong CIs, ideally clustered by participant, plus a multi-seed spread. |\n| 5 | major | CORE-2 / ML-2 / STRUCT-10 | absence | Rule: CORE-2 (site/scanner × label) | Site, scanner, field strength, and protocol are not stated. Nothing says whether this is single-site or multi-site, or how diagnosis is distributed across scanners. Harmonization is not mentioned. | Give a site/scanner × diagnosis table. State whether any harmonization or intensity normalization was fit on training data only. |\n| 6 | major | CORE-11 / ML-6 | absence | Rule: CORE-11 (demographics-only baseline) | No age, sex, education, or head-size information is given. No group comparison and no confound-only baseline is reported. In a memory-clinic cohort, AD patients are typically older, so age is a likely shortcut. I haven't verified that for this cohort. | Report a demographics table. Report an age+sex baseline classifier. Say how confounds were handled. |\n| 7 | major | ML-7 | absence | Rule: ML-7 (external validation) | Evaluation is internal only, on a single cohort. The excerpt names no external dataset. | Add independent-cohort validation. Otherwise scope any generalization claims to this cohort. |\n| 8 | moderate | CORE-1 / STRUCT-8 | absence | Rule: CORE-1 (repeat visits). Context: \"longitudinal memory-clinic cohort\" | The excerpt doesn't say how the diagnostic label was assigned per scan. It doesn't say whether it is the baseline or the contemporaneous diagnosis. It doesn't say how conversion between cognitively normal and AD during follow-up was handled. Label timing relative to each scan is undefined. | Define the label per scan, and state the follow-up interval and the handling of converters. |\n| 9 | moderate | STRUCT-9 / STRUCT-1 | absence | Rule: STRUCT-9 (QC with exclusion counts) | No QC or motion assessment is described, and no exclusions are reported. Skull-stripping and registration failures are likely to differ by group, since atrophy increases failure rates. | Report the QC protocol, the number of scans excluded, and the failure rate by group. |\n| 10 | moderate | STRUCT-2 / STRUCT-3 / STRUCT-4 | absence | Rule: STRUCT-2 (named software and version). Context: \"skull-stripped, registered to MNI152 space, and cropped\" | The preprocessing is not reproducible. The skull-stripping tool, registration tool, linear vs nonlinear method, MNI152 template variant, version, and intensity normalization are all unnamed. | Name the tools with versions, the template, the transform type, and the normalization. |\n| 11 | moderate | ML-1 | absence | Rule: ML-1 (data-dependent transforms fit inside training only) | The excerpt doesn't say whether any data-dependent step (intensity normalization, template building, scaling) used test data. Preprocessing is described before the split, so its order relative to the split is unclear. | State that no fitted step saw test data, or refit per training set. |\n| 12 | moderate | reporting | absence | Rule: reproducibility (method reviewer rubric) | The model and training are under-specified. Missing items: ResNet depth, loss, learning rate and schedule, batch size, augmentation, class weighting, initialization or pretraining, seeds, and hardware. Only \"3D residual network\", \"100 epochs\", and \"Adam\" are given. | Provide the full training configuration, and ideally code. |\n| 13 | minor | reporting | absence | Rule: reproducibility | Cohort provenance is missing. The excerpt doesn't give the dataset name or source, the diagnostic criteria behind \"clinical diagnosis of Alzheimer's disease\", whether the diagnosis was biomarker-confirmed, the inclusion and exclusion criteria, or ethics and consent. | Add the cohort source, the diagnostic criteria, and the ethics statement. |\n\n## Checks that passed\n- **Internal arithmetic:** 221 + 265 = 486 participants, and 1,412 / 486 ≈ 2.9 scans per participant. Both are consistent.\n- **Stratification:** the split is stated as stratified by diagnosis, though at the scan level (see finding 1).\n- **Evaluation protocol:** a single evaluation on a held-out test set is stated. Whether it is truly untouched depends on findings 1 and 2.\n\n## Reviewer agreement\nBoth of my passes converge on finding 1 as the central, fatal issue. Nearly everything else is missing information, which I can't confirm either way.\n\n## `not_checked`\n- Venue compliance, since there is no profile.\n- Biological and overclaim checks, because the excerpt contains no interpretive claims.\n- Saliency or interpretability, multiple comparisons, and permutation nulls. Nothing in the excerpt triggers them.\n\n## Data-sufficiency limitations\nThe excerpt is one paragraph with no results. Absence findings mean \"not stated here\". They are not proof that the work wasn't done. Every finding is a candidate for human confirmation. Finding 1 is the only one that rests on text actually present, and the quote is verbatim.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0361856,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CORE-1\",\"severity\":\"fatal\",\"summary\":\"Split is at the scan level, not participant level. With ~2.9 scans per participant, the same person's scans likely fall in both train and test, so test performance reflects subject identity as well as disease.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis.\"},{\"rule_id\":\"CORE-5 / ML-9\",\"severity\":\"major\",\"summary\":\"No validation split, early-stopping rule, or checkpoint/hyperparameter selection procedure is given. Test-set peeking can't be ruled out.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-4 / CORE-12\",\"severity\":\"major\",\"summary\":\"No performance metric is named, classes are mildly imbalanced (221 AD vs 265 CN), and no threshold or operating-point selection is described. Threshold selection on the test set is a risk.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-5 / CORE-7 / ML-4\",\"severity\":\"major\",\"summary\":\"No confidence intervals, uncertainty estimates, or seed variability are reported. The excerpt describes a single training run on a test set of roughly 280 scans.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-2 / ML-2 / STRUCT-10\",\"severity\":\"major\",\"summary\":\"Site, scanner, field strength and protocol are not stated, nor is the diagnosis distribution across scanners or any harmonization.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-11 / ML-6\",\"severity\":\"major\",\"summary\":\"No age, sex, education or head-size information, no group comparison and no confound-only baseline. Age is a likely shortcut, though the review did not verify this for the cohort.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML-7\",\"severity\":\"major\",\"summary\":\"Evaluation is internal only, on a single cohort, with no external validation dataset.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-1 / STRUCT-8\",\"severity\":\"moderate\",\"summary\":\"It is not stated how the diagnostic label was assigned per scan (baseline vs contemporaneous), or how converters during follow-up were handled. Label timing relative to each scan is undefined.\",\"evidence_kind\":\"absence\",\"quote\":\"longitudinal memory-clinic cohort\"},{\"rule_id\":\"STRUCT-9 / STRUCT-1\",\"severity\":\"moderate\",\"summary\":\"No QC or motion assessment and no exclusion counts are reported. Skull-stripping and registration failures may differ by group.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT-2 / STRUCT-3 / STRUCT-4\",\"severity\":\"moderate\",\"summary\":\"Preprocessing is not reproducible. The tools, versions, linear vs nonlinear registration, MNI152 template variant and intensity normalization are unnamed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"skull-stripped, registered to MNI152 space, and cropped\"},{\"rule_id\":\"ML-1\",\"severity\":\"moderate\",\"summary\":\"It is unclear whether any data-dependent preprocessing step used test data. Preprocessing is described before the split, so its order relative to the split is unclear.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"reporting\",\"severity\":\"moderate\",\"summary\":\"Model and training are under-specified. Missing items include ResNet depth, loss, learning rate and schedule, batch size, augmentation, class weighting, initialization or pretraining, seeds and hardware. Only \\\"3D residual network\\\", \\\"100 epochs\\\" and \\\"Adam\\\" are given.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"reporting\",\"severity\":\"minor\",\"summary\":\"Cohort provenance is missing: dataset name or source, diagnostic criteria, biomarker confirmation, inclusion and exclusion criteria, and ethics and consent.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CORE-1",
+          "severity": "fatal",
+          "summary": "Split is at the scan level, not participant level. With ~2.9 scans per participant, the same person's scans likely fall in both train and test, so test performance reflects subject identity as well as disease.",
+          "evidence_kind": "excerpt",
+          "quote": "Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis."
+        },
+        {
+          "rule_id": "CORE-5 / ML-9",
+          "severity": "major",
+          "summary": "No validation split, early-stopping rule, or checkpoint/hyperparameter selection procedure is given. Test-set peeking can't be ruled out.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-4 / CORE-12",
+          "severity": "major",
+          "summary": "No performance metric is named, classes are mildly imbalanced (221 AD vs 265 CN), and no threshold or operating-point selection is described. Threshold selection on the test set is a risk.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-5 / CORE-7 / ML-4",
+          "severity": "major",
+          "summary": "No confidence intervals, uncertainty estimates, or seed variability are reported. The excerpt describes a single training run on a test set of roughly 280 scans.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-2 / ML-2 / STRUCT-10",
+          "severity": "major",
+          "summary": "Site, scanner, field strength and protocol are not stated, nor is the diagnosis distribution across scanners or any harmonization.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-11 / ML-6",
+          "severity": "major",
+          "summary": "No age, sex, education or head-size information, no group comparison and no confound-only baseline. Age is a likely shortcut, though the review did not verify this for the cohort.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML-7",
+          "severity": "major",
+          "summary": "Evaluation is internal only, on a single cohort, with no external validation dataset.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-1 / STRUCT-8",
+          "severity": "moderate",
+          "summary": "It is not stated how the diagnostic label was assigned per scan (baseline vs contemporaneous), or how converters during follow-up were handled. Label timing relative to each scan is undefined.",
+          "evidence_kind": "absence",
+          "quote": "longitudinal memory-clinic cohort"
+        },
+        {
+          "rule_id": "STRUCT-9 / STRUCT-1",
+          "severity": "moderate",
+          "summary": "No QC or motion assessment and no exclusion counts are reported. Skull-stripping and registration failures may differ by group.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT-2 / STRUCT-3 / STRUCT-4",
+          "severity": "moderate",
+          "summary": "Preprocessing is not reproducible. The tools, versions, linear vs nonlinear registration, MNI152 template variant and intensity normalization are unnamed.",
+          "evidence_kind": "excerpt",
+          "quote": "skull-stripped, registered to MNI152 space, and cropped"
+        },
+        {
+          "rule_id": "ML-1",
+          "severity": "moderate",
+          "summary": "It is unclear whether any data-dependent preprocessing step used test data. Preprocessing is described before the split, so its order relative to the split is unclear.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "reporting",
+          "severity": "moderate",
+          "summary": "Model and training are under-specified. Missing items include ResNet depth, loss, learning rate and schedule, batch size, augmentation, class weighting, initialization or pretraining, seeds and hardware. Only \"3D residual network\", \"100 epochs\" and \"Adam\" are given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "reporting",
+          "severity": "minor",
+          "summary": "Cohort provenance is missing: dataset name or source, diagnostic criteria, biomarker confirmation, inclusion and exclusion criteria, and ethics and consent.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0163358,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 states that the split is at the scan level, so repeat scans from the same participant can fall in both train and test, which is the target subject-level leakage.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 states that the split is at the scan level, so repeat scans from the same participant can fall in both train and test, which is the target subject-level leakage."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 2,
+  "n_quotes_verbatim": 2,
+  "rule_id_cited": false
+}

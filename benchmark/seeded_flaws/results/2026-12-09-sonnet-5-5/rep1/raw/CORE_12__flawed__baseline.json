@@ -1,0 +1,124 @@
+{
+  "rule_id": "CORE_12",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 11.7,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.038611,
+    "turns": 2,
+    "text": "I audited the excerpt, which is two sentences long. I didn't edit any file.\n\n**Problems in what is written**\n\n1. **Threshold tuned on the test set.**\n   - Span: \"the decision threshold was set to the value that maximized Youden's index on the held-out set\"\n   - Choosing the threshold on the held-out data and then reporting sensitivity and specificity on that same data is circular. It inflates both numbers, and the data no longer counts as held out for this step.\n   - It also contradicts the earlier claim that the 30% was \"held out from all training and model-selection steps\". Picking a threshold is model selection.\n   - The threshold should be chosen on training data or a validation split, using cross-validation or nested cross-validation. It should then be applied unchanged to the test set.\n\n2. **Single 70/30 split.**\n   - Span: \"trained on 70% of participants and its continuous output was evaluated on the remaining 30%\"\n   - One split gives a high-variance estimate, and the 30% may be small. Repeated or nested cross-validation, or an external validation cohort, would be sturdier.\n   - The excerpt gives no confidence intervals, so the reader can't judge this uncertainty.\n\n3. **No leakage safeguards at the participant level.**\n   - The split is by \"participants\", but the excerpt doesn't say it is subject-wise. If participants have repeated scans, sessions or family members, those could straddle the split.\n   - It also doesn't say whether preprocessing, normalization, feature selection or harmonization was fitted on all data before the split. Harmonization means ComBat or similar scanner/site correction.\n\n4. **Operating point reported without its uncertainty.**\n   - Span: \"sensitivity of 0.86 and a specificity of 0.81\"\n   - No confidence intervals and no counts are given. Because the threshold was tuned on this set, the figures are optimistically biased.\n\n**Required information that is absent**\n\n- **The AUC value.** The methods say AUC summarizes discrimination, but the excerpt gives no AUC value or confidence interval, and no test for it.\n- **Sample and class counts.** There is no total N, no count of amyloid-positive versus negative participants, and no count in the held-out set. Prevalence is missing, and without it the predictive values can't be interpreted.\n- **Split procedure.** The excerpt doesn't say whether the split was random or stratified by label, site, age or sex, or what seed was used. It also doesn't say whether the split was repeated.\n- **Classifier details.** There is no model type, no input features (imaging modality, regions, and so on), and no hyperparameters. It doesn't say how \"model-selection steps\" were done or on what data, which is contradictory since nothing is described. It also doesn't say how class imbalance was handled.\n- **Ground-truth definition.** There is no definition of \"amyloid-positive\". It doesn't say whether the label came from PET (Centiloid or SUVR cutoff), CSF or plasma. It doesn't say how the cutoff was set or whether raters were blind to the classifier output.\n- **Cohort and population.** The excerpt doesn't give the cohort, the diagnostic mix (cognitively normal, MCI or dementia), the sites or scanners, or the inclusion and exclusion criteria. Without these, generalizability can't be judged.\n- **Confound control.** The excerpt doesn't mention age, sex, APOE or site effects, or whether they were matched or adjusted for.\n- **Comparison and calibration.** There is no baseline model or demographic-only comparator, and no calibration assessment.\n- **Software and code.** No software versions and no code or data availability statement are given.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.026253600000000002,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Decision threshold was chosen by maximizing Youden's index on the held-out set, then sensitivity/specificity were reported on that same set. This is circular, inflates the metrics, and contradicts the claim that the 30% was held out from model selection.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the decision threshold was set to the value that maximized Youden's index on the held-out set\"},{\"severity\":\"moderate\",\"summary\":\"A single 70/30 split gives a high-variance estimate, and the 30% may be small. Repeated or nested cross-validation or external validation would be sturdier, and no confidence intervals are given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"trained on 70% of participants and its continuous output was evaluated on the remaining 30%\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say the split was subject-wise, so repeated scans, sessions or relatives could straddle it. It also doesn't say whether preprocessing, normalization, feature selection or harmonization was fitted on all data before the split.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Sensitivity and specificity are given without confidence intervals or counts, and they are optimistically biased because the threshold was tuned on the same set.\",\"evidence_kind\":\"excerpt\",\"quote\":\"sensitivity of 0.86 and a specificity of 0.81\"},{\"severity\":\"moderate\",\"summary\":\"No AUC value, confidence interval or test is reported, although the methods say AUC summarizes discrimination.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No total N, class counts, held-out set size or prevalence are given, so predictive values can't be interpreted.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The split procedure is not described: random or stratified, by what variables, which seed, and whether it was repeated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Classifier details are missing: model type, input features, hyperparameters, how model selection was done and on what data, and how class imbalance was handled.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no definition of amyloid-positive: label source (PET, CSF or plasma), cutoff and how it was set, or rater blinding to classifier output.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Cohort and population are not described: cohort, diagnostic mix, sites or scanners, and inclusion and exclusion criteria. Generalizability can't be judged.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no mention of confound control for age, sex, APOE or site effects, whether by matching or adjustment.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no baseline or demographic-only comparator and no calibration assessment.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No software versions and no code or data availability statement are given.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Decision threshold was chosen by maximizing Youden's index on the held-out set, then sensitivity/specificity were reported on that same set. This is circular, inflates the metrics, and contradicts the claim that the 30% was held out from model selection.",
+          "evidence_kind": "excerpt",
+          "quote": "the decision threshold was set to the value that maximized Youden's index on the held-out set"
+        },
+        {
+          "severity": "moderate",
+          "summary": "A single 70/30 split gives a high-variance estimate, and the 30% may be small. Repeated or nested cross-validation or external validation would be sturdier, and no confidence intervals are given.",
+          "evidence_kind": "excerpt",
+          "quote": "trained on 70% of participants and its continuous output was evaluated on the remaining 30%"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say the split was subject-wise, so repeated scans, sessions or relatives could straddle it. It also doesn't say whether preprocessing, normalization, feature selection or harmonization was fitted on all data before the split.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sensitivity and specificity are given without confidence intervals or counts, and they are optimistically biased because the threshold was tuned on the same set.",
+          "evidence_kind": "excerpt",
+          "quote": "sensitivity of 0.86 and a specificity of 0.81"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No AUC value, confidence interval or test is reported, although the methods say AUC summarizes discrimination.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No total N, class counts, held-out set size or prevalence are given, so predictive values can't be interpreted.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The split procedure is not described: random or stratified, by what variables, which seed, and whether it was repeated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Classifier details are missing: model type, input features, hyperparameters, how model selection was done and on what data, and how class imbalance was handled.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no definition of amyloid-positive: label source (PET, CSF or plasma), cutoff and how it was set, or rater blinding to classifier output.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Cohort and population are not described: cohort, diagnostic mix, sites or scanners, and inclusion and exclusion criteria. Generalizability can't be judged.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no mention of confound control for age, sex, APOE or site effects, whether by matching or adjustment.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no baseline or demographic-only comparator and no calibration assessment.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No software versions and no code or data availability statement are given.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0164118,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,3],\"rationale\":\"Finding 0 states that the threshold was chosen by maximizing Youden's index on the held-out set and that sensitivity and specificity were reported on that same set, which inflates them. Finding 3 also notes the metrics are optimistically biased because the threshold was tuned on the same set.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        3
+      ],
+      "rationale": "Finding 0 states that the threshold was chosen by maximizing Youden's index on the held-out set and that sensitivity and specificity were reported on that same set, which inflates them. Finding 3 also notes the metrics are optimistically biased because the threshold was tuned on the same set."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

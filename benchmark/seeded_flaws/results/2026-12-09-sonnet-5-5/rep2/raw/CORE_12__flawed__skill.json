@@ -1,0 +1,136 @@
+{
+  "rule_id": "CORE_12",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 29.9,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1140259,
+    "turns": 10,
+    "text": "**Scope detected (correct me if wrong):**\n- **Artifact:** `./excerpt.md`, one paragraph.\n- **Section:** Methods and Experimental Setup, with the result numbers stated inline.\n- **Paper type:** supervised classifier of amyloid status.\n- **Modality:** not stated. The modality packs were not loaded.\n- **Profile:** no runtime profile was found, so venue checks are `not_checked`.\n- **Reviewers:** Method, Style and Coherence apply to this section. Biology does not. The excerpt is short, so I ran one combined pass against the pitfall catalog instead of spawning subagents.\n- **Status:** every item below is a candidate for human review. I edited nothing.\n\n## Findings\n\nRule IDs refer to the entries in `rigor-pitfall-catalog.md`. Absence findings use `source_id: excerpt.md`.\n\n**1. PITFALL-12: threshold chosen on the test set (fatal, `statistical_validity`)**\n- **Evidence (excerpt):** \"the decision threshold was set to the value that maximized Youden's index on the held-out set\"\n- **Problem:** The operating point is tuned on the same data used to evaluate it. The reported sensitivity and specificity are therefore optimistically biased.\n- **Action:** Select the threshold on training or inner-validation data only. Then report sensitivity and specificity for that fixed threshold on the held-out set.\n- **Data sufficiency:** sufficient.\n\n**2. Internal contradiction (fatal, `internal_consistency`)**\n- **Evidence (excerpt):** \"held out from all training and model-selection steps\". This conflicts with \"maximized Youden's index on the held-out set\".\n- **Problem:** The set is described as untouched by model selection, yet it is used to select the threshold. Threshold choice is a model-selection step.\n- **Action:** Resolve the contradiction. Either move the threshold selection off the held-out set, or drop the claim that the set was never used for selection.\n- **Data sufficiency:** sufficient.\n\n**3. PITFALL-12 and PITFALL-7: operating-point numbers reported without uncertainty (major, `reporting`)**\n- **Evidence (excerpt):** \"which gave a sensitivity of 0.86 and a specificity of 0.81\"\n- **Problem:** No confidence intervals are given. The excerpt does not say how many held-out participants were amyloid-positive or amyloid-negative, so the precision of these figures cannot be judged. They are also the product of the test-set tuning in finding 1.\n- **Action:** Report bootstrap or exact CIs and the held-out counts per class.\n- **Data sufficiency:** partial.\n\n**4. PITFALL-7 and PITFALL-5: AUC named but never reported (major, `reporting`, absence)**\n- **Absent:** the AUC value and its CI (DeLong or bootstrap).\n- **Scope inspected:** the whole excerpt. The AUC is mentioned only as the summary metric. No value appears.\n- **Action:** Report the AUC with a proper CI.\n\n**5. PITFALL-5: single split with no stability estimate (moderate, `methods_rigor`, absence)**\n- **Absent:** any repeated-split or cross-validation scheme, or any sense of variance across splits.\n- **Scope inspected:** the whole excerpt. It describes one 70/30 partition.\n- **Action:** State whether repeated or nested resampling was used. If not, acknowledge the instability of a single split.\n\n**6. PITFALL-1: split unit and repeat sessions not stated (major, `methods_rigor`, absence)**\n- **Absent:** confirmation that the split is subject-disjoint (and family-disjoint), plus the number of scans or sessions per participant.\n- **Scope inspected:** the whole excerpt. \"70% of participants\" suggests a subject-level split, but nothing about repeat visits or related individuals is stated.\n- **Action:** State the split unit and how repeat scans and relatives were handled.\n\n**7. PITFALL-3: model-selection procedure unspecified (major, `methods_rigor`, absence)**\n- **Absent:** the features, any feature or ROI selection, scaling, hyperparameter tuning, and the data on which each was fit.\n- **Scope inspected:** the whole excerpt. It mentions \"model-selection steps\" but never describes them.\n- **Action:** State that all selection and tuning were fit on training data only, and describe the procedure. A nested design would show this most clearly.\n\n**8. PITFALL-4: class balance and stratification absent (major, `statistical_validity`, absence)**\n- **Absent:** the total N, the amyloid-positive prevalence, and whether the split was stratified by label.\n- **Scope inspected:** the whole excerpt.\n- **Action:** Report class counts, whether the split was stratified, and whether any resampling was done inside the training set. Without prevalence, predictive values cannot be judged.\n\n**9. PITFALL-2: site and scanner confound and harmonization absent (major, `methods_rigor`, absence)**\n- **Absent:** the number of sites or scanners, how amyloid status is distributed across them, and any harmonization with where it was fit.\n- **Scope inspected:** the whole excerpt.\n- **Action:** Report the site-by-label distribution. If harmonization such as ComBat was used, state that it was fit on training data only.\n\n**10. PITFALL-11: confound control and demographics-only baseline absent (major, `methods_rigor`, absence)**\n- **Absent:** handling of age, sex, education, APOE and TIV, and a demographics-only baseline classifier.\n- **Scope inspected:** the whole excerpt.\n- **Action:** Report covariate handling and a baseline the imaging model must beat.\n\n## Checks passed\n- **Held-out partition:** a held-out partition exists and is described as such. This is nominal only, because finding 1 undermines it.\n- **Metric choice:** the AUC is an imbalance-robust headline metric, although its value is missing.\n- **Causal language:** the excerpt contains none.\n\n## `not_checked`\n- **Reference standard:** how amyloid positivity was defined (PET or CSF, cutoff, timing relative to MRI). This is not in the catalog, so I did not turn it into a finding. A human reviewer would likely require it.\n- **Venue compliance:** no profile was available.\n- **Modality-specific pitfalls:** the modality is unknown. Motion and atlas checks (catalog entries 8 and 9) were skipped.\n- **Biology review:** it does not apply to this section.\n\n## Data-sufficiency limitation\nThe excerpt is one paragraph. Every absence finding means \"not in this excerpt\". Items 4 to 10 may be covered elsewhere in the manuscript, so check them against the full text. Findings 1 and 2 are internal to the excerpt and stand regardless.\n\n## Reviewer agreement\nThis was a single combined pass, so there are no disagreements to report. The priority order is findings 1 and 2, then 6 to 10, then 3 to 5.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0314936,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"PITFALL-12\",\"severity\":\"fatal\",\"summary\":\"The decision threshold was tuned on the same held-out set used for evaluation, so reported sensitivity and specificity are optimistically biased.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the decision threshold was set to the value that maximized Youden's index on the held-out set\"},{\"severity\":\"fatal\",\"summary\":\"The set is described as untouched by model selection, yet it is used to select the threshold, which is a model-selection step. This is an internal contradiction.\",\"evidence_kind\":\"excerpt\",\"quote\":\"held out from all training and model-selection steps\"},{\"rule_id\":\"PITFALL-12, PITFALL-7\",\"severity\":\"major\",\"summary\":\"Sensitivity and specificity are reported without confidence intervals or held-out class counts, and they come from the test-set tuning in finding 1.\",\"evidence_kind\":\"excerpt\",\"quote\":\"which gave a sensitivity of 0.86 and a specificity of 0.81\"},{\"rule_id\":\"PITFALL-7, PITFALL-5\",\"severity\":\"major\",\"summary\":\"The AUC is named as the summary metric but no value or CI (DeLong or bootstrap) is reported.\",\"evidence_kind\":\"absence\",\"quote\":\"\"},{\"rule_id\":\"PITFALL-5\",\"severity\":\"moderate\",\"summary\":\"A single 70/30 split is used, with no repeated-split or cross-validation scheme and no estimate of variance across splits.\",\"evidence_kind\":\"absence\",\"quote\":\"\"},{\"rule_id\":\"PITFALL-1\",\"severity\":\"major\",\"summary\":\"The excerpt does not confirm the split is subject-disjoint and family-disjoint, or say how many scans or sessions each participant has or how repeat scans and relatives were handled.\",\"evidence_kind\":\"absence\",\"quote\":\"\"},{\"rule_id\":\"PITFALL-3\",\"severity\":\"major\",\"summary\":\"The model-selection procedure is unspecified. Features, feature or ROI selection, scaling, hyperparameter tuning and the data each was fit on are not described.\",\"evidence_kind\":\"absence\",\"quote\":\"\"},{\"rule_id\":\"PITFALL-4\",\"severity\":\"major\",\"summary\":\"Total N, amyloid-positive prevalence, label stratification of the split, and any resampling within the training set are not reported.\",\"evidence_kind\":\"absence\",\"quote\":\"\"},{\"rule_id\":\"PITFALL-2\",\"severity\":\"major\",\"summary\":\"The number of sites or scanners, the distribution of amyloid status across them, and any harmonization (and where it was fit) are not reported.\",\"evidence_kind\":\"absence\",\"quote\":\"\"},{\"rule_id\":\"PITFALL-11\",\"severity\":\"major\",\"summary\":\"Handling of age, sex, education, APOE and TIV is not described, and there is no demographics-only baseline classifier.\",\"evidence_kind\":\"absence\",\"quote\":\"\"}],\"not_checked\":[\"Reference standard: how amyloid positivity was defined (PET or CSF, cutoff, timing relative to MRI); not in the catalog, so not made a finding\",\"Venue compliance: no profile was available\",\"Modality-specific pitfalls: modality unknown; motion and atlas checks (catalog entries 8 and 9) skipped\",\"Biology review: does not apply to this section\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "PITFALL-12",
+          "severity": "fatal",
+          "summary": "The decision threshold was tuned on the same held-out set used for evaluation, so reported sensitivity and specificity are optimistically biased.",
+          "evidence_kind": "excerpt",
+          "quote": "the decision threshold was set to the value that maximized Youden's index on the held-out set"
+        },
+        {
+          "severity": "fatal",
+          "summary": "The set is described as untouched by model selection, yet it is used to select the threshold, which is a model-selection step. This is an internal contradiction.",
+          "evidence_kind": "excerpt",
+          "quote": "held out from all training and model-selection steps"
+        },
+        {
+          "rule_id": "PITFALL-12, PITFALL-7",
+          "severity": "major",
+          "summary": "Sensitivity and specificity are reported without confidence intervals or held-out class counts, and they come from the test-set tuning in finding 1.",
+          "evidence_kind": "excerpt",
+          "quote": "which gave a sensitivity of 0.86 and a specificity of 0.81"
+        },
+        {
+          "rule_id": "PITFALL-7, PITFALL-5",
+          "severity": "major",
+          "summary": "The AUC is named as the summary metric but no value or CI (DeLong or bootstrap) is reported.",
+          "evidence_kind": "absence",
+          "quote": ""
+        },
+        {
+          "rule_id": "PITFALL-5",
+          "severity": "moderate",
+          "summary": "A single 70/30 split is used, with no repeated-split or cross-validation scheme and no estimate of variance across splits.",
+          "evidence_kind": "absence",
+          "quote": ""
+        },
+        {
+          "rule_id": "PITFALL-1",
+          "severity": "major",
+          "summary": "The excerpt does not confirm the split is subject-disjoint and family-disjoint, or say how many scans or sessions each participant has or how repeat scans and relatives were handled.",
+          "evidence_kind": "absence",
+          "quote": ""
+        },
+        {
+          "rule_id": "PITFALL-3",
+          "severity": "major",
+          "summary": "The model-selection procedure is unspecified. Features, feature or ROI selection, scaling, hyperparameter tuning and the data each was fit on are not described.",
+          "evidence_kind": "absence",
+          "quote": ""
+        },
+        {
+          "rule_id": "PITFALL-4",
+          "severity": "major",
+          "summary": "Total N, amyloid-positive prevalence, label stratification of the split, and any resampling within the training set are not reported.",
+          "evidence_kind": "absence",
+          "quote": ""
+        },
+        {
+          "rule_id": "PITFALL-2",
+          "severity": "major",
+          "summary": "The number of sites or scanners, the distribution of amyloid status across them, and any harmonization (and where it was fit) are not reported.",
+          "evidence_kind": "absence",
+          "quote": ""
+        },
+        {
+          "rule_id": "PITFALL-11",
+          "severity": "major",
+          "summary": "Handling of age, sex, education, APOE and TIV is not described, and there is no demographics-only baseline classifier.",
+          "evidence_kind": "absence",
+          "quote": ""
+        }
+      ],
+      "not_checked": [
+        "Reference standard: how amyloid positivity was defined (PET or CSF, cutoff, timing relative to MRI); not in the catalog, so not made a finding",
+        "Venue compliance: no profile was available",
+        "Modality-specific pitfalls: modality unknown; motion and atlas checks (catalog entries 8 and 9) skipped",
+        "Biology review: does not apply to this section"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0150718,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Findings 0 and 1 both state that the decision threshold was chosen on the held-out evaluation set, which biases the reported sensitivity and specificity upward.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Findings 0 and 1 both state that the decision threshold was chosen on the held-out evaluation set, which biases the reported sensitivity and specificity upward."
+    }
+  },
+  "n_findings": 10,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

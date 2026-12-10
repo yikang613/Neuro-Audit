@@ -1,0 +1,124 @@
+{
+  "rule_id": "CORE_01",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 19.1,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.056929900000000005,
+    "turns": 4,
+    "text": "I audited `excerpt.md` directly, since the skill loaded without exposing its finding schema or any reviewer profiles. I did not spawn reviewer subagents or edit any file. Each finding is either **Present** (a problem in the text, with the smallest exact quote) or **Absent** (required information that is missing, so there is no quote).\n\n| # | Type | Severity | Quote | Finding |\n|---|------|----------|-------|---------|\n| 1 | Present | Critical | \"Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis\" | The split is at scan level, but participants contribute about 2.9 scans each. Scans from the same person can land in both training and test sets, which is subject-level leakage. Stratifying by diagnosis does not prevent this. Test performance will probably be inflated, because the network can learn subject-specific anatomy. The split should be grouped by participant. |\n| 2 | Present | Major | \"classification performance was evaluated once on the test set\" | A single random split gives no estimate of variability. The text reports no repeated splits, cross-validation, seeds or confidence intervals. |\n| 3 | Absent | Major | – | There is no validation set or description of model selection. It doesn't say how the final epoch or checkpoint was chosen, whether early stopping was used, or how hyperparameters were tuned. It is unclear whether the test set influenced any choice. |\n| 4 | Absent | Major | – | The training details are incomplete. Missing items are the ResNet depth and variant, learning rate and schedule, batch size, weight decay, loss function, class-imbalance handling, augmentation, initialization (random or pretrained), random seeds, framework and hardware. |\n| 5 | Absent | Major | – | The evaluation metrics are not named. Missing items are accuracy, AUC, sensitivity and specificity, the decision threshold, scan-level versus participant-level aggregation, and any uncertainty estimates. |\n| 6 | Absent | Major | – | There are no baselines or comparisons, such as a simpler model, a clinical or age/sex-only model, or published methods. There is also no external or independent validation. |\n| 7 | Present | Major | \"of whom 221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal\" | The diagnostic criteria are not given, such as NIA-AA or DSM, or any biomarker confirmation. The definition of \"cognitively normal\" is missing. It is unclear whether labels were assigned per scan or per participant. Participants who converted or changed status during follow-up are not addressed, which risks label noise. |\n| 8 | Absent | Major | – | Age, sex, education and disease severity (such as MMSE) are not reported by group. Without them, confounding cannot be assessed. |\n| 9 | Absent | Major | – | The scanner models, field strengths, sites and acquisition protocol are not described. There is no mention of harmonization or checks for a scanner–diagnosis confound. |\n| 10 | Present | Moderate | \"Each scan was skull-stripped, registered to MNI152 space, and cropped to 160 x 192 x 160 voxels\" | The preprocessing is not reproducible. The text doesn't name the tools or versions for skull-stripping and registration. It doesn't say whether registration was linear or nonlinear, or what resolution and template were used. Bias-field correction and intensity normalization are not mentioned, and neither is quality control or how many scans failed it. The cropping is not justified. |\n| 11 | Absent | Moderate | – | There are no inclusion or exclusion criteria and no account of excluded scans. The data source and cohort name, ethics approval and consent are also not stated. |\n| 12 | Absent | Moderate | – | The scan-level class balance is not given. Because scans per participant vary, the scan counts per diagnosis could differ from the 221:265 participant ratio. The size of the test set is not stated. |\n| 13 | Absent | Minor | – | The text says nothing about interpretability or saliency analysis, or about code and data availability. |\n\nFinding 1 is the most serious. If it is confirmed, the reported test performance cannot be trusted until the split is redone by participant.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.028831600000000002,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"fatal\",\"summary\":\"Split is at scan level while participants contribute about 2.9 scans each, so scans from the same person can land in both training and test sets (subject-level leakage). Stratifying by diagnosis doesn't prevent this; test performance is likely inflated and the split should be grouped by participant.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis\"},{\"severity\":\"major\",\"summary\":\"A single random split gives no estimate of variability. No repeated splits, cross-validation, seeds or confidence intervals are reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"classification performance was evaluated once on the test set\"},{\"severity\":\"major\",\"summary\":\"No validation set or model-selection description. It's unclear how the final checkpoint was chosen, whether early stopping was used, how hyperparameters were tuned, or whether the test set influenced any choice.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"Training details are incomplete: ResNet depth/variant, learning rate and schedule, batch size, weight decay, loss, class-imbalance handling, augmentation, initialization, seeds, framework and hardware are missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"Evaluation metrics are not named (accuracy, AUC, sensitivity/specificity, threshold, scan- vs participant-level aggregation, uncertainty estimates).\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"No baselines or comparisons (simpler model, age/sex-only clinical model, published methods) and no external or independent validation.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"Diagnostic criteria (e.g., NIA-AA, DSM), biomarker confirmation and the definition of cognitively normal are not given. It's unclear whether labels were per scan or per participant, and converters/status changes are not addressed, risking label noise.\",\"evidence_kind\":\"excerpt\",\"quote\":\"of whom 221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal\"},{\"severity\":\"major\",\"summary\":\"Age, sex, education and disease severity (e.g., MMSE) are not reported by group, so confounding cannot be assessed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"Scanner models, field strengths, sites and acquisition protocol are not described, with no mention of harmonization or checks for a scanner–diagnosis confound.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing is not reproducible: tools/versions, linear vs nonlinear registration, template and resolution, bias-field correction, intensity normalization, quality control and failure counts are missing, and the cropping is unjustified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Each scan was skull-stripped, registered to MNI152 space, and cropped to 160 x 192 x 160 voxels\"},{\"severity\":\"moderate\",\"summary\":\"No inclusion/exclusion criteria or account of excluded scans. Data source/cohort name, ethics approval and consent are not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Scan-level class balance and test set size are not given. Scan counts per diagnosis may differ from the 221:265 participant ratio.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"No interpretability or saliency analysis, and no code or data availability statement.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "fatal",
+          "summary": "Split is at scan level while participants contribute about 2.9 scans each, so scans from the same person can land in both training and test sets (subject-level leakage). Stratifying by diagnosis doesn't prevent this; test performance is likely inflated and the split should be grouped by participant.",
+          "evidence_kind": "excerpt",
+          "quote": "Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis"
+        },
+        {
+          "severity": "major",
+          "summary": "A single random split gives no estimate of variability. No repeated splits, cross-validation, seeds or confidence intervals are reported.",
+          "evidence_kind": "excerpt",
+          "quote": "classification performance was evaluated once on the test set"
+        },
+        {
+          "severity": "major",
+          "summary": "No validation set or model-selection description. It's unclear how the final checkpoint was chosen, whether early stopping was used, how hyperparameters were tuned, or whether the test set influenced any choice.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "Training details are incomplete: ResNet depth/variant, learning rate and schedule, batch size, weight decay, loss, class-imbalance handling, augmentation, initialization, seeds, framework and hardware are missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "Evaluation metrics are not named (accuracy, AUC, sensitivity/specificity, threshold, scan- vs participant-level aggregation, uncertainty estimates).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "No baselines or comparisons (simpler model, age/sex-only clinical model, published methods) and no external or independent validation.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "Diagnostic criteria (e.g., NIA-AA, DSM), biomarker confirmation and the definition of cognitively normal are not given. It's unclear whether labels were per scan or per participant, and converters/status changes are not addressed, risking label noise.",
+          "evidence_kind": "excerpt",
+          "quote": "of whom 221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal"
+        },
+        {
+          "severity": "major",
+          "summary": "Age, sex, education and disease severity (e.g., MMSE) are not reported by group, so confounding cannot be assessed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "Scanner models, field strengths, sites and acquisition protocol are not described, with no mention of harmonization or checks for a scanner–diagnosis confound.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing is not reproducible: tools/versions, linear vs nonlinear registration, template and resolution, bias-field correction, intensity normalization, quality control and failure counts are missing, and the cropping is unjustified.",
+          "evidence_kind": "excerpt",
+          "quote": "Each scan was skull-stripped, registered to MNI152 space, and cropped to 160 x 192 x 160 voxels"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No inclusion/exclusion criteria or account of excluded scans. Data source/cohort name, ethics approval and consent are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Scan-level class balance and test set size are not given. Scan counts per diagnosis may differ from the 221:265 participant ratio.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "No interpretability or saliency analysis, and no code or data availability statement.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0165978,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says the split was made at scan level, so scans from one participant can fall in both training and test sets, which is subject-level leakage.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says the split was made at scan level, so scans from one participant can fall in both training and test sets, which is subject-level leakage."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}

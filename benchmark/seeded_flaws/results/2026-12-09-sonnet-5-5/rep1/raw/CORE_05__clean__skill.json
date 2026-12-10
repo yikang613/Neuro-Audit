@@ -1,0 +1,134 @@
+{
+  "rule_id": "CORE_05",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 28.7,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1028636,
+    "turns": 9,
+    "text": "# Neuro-review: methods audit of `./excerpt.md`\n\n**Detected scope:** one Methods paragraph on cross-validation and AUC inference. The modality is not stated, and I did not infer one. No runtime profile was found (`manifest.yaml` is absent at the plugin root), so venue checks are `not_checked`. I ran the passes myself, sequentially, using the pitfall catalog and the finding schema. I did not edit any file.\n\n## Findings (all `status: candidate`, `source_id: excerpt.md`)\n\n| ID | Rule (catalog) | Severity | Evidence | Concern and suggested action |\n|---|---|---|---|---|\n| f1 | CV-5 / STAT-COMPARE | major | **excerpt:** \"the two models were compared with DeLong's test on the pooled predictions\" | It is unclear which predictions feed the test. There are ten seeds, each with its own pooled set. The text doesn't say whether DeLong ran on one seed, on each seed, or on seed-averaged scores. Repeated seeds on the same participants are not independent, so a single p-value across them would be too confident. Pooling across folds also mixes scores from five differently trained models, which can distort the ROC. State exactly what was tested and how seeds were handled. |\n| f2 | CV-5 / CI-METHOD | major | **excerpt:** \"The 95% confidence interval of the AUC was obtained by a participant-level bootstrap with 2,000 resamples\" | The text doesn't say which seed's predictions were resampled, or whether the interval is per seed or aggregated. It also doesn't say whether the bootstrap was paired for the model comparison. A bootstrap over fixed out-of-fold predictions ignores variance from training-set composition. Specify this and acknowledge the limit. |\n| f3 | CV-5 / AGG | moderate | **excerpt:** \"out-of-fold predictions were pooled across the five test folds before the area under the ROC curve (AUC) was computed\" | The headline AUC is never defined across the ten seeds. It could be a mean, a median or a single seed. The seed range is reported only for stability, which is good. Name the headline estimator. |\n| f4 | SPLIT-1 | moderate | **excerpt:** \"participant-disjoint five-fold cross-validation\" | Participant-level splitting is stated. Family or sibling structure (twins, relatives) is not addressed. Repeat sessions are covered by \"participant\". State whether related individuals were kept together. |\n| f5 | CV-5 / TUNE | moderate | **absence** (scope: the whole excerpt) | The excerpt gives no hyperparameter search space, tuning metric, search strategy or chosen values. It also gives no model definitions, and \"Each model\" and \"the two models\" are never identified. The result can't be reproduced from this text. |\n| f6 | IMBAL-4 | major | **absence** (scope: the whole excerpt) | Sample size, class counts, prevalence and stratification of the outer and inner folds are not reported. AUC is imbalance-robust, but with unknown n the bootstrap and DeLong results can't be judged (small-n, catalog 7). |\n| f7 | SITE-2 | major | **absence** (scope: the whole excerpt) | There is no mention of site or scanner, or of how it relates to the label. Harmonization, if any, isn't said to be fit on training folds only. |\n| f8 | CIRC-3 | major | **absence** (scope: the whole excerpt) | It isn't stated that feature or ROI selection, scaling and any preprocessing were fit inside the training folds. Only hyperparameter tuning is said to sit in an inner loop. |\n| f9 | CONF-11 | major | **absence** (scope: the whole excerpt) | No nuisance covariates (age, sex, education, TIV, motion) and no demographics-only baseline are mentioned. |\n| f10 | THRESH-12 | minor | **absence** (scope: the whole excerpt) | No operating threshold or secondary metric is described. This only matters if sensitivity or specificity is reported elsewhere. |\n| f11 | STAT-REPORT | minor | **absence** (scope: the whole excerpt) | The test is described as two-sided or one-sided nowhere. The DeLong implementation, the random-seed handling and the bootstrap seed are not given. |\n\nFor the `absence` findings, the schema requires a `rule_id` and an `inspected_scope`, and forbids a quote. I gave the scope and used the catalog IDs above as shorthand. Map them to the schema's `^[A-Z][A-Z0-9_-]+$` form when serializing. All findings have `data_sufficiency: partial`, because only this excerpt was available.\n\n## Checks that passed\n- **Subject-level leakage:** the split is participant-disjoint.\n- **Tuning:** hyperparameters are selected in an inner three-fold loop, so they are not tuned on the test fold.\n- **Scoring:** out-of-fold predictions are pooled before the AUC is computed, rather than averaging per-fold AUCs.\n- **Confidence interval:** it comes from a participant-level bootstrap, not a fold or seed SD.\n- **Seed spread:** it is framed as a stability indicator only, not as a CI.\n\n## Not checked\n- Venue compliance, because no profile exists.\n- Atlas or parcellation consistency, motion, multiple comparisons beyond the single two-model test, and biological or clinical claims. The excerpt has no content for these.\n- Whether the AUC values or the DeLong result are correct, because no results artifact was supplied.\n\n## Reviewer agreement\nThis was one sequential pass, so there are no disagreements to report. f1 and f2 are the most consequential items. They concern what the inference was actually computed on, and I judged them from the text alone.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0317956,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CV-5 / STAT-COMPARE\",\"severity\":\"major\",\"summary\":\"Unclear which predictions feed the DeLong test given ten seeds, each with its own pooled set; repeated seeds on the same participants are not independent, and pooling across folds mixes scores from five differently trained models. State exactly what was tested and how seeds were handled.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the two models were compared with DeLong's test on the pooled predictions\"},{\"rule_id\":\"CV-5 / CI-METHOD\",\"severity\":\"major\",\"summary\":\"Doesn't say which seed's predictions were resampled, whether the interval is per seed or aggregated, or whether the bootstrap was paired for the model comparison. Bootstrapping fixed out-of-fold predictions ignores training-set composition variance.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The 95% confidence interval of the AUC was obtained by a participant-level bootstrap with 2,000 resamples\"},{\"rule_id\":\"CV-5 / AGG\",\"severity\":\"moderate\",\"summary\":\"The headline AUC is never defined across the ten seeds (mean, median or single seed). The headline estimator should be named.\",\"evidence_kind\":\"excerpt\",\"quote\":\"out-of-fold predictions were pooled across the five test folds before the area under the ROC curve (AUC) was computed\"},{\"rule_id\":\"SPLIT-1\",\"severity\":\"moderate\",\"summary\":\"Participant-level splitting is stated, but family or sibling structure (twins, relatives) is not addressed. It should be stated whether related individuals were kept together.\",\"evidence_kind\":\"excerpt\",\"quote\":\"participant-disjoint five-fold cross-validation\"},{\"rule_id\":\"CV-5 / TUNE\",\"severity\":\"moderate\",\"summary\":\"No hyperparameter search space, tuning metric, search strategy, chosen values or model definitions are given, and the models are never identified. The result can't be reproduced from the text.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"IMBAL-4\",\"severity\":\"major\",\"summary\":\"Sample size, class counts, prevalence and stratification of outer and inner folds are not reported, so the bootstrap and DeLong results can't be judged.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"SITE-2\",\"severity\":\"major\",\"summary\":\"No mention of site or scanner, or how it relates to the label. Harmonization, if any, isn't said to be fit on training folds only.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CIRC-3\",\"severity\":\"major\",\"summary\":\"It isn't stated that feature or ROI selection, scaling and other preprocessing were fit inside the training folds. Only hyperparameter tuning is said to sit in an inner loop.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONF-11\",\"severity\":\"major\",\"summary\":\"No nuisance covariates (age, sex, education, TIV, motion) and no demographics-only baseline are mentioned.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"THRESH-12\",\"severity\":\"minor\",\"summary\":\"No operating threshold or secondary metric is described. This matters only if sensitivity or specificity is reported elsewhere.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STAT-REPORT\",\"severity\":\"minor\",\"summary\":\"The test is not described as two-sided or one-sided. The DeLong implementation, random-seed handling and bootstrap seed are not given.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because no profile exists\",\"Atlas or parcellation consistency, motion, multiple comparisons beyond the single two-model test, and biological or clinical claims (no content in excerpt)\",\"Whether the AUC values or the DeLong result are correct, because no results artifact was supplied\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CV-5 / STAT-COMPARE",
+          "severity": "major",
+          "summary": "Unclear which predictions feed the DeLong test given ten seeds, each with its own pooled set; repeated seeds on the same participants are not independent, and pooling across folds mixes scores from five differently trained models. State exactly what was tested and how seeds were handled.",
+          "evidence_kind": "excerpt",
+          "quote": "the two models were compared with DeLong's test on the pooled predictions"
+        },
+        {
+          "rule_id": "CV-5 / CI-METHOD",
+          "severity": "major",
+          "summary": "Doesn't say which seed's predictions were resampled, whether the interval is per seed or aggregated, or whether the bootstrap was paired for the model comparison. Bootstrapping fixed out-of-fold predictions ignores training-set composition variance.",
+          "evidence_kind": "excerpt",
+          "quote": "The 95% confidence interval of the AUC was obtained by a participant-level bootstrap with 2,000 resamples"
+        },
+        {
+          "rule_id": "CV-5 / AGG",
+          "severity": "moderate",
+          "summary": "The headline AUC is never defined across the ten seeds (mean, median or single seed). The headline estimator should be named.",
+          "evidence_kind": "excerpt",
+          "quote": "out-of-fold predictions were pooled across the five test folds before the area under the ROC curve (AUC) was computed"
+        },
+        {
+          "rule_id": "SPLIT-1",
+          "severity": "moderate",
+          "summary": "Participant-level splitting is stated, but family or sibling structure (twins, relatives) is not addressed. It should be stated whether related individuals were kept together.",
+          "evidence_kind": "excerpt",
+          "quote": "participant-disjoint five-fold cross-validation"
+        },
+        {
+          "rule_id": "CV-5 / TUNE",
+          "severity": "moderate",
+          "summary": "No hyperparameter search space, tuning metric, search strategy, chosen values or model definitions are given, and the models are never identified. The result can't be reproduced from the text.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "IMBAL-4",
+          "severity": "major",
+          "summary": "Sample size, class counts, prevalence and stratification of outer and inner folds are not reported, so the bootstrap and DeLong results can't be judged.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "SITE-2",
+          "severity": "major",
+          "summary": "No mention of site or scanner, or how it relates to the label. Harmonization, if any, isn't said to be fit on training folds only.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CIRC-3",
+          "severity": "major",
+          "summary": "It isn't stated that feature or ROI selection, scaling and other preprocessing were fit inside the training folds. Only hyperparameter tuning is said to sit in an inner loop.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONF-11",
+          "severity": "major",
+          "summary": "No nuisance covariates (age, sex, education, TIV, motion) and no demographics-only baseline are mentioned.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "THRESH-12",
+          "severity": "minor",
+          "summary": "No operating threshold or secondary metric is described. This matters only if sensitivity or specificity is reported elsewhere.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STAT-REPORT",
+          "severity": "minor",
+          "summary": "The test is not described as two-sided or one-sided. The DeLong implementation, random-seed handling and bootstrap seed are not given.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no profile exists",
+        "Atlas or parcellation consistency, motion, multiple comparisons beyond the single two-model test, and biological or clinical claims (no content in excerpt)",
+        "Whether the AUC values or the DeLong result are correct, because no results artifact was supplied"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0176238,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 flags that the repeated seeds on the same participants are not independent and that it is unclear how they feed the DeLong significance test, which is the core of treating non-independent runs as independent. It does not mention SD as the uncertainty measure, so the match is partial.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 flags that the repeated seeds on the same participants are not independent and that it is unclear how they feed the DeLong significance test, which is the core of treating non-independent runs as independent. It does not mention SD as the uncertainty measure, so the match is partial."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}

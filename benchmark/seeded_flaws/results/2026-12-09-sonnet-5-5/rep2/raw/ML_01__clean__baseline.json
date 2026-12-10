@@ -1,0 +1,109 @@
+{
+  "rule_id": "ML_01",
+  "module": "ml-prediction",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 16.5,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0450045,
+    "turns": 2,
+    "text": "I found no clear leakage or arithmetic error in the text as written. The remaining findings are mostly missing information. I checked the arithmetic: 268 × 267 / 2 = 35,778, so the edge count is correct.\n\n**Problems in what is written**\n\n1. **\"participant-disjoint ten-fold cross-validation\"**\n   - Disjointness at the participant level may not be enough. The excerpt says nothing about family structure (siblings or twins), scanning site, or scanner.\n   - If relatives or sites are split across train and test folds, accuracy can be inflated by shared genetics or acquisition effects.\n   - The fold assignment is also not described. It doesn't say whether folds were stratified on the target, or whether the folds were fixed and seeded.\n\n2. **\"reduced to 50 principal components\"**\n   - The number of components is fixed with no justification. It doesn't say whether it was chosen a priori or tuned. If it was chosen after looking at performance on these data, that is a source of optimistic bias.\n   - It also isn't clear whether the PCA, z-scoring and C selection are all refit inside each inner fold. \"Within each training fold\" is ambiguous about whether the inner five-fold loop includes the preprocessing. If it doesn't, the inner loop is only mildly leaky.\n\n3. **\"Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores.\"**\n   - Pearson r is insensitive to bias and scale errors. No error-based or variance-explained metric is given, such as MAE, RMSE or cross-validated R² (q²).\n   - It isn't stated whether r was computed per fold and averaged, or pooled across all held-out predictions. Pooling mixes fold-specific offsets.\n   - No uncertainty is reported: no confidence interval, and no permutation-based null or significance test.\n   - No baseline is given, such as a mean predictor or a model using only age, sex or motion.\n\n4. **\"evaluated with participant-disjoint ten-fold cross-validation\"**\n   - Only one partition is described. Results from a single 10-fold split depend on the random seed, with no repeated CV to show stability.\n   - There is no held-out or external validation sample, so generalization beyond this cohort is untested.\n\n**Required information that is absent**\n\n- **Sample and target**\n  - Cohort and dataset, inclusion and exclusion criteria, and how the final n = 312 was reached.\n  - Which fluid-intelligence instrument and score was used, whether it was raw or age-adjusted, and its distribution.\n  - Handling of missing data.\n  - Any justification of the sample size.\n- **Connectivity preprocessing**\n  - Which 268-node parcellation was used.\n  - How edges were defined (Pearson r, partial correlation, Fisher z).\n  - Scan type and duration.\n  - Preprocessing steps: motion correction, a framewise displacement threshold and its exclusions, global signal regression, nuisance regression, filtering.\n- **Confound control**\n  - No mention of regressing out or controlling for age, sex, head motion, site, or brain size.\n  - Whether any deconfounding was done inside the CV loop is also unstated.\n  - Without this, r may reflect confounds rather than connectivity.\n- **Model hyperparameters**\n  - The grid or range for the regularization parameter C, and its selection criterion (MSE or r).\n  - The SVR epsilon value.\n  - Whether the target was standardized.\n- **Software and reproducibility**\n  - Software and versions (e.g. scikit-learn), random seeds, and code availability.\n- **Interpretation**\n  - No feature importance or stability analysis is described, so it's unclear whether a PCA-based model can support any edge-level claims.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0251936,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Participant-level disjointness may not suffice: family structure, site and scanner are not addressed, and fold assignment (stratification, fixed seed) is not described, so accuracy could be inflated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"participant-disjoint ten-fold cross-validation\"},{\"severity\":\"moderate\",\"summary\":\"The number of PCA components is unjustified (a priori or tuned?), risking optimistic bias. It is unclear whether PCA, z-scoring and C selection are refit inside each inner fold, so the inner loop may be mildly leaky.\",\"evidence_kind\":\"excerpt\",\"quote\":\"reduced to 50 principal components\"},{\"severity\":\"moderate\",\"summary\":\"Pearson r alone is insensitive to bias and scale. There is no error-based or variance-explained metric, no statement on per-fold versus pooled r, no uncertainty or permutation test, and no baseline model.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores.\"},{\"severity\":\"moderate\",\"summary\":\"Only a single 10-fold partition is described, so results depend on the seed and no repeated CV shows stability. There is also no held-out or external validation sample.\",\"evidence_kind\":\"excerpt\",\"quote\":\"evaluated with participant-disjoint ten-fold cross-validation\"},{\"severity\":\"moderate\",\"summary\":\"Sample and target details are missing: cohort, inclusion/exclusion, how n = 312 was reached, the fluid-intelligence measure and its scaling, missing data handling, and sample size justification.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Connectivity preprocessing is missing: parcellation, edge definition, scan type and duration, and motion correction, FD thresholds, global signal regression, nuisance regression and filtering.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Confound control is not mentioned (age, sex, motion, site, brain size), nor whether deconfounding was done inside the CV loop, so r may reflect confounds.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Model hyperparameters are unspecified: the grid for C and its selection criterion, the SVR epsilon, and whether the target was standardized.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software and versions, random seeds, and code availability are not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No feature importance or stability analysis is described, so it is unclear whether a PCA-based model can support edge-level claims.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Participant-level disjointness may not suffice: family structure, site and scanner are not addressed, and fold assignment (stratification, fixed seed) is not described, so accuracy could be inflated.",
+          "evidence_kind": "excerpt",
+          "quote": "participant-disjoint ten-fold cross-validation"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The number of PCA components is unjustified (a priori or tuned?), risking optimistic bias. It is unclear whether PCA, z-scoring and C selection are refit inside each inner fold, so the inner loop may be mildly leaky.",
+          "evidence_kind": "excerpt",
+          "quote": "reduced to 50 principal components"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Pearson r alone is insensitive to bias and scale. There is no error-based or variance-explained metric, no statement on per-fold versus pooled r, no uncertainty or permutation test, and no baseline model.",
+          "evidence_kind": "excerpt",
+          "quote": "Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores."
+        },
+        {
+          "severity": "moderate",
+          "summary": "Only a single 10-fold partition is described, so results depend on the seed and no repeated CV shows stability. There is also no held-out or external validation sample.",
+          "evidence_kind": "excerpt",
+          "quote": "evaluated with participant-disjoint ten-fold cross-validation"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample and target details are missing: cohort, inclusion/exclusion, how n = 312 was reached, the fluid-intelligence measure and its scaling, missing data handling, and sample size justification.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Connectivity preprocessing is missing: parcellation, edge definition, scan type and duration, and motion correction, FD thresholds, global signal regression, nuisance regression and filtering.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Confound control is not mentioned (age, sex, motion, site, brain size), nor whether deconfounding was done inside the CV loop, so r may reflect confounds.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Model hyperparameters are unspecified: the grid for C and its selection criterion, the SVR epsilon, and whether the target was standardized.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software and versions, random seeds, and code availability are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No feature importance or stability analysis is described, so it is unclear whether a PCA-based model can support edge-level claims.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0176798,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[1],\"rationale\":\"Finding 1 raises as a candidate concern that PCA and z-scoring may not be refit within CV folds, which risks leakage. It frames this around the inner loop and hedges it, but it still points at the core problem of fold-external preprocessing.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        1
+      ],
+      "rationale": "Finding 1 raises as a candidate concern that PCA and z-scoring may not be refit within CV folds, which risks leakage. It frames this around the inner loop and hedges it, but it still points at the core problem of fold-external preprocessing."
+    }
+  },
+  "n_findings": 10,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}

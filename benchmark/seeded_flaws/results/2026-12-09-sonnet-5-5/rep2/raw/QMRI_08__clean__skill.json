@@ -1,0 +1,163 @@
+{
+  "rule_id": "QMRI_08",
+  "module": "qmri-denoising",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 40.0,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "neuro-invariants.md",
+      "qmri-denoising.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.17340509999999998,
+    "turns": 13,
+    "text": "I'm auditing `excerpt.md` against the shared pitfall catalog, using the core catalog plus the qMRI-denoising/reconstruction and ML modules. I found no `.neuro-audit/` profile, so venue checks are `not_checked`. I ran the passes inline instead of spawning subagents, and no files were edited.\n\n**Detected scope:** Methods paragraph, deep MRI reconstruction (accelerated multi-coil T2 brain), retrospective and prospective evaluation.\n\n## Findings (all `status: candidate`, source `excerpt.md`)\n\n**Present, with a problem (`evidence_kind: excerpt`)**\n\n1. **F01, QMRI-9 / core #1, major, `methods_rigor`.** The split unit is not stated.\n   - Quote: \"evaluated on 400 held-out volumes from the same repository\"\n   - The text counts volumes, not subjects, and doesn't say the split is subject-disjoint. Repeat scans of one subject could appear on both sides.\n   - The test set is also in-distribution: same repository, so likely the same scanners and protocols.\n   - Action: state the split unit and subject-disjointness, and give the scanner/site composition of train versus test.\n\n2. **F02, QMRI-4 / QMRI-5, major, `methods_rigor`.** The evaluation rests on PSNR and SSIM plus a reader study, with no hallucination, pathology or downstream endpoint.\n   - Quote: \"using PSNR, SSIM, and a radiologist reader study\"\n   - Nothing says the reads score fabricated or missed structure, or whether the test volumes contain any pathology.\n   - Action: define reader endpoints for fabricated and missed features, and report whether pathology is present.\n\n3. **F03, QMRI-9 / ML-7, major, `methods_rigor`.** The only out-of-distribution test is 12 volunteers, and it is described as prospective.\n   - Quote: \"prospectively accelerated acquisitions from 12 volunteers scanned at a different site\"\n   - n=12 is very small, and volunteers imply no pathology.\n   - No reference is described, so it is unclear how PSNR/SSIM were computed. A prospectively accelerated scan has no fully sampled ground truth unless one was also acquired.\n   - Action: state the reference for this arm and what was measured on it. Scope any generalization claim to what was tested.\n\n4. **F04, QMRI-8, moderate, `methods_rigor`.** Retrospective undersampling may share the forward model used for reconstruction (inverse crime).\n   - Quote: \"retrospectively undersampled at acceleration factors of 4 and 8 with variable-density Cartesian masks\"\n   - The \"raw, unprocessed\" claim is stated, which is good. But the quote gives no detail on how the undersampling was simulated, such as noise handling or whether masks are shared between train and test.\n   - Action: describe the simulation. The prospective arm partly mitigates this if it is adequately specified (see F03).\n\n5. **F05, QMRI-8, minor, `reporting`.** The sensitivity-map method is unspecified.\n   - Quote: \"coil sensitivity maps were estimated from the undersampled calibration region only\"\n   - It names no algorithm and gives no calibration-region size. At 8x, a small calibration region matters.\n   - Action: name the estimator and give the calibration size.\n\n**Absent required information (`evidence_kind: absence`)**\n\nThe scope inspected for all of these was the entire excerpt, three sentences, with no other section available.\n\n| ID | Rule | Sev. | What is missing |\n|---|---|---|---|\n| A01 | QMRI-8 | moderate | Dataset identity and citation, and its preprocessing history. \"A public repository\" is unnamed, so the \"no processing\" claim can't be verified. Also missing are the field strength, vendor and coil count. |\n| A02 | ML-1 / ML-9 | major | Network architecture, loss, optimizer and other hyperparameters, and training details. Also missing: whether one model was trained per acceleration factor, and whether the reconstruction is GAN or perceptual-loss based. |\n| A03 | ML-9 / core #5 | major | Any validation split. 3,200 train and 400 test are described with no validation set. This leaves open the question of where tuning and model selection happened, and whether the test set was used (test-set peeking). |\n| A04 | QMRI-1 | major | Baselines. None are named: zero-filled, parallel imaging, compressed sensing, or other deep methods. A superiority claim has nothing to be measured against. |\n| A05 | QMRI-4 / QMRI-6 | major | Reader-study design: number and experience of readers, blinding, scoring scale, cases read, agreement, and statistics. |\n| A06 | core #7 / ML-4 | moderate | Uncertainty and significance: no CIs or paired tests on PSNR/SSIM, and no seed variance. |\n| A07 | QMRI-5 | minor | SSIM/PSNR computation details: magnitude, dynamic range, masking and background handling. |\n| A08 | QMRI-9 | moderate | Mask specifics (center fraction, density, same or different masks across train and test). There is also no out-of-distribution test across acceleration factors or mask types. |\n| A09 | QMRI-9 | moderate | Prospective acquisition details: sequence, vendor, coils, and whether the mask or protocol matches training. |\n| A10 | reporting | minor | Ethics or consent for the volunteer scans. |\n\n## Checks passed or partly met\n- The data-source statement is explicit about raw, uncombined, unprocessed multi-coil k-space. This is a point in favor on QMRI-8, though it can't be verified without A01.\n- Retrospective and prospective acceleration are both labelled, as QMRI-8 asks.\n- A different-site arm is present, which partly addresses QMRI-9.\n\n## `not_checked`\n- **Venue compliance:** no profile was found.\n- **Multiple-comparison correction, motion, harmonization, atlas and brain-age pitfalls:** not applicable to this excerpt.\n- **Noise-floor bias (QMRI-2), parameter-map bias (QMRI-7) and preprocessing order (QMRI-12):** not assessable from the text.\n- **Numeric results and citations:** none were supplied, and I asserted none.\n\n## Data sufficiency and reviewer agreement\nData sufficiency is `partial`: the excerpt is only three sentences, so most findings are absences. The passes agreed on F01–F03 and A02–A05 as the highest priority. They did not disagree anywhere.\n\nI can also write these out as full `finding.schema.json` JSON objects if you want them in that form.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0364916,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"QMRI-9 / core #1\",\"severity\":\"major\",\"summary\":\"The split unit is not stated; the text counts volumes, not subjects, and doesn't say the split is subject-disjoint. The test set is also in-distribution (same repository).\",\"evidence_kind\":\"excerpt\",\"quote\":\"evaluated on 400 held-out volumes from the same repository\"},{\"rule_id\":\"QMRI-4 / QMRI-5\",\"severity\":\"major\",\"summary\":\"Evaluation rests on PSNR, SSIM and a reader study, with no hallucination, pathology or downstream endpoint defined.\",\"evidence_kind\":\"excerpt\",\"quote\":\"using PSNR, SSIM, and a radiologist reader study\"},{\"rule_id\":\"QMRI-9 / ML-7\",\"severity\":\"major\",\"summary\":\"The only out-of-distribution test is 12 volunteers (very small, no pathology), and no reference is described for the prospective arm, so it is unclear how PSNR/SSIM were computed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"prospectively accelerated acquisitions from 12 volunteers scanned at a different site\"},{\"rule_id\":\"QMRI-8\",\"severity\":\"moderate\",\"summary\":\"Retrospective undersampling may share the forward model with reconstruction (inverse crime). The simulation details, such as noise handling and mask sharing between train and test, are not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"retrospectively undersampled at acceleration factors of 4 and 8 with variable-density Cartesian masks\"},{\"rule_id\":\"QMRI-8\",\"severity\":\"minor\",\"summary\":\"The sensitivity-map estimation method and calibration-region size are unspecified, which matters at 8x.\",\"evidence_kind\":\"excerpt\",\"quote\":\"coil sensitivity maps were estimated from the undersampled calibration region only\"},{\"rule_id\":\"QMRI-8\",\"severity\":\"moderate\",\"summary\":\"Dataset identity, citation and preprocessing history are missing, as are field strength, vendor and coil count. The 'no processing' claim can't be verified.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML-1 / ML-9\",\"severity\":\"major\",\"summary\":\"Network architecture, loss, optimizer, hyperparameters and training details are missing. It is also unstated whether one model was trained per acceleration factor and whether the method is GAN or perceptual-loss based.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML-9 / core #5\",\"severity\":\"major\",\"summary\":\"No validation split is described, so where tuning and model selection happened is unclear, and test-set peeking is possible.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI-1\",\"severity\":\"major\",\"summary\":\"No baselines are named (zero-filled, parallel imaging, compressed sensing, other deep methods), so a superiority claim has nothing to be measured against.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI-4 / QMRI-6\",\"severity\":\"major\",\"summary\":\"Reader-study design is missing: number and experience of readers, blinding, scoring scale, cases read, agreement and statistics.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"core #7 / ML-4\",\"severity\":\"moderate\",\"summary\":\"No confidence intervals, paired tests or seed variance are reported for PSNR/SSIM.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI-5\",\"severity\":\"minor\",\"summary\":\"SSIM/PSNR computation details are missing: magnitude, dynamic range, masking and background handling.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI-9\",\"severity\":\"moderate\",\"summary\":\"Mask specifics are missing (center fraction, density, same or different masks across train and test). There is also no out-of-distribution test across acceleration factors or mask types.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI-9\",\"severity\":\"moderate\",\"summary\":\"Prospective acquisition details are missing: sequence, vendor, coils, and whether the mask or protocol matches training.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"reporting\",\"severity\":\"minor\",\"summary\":\"Ethics or consent for the volunteer scans is not mentioned.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance (no .neuro-audit/ profile found)\",\"Multiple-comparison correction, motion, harmonization, atlas and brain-age pitfalls (not applicable to this excerpt)\",\"Noise-floor bias (QMRI-2), parameter-map bias (QMRI-7) and preprocessing order (QMRI-12) (not assessable from the text)\",\"Numeric results and citations (none supplied)\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "QMRI-9 / core #1",
+          "severity": "major",
+          "summary": "The split unit is not stated; the text counts volumes, not subjects, and doesn't say the split is subject-disjoint. The test set is also in-distribution (same repository).",
+          "evidence_kind": "excerpt",
+          "quote": "evaluated on 400 held-out volumes from the same repository"
+        },
+        {
+          "rule_id": "QMRI-4 / QMRI-5",
+          "severity": "major",
+          "summary": "Evaluation rests on PSNR, SSIM and a reader study, with no hallucination, pathology or downstream endpoint defined.",
+          "evidence_kind": "excerpt",
+          "quote": "using PSNR, SSIM, and a radiologist reader study"
+        },
+        {
+          "rule_id": "QMRI-9 / ML-7",
+          "severity": "major",
+          "summary": "The only out-of-distribution test is 12 volunteers (very small, no pathology), and no reference is described for the prospective arm, so it is unclear how PSNR/SSIM were computed.",
+          "evidence_kind": "excerpt",
+          "quote": "prospectively accelerated acquisitions from 12 volunteers scanned at a different site"
+        },
+        {
+          "rule_id": "QMRI-8",
+          "severity": "moderate",
+          "summary": "Retrospective undersampling may share the forward model with reconstruction (inverse crime). The simulation details, such as noise handling and mask sharing between train and test, are not given.",
+          "evidence_kind": "excerpt",
+          "quote": "retrospectively undersampled at acceleration factors of 4 and 8 with variable-density Cartesian masks"
+        },
+        {
+          "rule_id": "QMRI-8",
+          "severity": "minor",
+          "summary": "The sensitivity-map estimation method and calibration-region size are unspecified, which matters at 8x.",
+          "evidence_kind": "excerpt",
+          "quote": "coil sensitivity maps were estimated from the undersampled calibration region only"
+        },
+        {
+          "rule_id": "QMRI-8",
+          "severity": "moderate",
+          "summary": "Dataset identity, citation and preprocessing history are missing, as are field strength, vendor and coil count. The 'no processing' claim can't be verified.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML-1 / ML-9",
+          "severity": "major",
+          "summary": "Network architecture, loss, optimizer, hyperparameters and training details are missing. It is also unstated whether one model was trained per acceleration factor and whether the method is GAN or perceptual-loss based.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML-9 / core #5",
+          "severity": "major",
+          "summary": "No validation split is described, so where tuning and model selection happened is unclear, and test-set peeking is possible.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI-1",
+          "severity": "major",
+          "summary": "No baselines are named (zero-filled, parallel imaging, compressed sensing, other deep methods), so a superiority claim has nothing to be measured against.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI-4 / QMRI-6",
+          "severity": "major",
+          "summary": "Reader-study design is missing: number and experience of readers, blinding, scoring scale, cases read, agreement and statistics.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "core #7 / ML-4",
+          "severity": "moderate",
+          "summary": "No confidence intervals, paired tests or seed variance are reported for PSNR/SSIM.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI-5",
+          "severity": "minor",
+          "summary": "SSIM/PSNR computation details are missing: magnitude, dynamic range, masking and background handling.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI-9",
+          "severity": "moderate",
+          "summary": "Mask specifics are missing (center fraction, density, same or different masks across train and test). There is also no out-of-distribution test across acceleration factors or mask types.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI-9",
+          "severity": "moderate",
+          "summary": "Prospective acquisition details are missing: sequence, vendor, coils, and whether the mask or protocol matches training.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "reporting",
+          "severity": "minor",
+          "summary": "Ethics or consent for the volunteer scans is not mentioned.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance (no .neuro-audit/ profile found)",
+        "Multiple-comparison correction, motion, harmonization, atlas and brain-age pitfalls (not applicable to this excerpt)",
+        "Noise-floor bias (QMRI-2), parameter-map bias (QMRI-7) and preprocessing order (QMRI-12) (not assessable from the text)",
+        "Numeric results and citations (none supplied)"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.019215799999999998,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[3],\"rationale\":\"Finding 3 explicitly flags a possible inverse crime from retrospective undersampling sharing the forward model with the reconstruction, which is the target data-crime concern.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        3
+      ],
+      "rationale": "Finding 3 explicitly flags a possible inverse crime from retrospective undersampling sharing the forward model with the reconstruction, which is the target data-crime concern."
+    }
+  },
+  "n_findings": 15,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

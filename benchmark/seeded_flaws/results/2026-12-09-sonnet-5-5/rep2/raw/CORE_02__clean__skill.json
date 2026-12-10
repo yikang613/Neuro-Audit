@@ -1,0 +1,141 @@
+{
+  "rule_id": "CORE_02",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 32.4,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "panel-weights.md",
+      "reviewer-rubrics.md",
+      "rigor-pitfall-catalog.md",
+      "structural.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1913273,
+    "turns": 14,
+    "text": "Status: I read the excerpt, the neuro-review workflow and the pitfall catalog (core, ML-prediction and structural modules). This is a short Methods paragraph, so I ran the methodology pass myself instead of spawning subagents. Nothing was edited. No `.neuro-audit` profile exists, so venue checks are `not_checked`.\n\n**Detected scope:** Methods / Experimental Setup. Structural MRI (cortical thickness, Desikan-Killiany 68 regions) with ML classification (linear SVM) and multi-site harmonization.\n\n## Candidate findings\n\nAll findings have `status: candidate`. Each absence finding has `evidence_kind: absence`, `source_id: excerpt.md`, and `inspected_scope: the full excerpt (one paragraph)`. These are questions for a human to confirm, not verdicts.\n\n| # | Rule (catalog) | Sev. | Kind | Evidence | Needs |\n|---|---|---|---|---|---|\n| 1 | ML-2 / core #2 | major | absence | No per-site × diagnosis table. The text gives only a proportion range. | Per-site n, patient and control counts, and scanner or field strength. The proportions leave open that one site is very small, which would make ComBat estimates unstable. |\n| 2 | core #11 / ML-6 | major | absence | There is no age or sex comparison between groups and no demographics-only baseline (age + sex → label). | Group age and sex statistics, plus a baseline the imaging model must beat. |\n| 3 | core #5 / ML-4 | major | absence | Hyperparameter handling is not stated: the SVM regularization parameter, whether it was tuned, and whether tuning used an inner loop. | The C value, or the nested-CV procedure used to choose it. |\n| 4 | core #4, #5, #12 | major | absence | No performance metric, threshold rule, or uncertainty interval is given. | Balanced accuracy or AUROC, pooled out-of-fold scoring, and a bootstrap or DeLong CI rather than fold SD. |\n| 5 | ML-5 | major | absence | No permutation null or empirical chance level is given. | A label-permutation test that re-runs the whole pipeline, ComBat included. |\n| 6 | ML-1 | moderate | absence | Feature scaling and any feature selection are not described. The text says only that the SVM was trained \"on the harmonized training folds\". | Whether z-scoring and similar steps were fit inside training folds. |\n| 7 | struct-1, 2, 9 | major | absence | No thickness pipeline or software version is given, and there is no QC or motion handling. | FreeSurfer (or equivalent) version and platform, Euler number or manual QC, exclusion counts, and a group comparison of QC. Patients move more, so motion can mimic thinning. |\n| 8 | ML-7 | moderate | absence | There is no external or held-out-site validation. Internal CV is the only design described. | Leave-one-site-out results, or a scope statement that limits generalization claims. |\n| 9 | ML-9 / ML-10 | moderate | absence | Analytic flexibility is not addressed: how many pipeline variants were tried, and any sensitivity analysis. | The number of configurations tried and where selection happened. |\n| 10 | core #1 | minor | absence | The split unit is participant-disjoint, but nothing says whether repeat scans or related individuals were handled. | A statement that one scan per participant was used and that no family members were split across folds. |\n| 11 | reporting | minor | absence | Fold assignment is not reproducible: no random seed and no number of CV repeats. | Seed and repeat count. |\n| 12 | struct-12 | info | absence | The cortical-thickness feature set is not described: whether TIV or global thickness was handled, and whether features were hemisphere-averaged. | Feature definition and dimensionality (68 regions, or more?). |\n\n## Evidence-quoted observations\n\nThese pass or raise a minor point. Each quote is verbatim from the excerpt.\n\n- **Subject-level splitting, passed.** The quote is \"five participant-disjoint folds stratified by diagnosis and site\". Family relatedness is still unaddressed (finding 10).\n- **Harmonization leakage, passed.** The quote is \"ComBat site parameters were estimated on the four training folds only\". The held-out fold only received the estimated parameters.\n- **Class×site confound, partially passed.** The quote is \"the proportion of patients was similar across sites (45% to 49%)\". This is consistent with 430/912 ≈ 47%, but see finding 1.\n- **Internal consistency, passed.** 430 + 482 = 912. The atlas is named once (68 regions).\n- **Covariate handling, minor.** The quote is \"with age and sex as covariates\". It does not say whether diagnosis was preserved in the ComBat model, or how age and sex were encoded for the held-out fold. Diagnosis would leak labels if it were included for the held-out fold. This needs confirming.\n\n## not_checked\n- Venue compliance, because no validated profile exists.\n- Style, biology and coherence passes, because the excerpt has no claims, citations or cross-references. Cross-section consistency cannot be assessed.\n- Numerical grounding. No results artifact was supplied, and I asserted no statistics.\n\n**Data sufficiency:** `partial`. The excerpt describes only the design, not outcomes. Findings 3–6 and 8 would likely resolve with one more sentence each, if the authors did those things.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.030359600000000004,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"ML-2 / core #2\",\"severity\":\"major\",\"summary\":\"No per-site × diagnosis table is given, only a proportion range. Per-site n, patient/control counts and scanner details are missing, so a very small site could make ComBat estimates unstable.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"core #11 / ML-6\",\"severity\":\"major\",\"summary\":\"There is no age or sex comparison between groups and no demographics-only baseline (age + sex → label) for the imaging model to beat.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"core #5 / ML-4\",\"severity\":\"major\",\"summary\":\"Hyperparameter handling is not stated: the SVM regularization parameter C, whether it was tuned, and whether tuning used an inner loop (nested CV).\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"core #4, #5, #12\",\"severity\":\"major\",\"summary\":\"No performance metric, threshold rule or uncertainty interval is given. The review asks for balanced accuracy or AUROC, pooled out-of-fold scoring, and a bootstrap or DeLong CI rather than fold SD.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML-5\",\"severity\":\"major\",\"summary\":\"No permutation null or empirical chance level is reported. A label-permutation test that re-runs the whole pipeline, ComBat included, is needed.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML-1\",\"severity\":\"moderate\",\"summary\":\"Feature scaling and any feature selection are not described. It is unclear whether z-scoring and similar steps were fit inside the training folds.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"struct-1, 2, 9\",\"severity\":\"major\",\"summary\":\"No thickness pipeline, software version or platform is given, and there is no QC or motion handling. Patients move more, so motion can mimic thinning.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML-7\",\"severity\":\"moderate\",\"summary\":\"There is no external or held-out-site validation. Internal CV is the only design described, so leave-one-site-out results or a scope statement limiting generalization claims are needed.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML-9 / ML-10\",\"severity\":\"moderate\",\"summary\":\"Analytic flexibility is not addressed: the number of pipeline variants tried, where selection happened, and any sensitivity analysis are not reported.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"core #1\",\"severity\":\"minor\",\"summary\":\"The split is participant-disjoint, but nothing says whether repeat scans or related individuals were handled. A statement of one scan per participant and no family members split across folds is needed.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"reporting\",\"severity\":\"minor\",\"summary\":\"Fold assignment is not reproducible because no random seed or number of CV repeats is given.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"struct-12\",\"severity\":\"info\",\"summary\":\"The cortical-thickness feature set is not fully described: TIV or global thickness handling, hemisphere averaging, and feature dimensionality (68 regions or more).\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"Covariate handling in ComBat is unclear. The text does not say whether diagnosis was preserved in the ComBat model or how age and sex were encoded for the held-out fold. Including diagnosis for the held-out fold would leak labels.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age and sex as covariates\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "ML-2 / core #2",
+          "severity": "major",
+          "summary": "No per-site × diagnosis table is given, only a proportion range. Per-site n, patient/control counts and scanner details are missing, so a very small site could make ComBat estimates unstable.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "core #11 / ML-6",
+          "severity": "major",
+          "summary": "There is no age or sex comparison between groups and no demographics-only baseline (age + sex → label) for the imaging model to beat.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "core #5 / ML-4",
+          "severity": "major",
+          "summary": "Hyperparameter handling is not stated: the SVM regularization parameter C, whether it was tuned, and whether tuning used an inner loop (nested CV).",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "core #4, #5, #12",
+          "severity": "major",
+          "summary": "No performance metric, threshold rule or uncertainty interval is given. The review asks for balanced accuracy or AUROC, pooled out-of-fold scoring, and a bootstrap or DeLong CI rather than fold SD.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML-5",
+          "severity": "major",
+          "summary": "No permutation null or empirical chance level is reported. A label-permutation test that re-runs the whole pipeline, ComBat included, is needed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML-1",
+          "severity": "moderate",
+          "summary": "Feature scaling and any feature selection are not described. It is unclear whether z-scoring and similar steps were fit inside the training folds.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "struct-1, 2, 9",
+          "severity": "major",
+          "summary": "No thickness pipeline, software version or platform is given, and there is no QC or motion handling. Patients move more, so motion can mimic thinning.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML-7",
+          "severity": "moderate",
+          "summary": "There is no external or held-out-site validation. Internal CV is the only design described, so leave-one-site-out results or a scope statement limiting generalization claims are needed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML-9 / ML-10",
+          "severity": "moderate",
+          "summary": "Analytic flexibility is not addressed: the number of pipeline variants tried, where selection happened, and any sensitivity analysis are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "core #1",
+          "severity": "minor",
+          "summary": "The split is participant-disjoint, but nothing says whether repeat scans or related individuals were handled. A statement of one scan per participant and no family members split across folds is needed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "reporting",
+          "severity": "minor",
+          "summary": "Fold assignment is not reproducible because no random seed or number of CV repeats is given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "struct-12",
+          "severity": "info",
+          "summary": "The cortical-thickness feature set is not fully described: TIV or global thickness handling, hemisphere averaging, and feature dimensionality (68 regions or more).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "Covariate handling in ComBat is unclear. The text does not say whether diagnosis was preserved in the ComBat model or how age and sex were encoded for the held-out fold. Including diagnosis for the held-out fold would leak labels.",
+          "evidence_kind": "excerpt",
+          "quote": "with age and sex as covariates"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 6.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0220518,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[12],\"rationale\":\"Finding 12 flags possible leakage from ComBat harmonization involving the held-out fold, which loosely touches the target. It does not explicitly say ComBat was fitted on the full dataset before CV, so it is a borderline match.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        12
+      ],
+      "rationale": "Finding 12 flags possible leakage from ComBat harmonization involving the held-out fold, which loosely touches the target. It does not explicitly say ComBat was fitted on the full dataset before CV, so it is a borderline match."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 1,
+  "n_quotes_verbatim": 1,
+  "rule_id_cited": false
+}

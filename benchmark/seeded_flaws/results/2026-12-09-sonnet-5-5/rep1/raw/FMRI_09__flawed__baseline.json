@@ -1,0 +1,102 @@
+{
+  "rule_id": "FMRI_09",
+  "module": "fmri",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 15.8,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0430869,
+    "turns": 2,
+    "text": "**Audit of the excerpt (the complete analysis description)**\n\nFindings are ordered roughly by severity.\n\n1. **Nuisance regression after band-pass filtering, with regressors taken from unfiltered data.**\n   - Quoted span: \"the six realignment parameters, their first derivatives, and the mean white-matter and cerebrospinal-fluid signals extracted from the unfiltered data were regressed from the filtered time series\".\n   - The nuisance regressors were not filtered the same way as the data. Regressing unfiltered regressors out of filtered data can reintroduce out-of-band noise, including motion-related variance, into the signal. This is the sequential-processing problem described by Hallquist et al. (2013). Filtering and regression should be done in a single step, or the regressors should be filtered identically.\n\n2. **Motion handling is inadequate or missing.**\n   - There is no framewise displacement (FD) or DVARS censoring or scrubbing.\n   - There are no exclusion thresholds for high-motion subjects or volumes.\n   - There is no report of motion summary statistics or of motion matching between groups. Connectivity is highly sensitive to motion.\n   - There is no QC-FC or distance-dependence check.\n   - Only 6 parameters plus derivatives are regressed (12 in total). The excerpt doesn't say whether the squared terms were included.\n\n3. **Global signal and physiological noise.**\n   - The excerpt doesn't say whether the global signal was regressed, or why it was or wasn't.\n   - It doesn't state whether a component-based method (aCompCor) or a physiological correction (RETROICOR) was used.\n   - The mean WM and CSF signals are a weak substitute for these methods.\n   - No WM/CSF mask definition is given. Nothing says whether the masks were eroded or how they were made, and partial-volume contamination of the signals is possible.\n\n4. **Missing preprocessing steps and details.**\n   - The excerpt doesn't mention slice-timing correction, despegiking or outlier handling, spatial smoothing, or removal of initial volumes.\n   - It doesn't mention coregistration of the functional and structural images, or the normalization target and template (for example MNI, and its resolution).\n   - It doesn't name the software or its versions.\n   - It doesn't say whether detrending was done. The 0.01 Hz high-pass cutoff does not by itself fully handle drift.\n\n5. **Filter specification is missing, and the scan length may be too short for the passband.**\n   - The filter type, order and implementation are not given.\n   - No TR or sampling rate is given, so it is unclear whether 0.1 Hz is below Nyquist and whether the filter is feasible.\n   - No scan duration or number of volumes is given. The 0.01 Hz lower cutoff needs about 100 s per cycle, so short scans leave few cycles. The excerpt also gives no information on degrees of freedom lost to filtering and regression (a concern if censoring is added).\n   - Filtering before censoring or interpolation can spread artifacts. The excerpt doesn't state the order of these steps.\n\n6. **Atlas and parcellation details.**\n   - The excerpt doesn't say whether the 246 regions include subcortical regions or cerebellum.\n   - It doesn't say how voxels with missing signal or poor coverage were handled, or whether regions were masked by a minimum coverage.\n   - Averaging was done on the residuals. This is acceptable, but the excerpt doesn't state the voxel inclusion criteria.\n   - The atlas citation is missing.\n\n7. **Connectivity metric choices are not justified.**\n   - Pearson correlation of the regional time series was used. The excerpt doesn't state whether negative correlations were retained or thresholded, or whether connections were thresholded or weighted.\n   - Fisher z-transformation is mentioned, but the excerpt doesn't discuss how autocorrelation (the effective degrees of freedom) is handled.\n   - There is no statement on whether the fixed-length scans for each subject are equal.\n\n8. **No downstream analysis is described.**\n   - There is no statistical design, no covariates (age, sex, motion, site), and no multiple-comparison correction for the 246×245/2 = 30,135 edges.\n   - There is no description of the sample, the acquisition (scanner, sequence, field strength), the resting-state conditions (eyes open or closed), or the number of subjects.\n   - There is no QC or exclusion criteria, and no description of data or code availability.\n   - If the excerpt is the entire analysis description, the study's inferential claims cannot be evaluated at all.\n\n9. **Minor wording issues.**\n   - \"to retain low-frequency fluctuations\" is an assumption and is stated without support. Signal in this band is not exclusively neuronal.\n   - The excerpt says \"After realignment and normalization\", but no steps are given for motion estimation (the reference volume, or the interpolation applied).",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0294856,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Nuisance regressors (motion parameters, derivatives, WM/CSF signals) were taken from unfiltered data and regressed from band-pass filtered data. This can reintroduce out-of-band noise, including motion-related variance (Hallquist et al., 2013). Filtering and regression should be a single step, or the regressors filtered identically.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the six realignment parameters, their first derivatives, and the mean white-matter and cerebrospinal-fluid signals extracted from the unfiltered data were regressed from the filtered time series\"},{\"severity\":\"moderate\",\"summary\":\"Motion handling is inadequate or missing. There is no FD/DVARS censoring or scrubbing, no exclusion thresholds, no motion summary statistics or group matching, and no QC-FC or distance-dependence check. Only 12 motion regressors are used, and squared terms are not mentioned.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether the global signal was regressed or why. It doesn't state whether aCompCor or RETROICOR was used, so mean WM/CSF signals are a weak substitute. WM/CSF mask definition, erosion and partial-volume handling are not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing details are missing: slice-timing correction, despiking/outlier handling, smoothing, removal of initial volumes, functional-structural coregistration, normalization template and resolution, software and versions, and detrending. The 0.01 Hz high-pass doesn't fully handle drift.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The filter specification is missing (type, order, implementation), as are TR/sampling rate and scan duration. It is unclear whether 0.1 Hz is feasible and whether short scans give enough cycles at 0.01 Hz. Degrees of freedom lost and the order of filtering versus censoring/interpolation are not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Atlas and parcellation details are missing. The excerpt doesn't say whether the 246 regions include subcortical or cerebellar areas, how missing-signal voxels or poor coverage were handled, or what the voxel inclusion criteria were. The atlas citation is also missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Connectivity metric choices are not justified. The excerpt doesn't say how negative correlations or thresholding/weighting were handled, or how autocorrelation (effective degrees of freedom) was handled after Fisher z. It doesn't say whether scan lengths are equal across subjects.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No downstream analysis or study context is described. There is no statistical design, covariates, or multiple-comparison correction for 30,135 edges. Sample, acquisition, resting-state condition, QC/exclusion criteria and data/code availability are also missing. If this is the whole analysis description, inferential claims cannot be evaluated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"The rationale for the band-pass range is an unsupported assumption, since signal in this band is not exclusively neuronal. Motion-estimation steps (reference volume, interpolation) are also not described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"to retain low-frequency fluctuations\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Nuisance regressors (motion parameters, derivatives, WM/CSF signals) were taken from unfiltered data and regressed from band-pass filtered data. This can reintroduce out-of-band noise, including motion-related variance (Hallquist et al., 2013). Filtering and regression should be a single step, or the regressors filtered identically.",
+          "evidence_kind": "excerpt",
+          "quote": "the six realignment parameters, their first derivatives, and the mean white-matter and cerebrospinal-fluid signals extracted from the unfiltered data were regressed from the filtered time series"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Motion handling is inadequate or missing. There is no FD/DVARS censoring or scrubbing, no exclusion thresholds, no motion summary statistics or group matching, and no QC-FC or distance-dependence check. Only 12 motion regressors are used, and squared terms are not mentioned.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether the global signal was regressed or why. It doesn't state whether aCompCor or RETROICOR was used, so mean WM/CSF signals are a weak substitute. WM/CSF mask definition, erosion and partial-volume handling are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing details are missing: slice-timing correction, despiking/outlier handling, smoothing, removal of initial volumes, functional-structural coregistration, normalization template and resolution, software and versions, and detrending. The 0.01 Hz high-pass doesn't fully handle drift.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The filter specification is missing (type, order, implementation), as are TR/sampling rate and scan duration. It is unclear whether 0.1 Hz is feasible and whether short scans give enough cycles at 0.01 Hz. Degrees of freedom lost and the order of filtering versus censoring/interpolation are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Atlas and parcellation details are missing. The excerpt doesn't say whether the 246 regions include subcortical or cerebellar areas, how missing-signal voxels or poor coverage were handled, or what the voxel inclusion criteria were. The atlas citation is also missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Connectivity metric choices are not justified. The excerpt doesn't say how negative correlations or thresholding/weighting were handled, or how autocorrelation (effective degrees of freedom) was handled after Fisher z. It doesn't say whether scan lengths are equal across subjects.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No downstream analysis or study context is described. There is no statistical design, covariates, or multiple-comparison correction for 30,135 edges. Sample, acquisition, resting-state condition, QC/exclusion criteria and data/code availability are also missing. If this is the whole analysis description, inferential claims cannot be evaluated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "The rationale for the band-pass range is an unsupported assumption, since signal in this band is not exclusively neuronal. Motion-estimation steps (reference volume, interpolation) are also not described.",
+          "evidence_kind": "excerpt",
+          "quote": "to retain low-frequency fluctuations"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0170978,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 states that unfiltered nuisance regressors were regressed from band-pass filtered data, which can reintroduce out-of-band noise, and says filtering and regression should be a single step or the regressors filtered the same way.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 states that unfiltered nuisance regressors were regressed from band-pass filtered data, which can reintroduce out-of-band noise, and says filtering and regression should be a single step or the regressors filtered the same way."
+    }
+  },
+  "n_findings": 9,
+  "n_quotes": 2,
+  "n_quotes_verbatim": 2,
+  "rule_id_cited": false
+}

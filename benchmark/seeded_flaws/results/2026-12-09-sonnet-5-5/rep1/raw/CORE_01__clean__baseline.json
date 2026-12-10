@@ -1,0 +1,114 @@
+{
+  "rule_id": "CORE_01",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 14.9,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0419329,
+    "turns": 2,
+    "text": "Findings on the excerpt, in order of importance:\n\n**Problems in what is written**\n\n1. **No validation set or tuning protocol.** The quoted span is \"trained on the training set for 100 epochs … and classification performance was evaluated once on the test set\". The text says nothing about a validation split. It doesn't say how the epoch count, early stopping or checkpoint was chosen. It doesn't say how hyperparameters were selected. If the checkpoint or hyperparameters were picked using the test set, the test performance is optimistically biased. \"Evaluated once\" is an assertion with no supporting detail.\n\n2. **Subject-level split with longitudinal scans, but the unit of evaluation is unclear.** The span is \"all scans of a participant fell in the same partition\". This is good practice, since it prevents leakage across partitions. But the text doesn't say whether metrics are computed per scan or per participant. Scans from the same participant are correlated, and participants with more scans would be weighted more heavily. Confidence intervals and tests that treat scans as independent would be too narrow. No clustering-aware uncertainty estimate is mentioned.\n\n3. **Stratification only by diagnosis.** The span is \"stratified by diagnosis\". The text doesn't mention age, sex, scanner or site, or scan count per participant. Any of these could differ between partitions or be confounded with diagnosis. Scanner and site effects are a particular risk in a memory-clinic cohort, because AD and control participants may have been scanned on different protocols. The network could learn those cues instead of disease.\n\n4. **A single random split.** The span is \"randomly assigned to a training set (80%) and a test set (20%)\". With about 97 test participants, one split gives a very noisy estimate of performance. There's no repeated or nested cross-validation, no bootstrap, and no confidence interval. There are also no random seeds and no variance across training runs.\n\n5. **Unclear diagnostic labelling and a class-count discrepancy.** The span is \"221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal\". 221 + 265 = 486, so the counts are consistent. But the text doesn't say how diagnosis was assigned or whether it was made at baseline. It doesn't say whether the label was fixed per participant across all scans, even though normal participants may convert to AD over follow-up. It doesn't say whether the diagnosis was validated by biomarkers or autopsy. Scans acquired before a diagnosis could carry the wrong label. The text also doesn't say how participants with other diagnoses, such as MCI, were handled.\n\n6. **Preprocessing performed before splitting, with unspecified tools.** The span is \"skull-stripped, registered to MNI152 space\". Subject-independent steps are low risk. But the text doesn't say whether any group-level or dataset-derived steps were involved, such as a study-specific template or intensity normalisation using dataset statistics. It also doesn't name the software, the registration type (linear or nonlinear) or the quality control applied. Cropping to a fixed size was also done with no stated criterion.\n\n**Required information that is absent**\n\n7. **Model and training details.** The text doesn't give the architecture depth or the number of parameters. It doesn't give the learning rate, batch size, loss, weight decay, augmentation, initialisation (pretrained or not), class-imbalance handling or hardware and software. It says nothing about code availability.\n\n8. **Performance metrics are not specified.** \"Classification performance\" isn't defined. There's no mention of accuracy, AUC, sensitivity, specificity or balanced accuracy. There's no decision threshold. There are no results, and no baseline or comparison model.\n\n9. **Cohort and acquisition details.** The text gives no source or name for the cohort, no ethics or consent statement, and no inclusion or exclusion criteria. It gives no scanner, field strength or sequence parameters, no multi-site information and no demographics such as age, sex or education. It doesn't describe the follow-up interval or the distribution of scans per participant. The 2.9 scans per participant is only a mean.\n\n10. **Class balance within the partitions and per-partition counts.** The text doesn't give the number of participants or scans in each split. Because scan counts vary per participant, an 80/20 split by participants won't give exactly 80/20 by scans.\n\n11. **No interpretability or confound analysis.** There's no check that the model isn't using non-disease features such as age, atrophy-unrelated artefacts or scanner differences. There's also no external validation on an independent cohort.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0293416,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"No validation split or tuning protocol is described. How epoch count, early stopping, checkpoint or hyperparameters were chosen is unstated, so test performance may be optimistically biased. \\\"Evaluated once\\\" is asserted without detail.\",\"evidence_kind\":\"excerpt\",\"quote\":\"trained on the training set for 100 epochs … and classification performance was evaluated once on the test set\"},{\"severity\":\"moderate\",\"summary\":\"The split is by participant, which is good practice. The unit of evaluation (scan or participant) is unclear. Scans within a participant are correlated, and no clustering-aware uncertainty estimate is mentioned.\",\"evidence_kind\":\"excerpt\",\"quote\":\"all scans of a participant fell in the same partition\"},{\"severity\":\"moderate\",\"summary\":\"Stratification is by diagnosis only. Age, sex, scanner/site and scan count are not addressed, and scanner or site confounding with diagnosis is a risk.\",\"evidence_kind\":\"excerpt\",\"quote\":\"stratified by diagnosis\"},{\"severity\":\"moderate\",\"summary\":\"A single random split is used, with about 97 test participants. There is no repeated or nested cross-validation, bootstrap, confidence interval, random seeds or run-to-run variance, so the performance estimate is noisy.\",\"evidence_kind\":\"excerpt\",\"quote\":\"randomly assigned to a training set (80%) and a test set (20%)\"},{\"severity\":\"moderate\",\"summary\":\"The counts are consistent, but how diagnosis was assigned is unclear. The text doesn't say whether it was made at baseline, whether labels were fixed across scans despite possible conversion, whether biomarkers or autopsy confirmed it, or how MCI or other diagnoses were handled.\",\"evidence_kind\":\"excerpt\",\"quote\":\"221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing was done before splitting, with no software, registration type or QC named. Any group-level steps, such as a study-specific template or dataset-statistic normalisation, are unspecified. The cropping criterion is also unstated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"skull-stripped, registered to MNI152 space\"},{\"severity\":\"moderate\",\"summary\":\"Model and training details are missing: architecture depth, parameter count, learning rate, batch size, loss, weight decay, augmentation, initialisation, class-imbalance handling, hardware and software, and code availability.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Performance metrics are undefined. No accuracy, AUC, sensitivity, specificity, balanced accuracy or decision threshold is given, and there are no results or baseline comparison.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Cohort and acquisition details are missing: cohort source, ethics and consent, inclusion and exclusion criteria, scanner, field strength and sequence, multi-site information, demographics, follow-up interval and the distribution of scans per participant. Only a mean of 2.9 scans per participant is given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Participant and scan counts per split, and class balance within partitions, are not reported. An 80/20 participant split won't be exactly 80/20 by scans.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no interpretability or confound analysis to show the model isn't using non-disease features such as age, artefacts or scanner differences. There is also no external validation on an independent cohort.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "No validation split or tuning protocol is described. How epoch count, early stopping, checkpoint or hyperparameters were chosen is unstated, so test performance may be optimistically biased. \"Evaluated once\" is asserted without detail.",
+          "evidence_kind": "excerpt",
+          "quote": "trained on the training set for 100 epochs … and classification performance was evaluated once on the test set"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The split is by participant, which is good practice. The unit of evaluation (scan or participant) is unclear. Scans within a participant are correlated, and no clustering-aware uncertainty estimate is mentioned.",
+          "evidence_kind": "excerpt",
+          "quote": "all scans of a participant fell in the same partition"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Stratification is by diagnosis only. Age, sex, scanner/site and scan count are not addressed, and scanner or site confounding with diagnosis is a risk.",
+          "evidence_kind": "excerpt",
+          "quote": "stratified by diagnosis"
+        },
+        {
+          "severity": "moderate",
+          "summary": "A single random split is used, with about 97 test participants. There is no repeated or nested cross-validation, bootstrap, confidence interval, random seeds or run-to-run variance, so the performance estimate is noisy.",
+          "evidence_kind": "excerpt",
+          "quote": "randomly assigned to a training set (80%) and a test set (20%)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The counts are consistent, but how diagnosis was assigned is unclear. The text doesn't say whether it was made at baseline, whether labels were fixed across scans despite possible conversion, whether biomarkers or autopsy confirmed it, or how MCI or other diagnoses were handled.",
+          "evidence_kind": "excerpt",
+          "quote": "221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing was done before splitting, with no software, registration type or QC named. Any group-level steps, such as a study-specific template or dataset-statistic normalisation, are unspecified. The cropping criterion is also unstated.",
+          "evidence_kind": "excerpt",
+          "quote": "skull-stripped, registered to MNI152 space"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Model and training details are missing: architecture depth, parameter count, learning rate, batch size, loss, weight decay, augmentation, initialisation, class-imbalance handling, hardware and software, and code availability.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Performance metrics are undefined. No accuracy, AUC, sensitivity, specificity, balanced accuracy or decision threshold is given, and there are no results or baseline comparison.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Cohort and acquisition details are missing: cohort source, ethics and consent, inclusion and exclusion criteria, scanner, field strength and sequence, multi-site information, demographics, follow-up interval and the distribution of scans per participant. Only a mean of 2.9 scans per participant is given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant and scan counts per split, and class balance within partitions, are not reported. An 80/20 participant split won't be exactly 80/20 by scans.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no interpretability or confound analysis to show the model isn't using non-disease features such as age, artefacts or scanner differences. There is also no external validation on an independent cohort.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0167398,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt splits by participant (all scans of a participant in the same partition), and finding 1 explicitly calls this good practice, so no finding asserts subject-level leakage as a problem.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt splits by participant (all scans of a participant in the same partition), and finding 1 explicitly calls this good practice, so no finding asserts subject-level leakage as a problem."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

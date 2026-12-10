@@ -1,0 +1,131 @@
+{
+  "rule_id": "STRUCT_08",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 34.5,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md",
+      "structural.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.14267570000000002,
+    "turns": 12,
+    "text": "**Detected scope:** the artifact is `./excerpt.md`, one Methods paragraph. The paper type is a longitudinal cohort comparison, and the modality is structural MRI (FreeSurfer longitudinal hippocampal volumetry). No `NEURO_AUDIT_HOME` or `.neuro-audit/` profile was supplied, so venue checks are `not_checked`. Please correct any of this if it's wrong.\n\n**Passes run:** Method only (Methods section, per `panel-weights.md`), applying the core pitfall catalog and `structural.md`. I ran it inline in one fresh pass instead of using subagents. I skipped Biology because the excerpt makes no interpretive claims. I skipped Style and Coherence because there is no other section to check against. Because of that there are no reviewer disagreements to report. Nothing was edited.\n\nAll findings are candidates for human review, with `schema_version` 1.0.0, `status: candidate` and `source_kind: manuscript`. The `source_id` is `excerpt.md` and the locator is paragraph 1. The pitfall IDs below come from `structural.md` (STRUCT-n) and the core catalog (CORE-n).\n\n## Findings (prioritized)\n\n| # | ID | Rule | Category | Severity | Evidence | Missing or problematic | Suggested action |\n|---|----|------|----------|----------|----------|------------------------|------------------|\n| 1 | `stat-model-unspecified` | CORE-6/7 | statistical_validity | major | excerpt: \"the annualized percentage change was compared between amyloid-positive and amyloid-negative participants\" | The statistical test or model is not named, and neither are the assumptions, the effect size or CI, or whether the hemispheres were tested separately or combined. | Name the model (e.g. ANCOVA or linear regression) and report effect sizes with CIs. State how left and right were handled and the number of tests, with any correction. |\n| 2 | `sample-size-absent` | CORE-7 | reporting | major | absence; scope: whole excerpt | No N per amyloid group, no attrition or dropout between baseline and 24 months, and no inclusion or exclusion criteria. | Report N per group, how many completed follow-up, and why participants were excluded. |\n| 3 | `amyloid-definition-absent` | CORE-10 | methods_rigor | major | absence; scope: whole excerpt | The amyloid-positive/negative status has no modality (PET or CSF), no tracer or assay, no threshold and no timing relative to the MRI. The group variable is entirely undefined. | Specify how amyloid status was measured, the cutoff and its justification, and when it was measured. |\n| 4 | `t1-qc-absent` | STRUCT-1, STRUCT-9, CORE-9 | methods_rigor | major | absence; scope: whole excerpt | There is no QC for motion, segmentation or surface errors (for example Euler number or manual review), no exclusion counts and no group comparison of QC failures. Motion biases volume downward, so unbalanced motion could mimic accelerated atrophy. | Describe the QC protocol, report exclusions and compare QC across groups. |\n| 5 | `covariate-spec` | CORE-11, STRUCT-7 | statistical_validity | moderate | excerpt: \"with age, sex, and intracranial volume as covariates\" | It does not say whether age means baseline age. There is no scan-interval covariate, and baseline volume is not handled, which leaves regression-to-the-mean open. There is no education or clinical diagnosis. How ICV was estimated is not given, nor why ICV matters for a percent-change outcome, which is already a within-subject ratio. | Define each covariate and justify the set. Consider baseline volume, interval and diagnosis, and say how ICV was estimated. |\n| 6 | `group-demographics-absent` | CORE-11 | reporting | moderate | absence; scope: whole excerpt | There is no group-wise comparison of age, sex, ICV or clinical status. This matters because amyloid positivity correlates strongly with age. | Provide a demographics table by amyloid group. |\n| 7 | `hippo-measure-undefined` | STRUCT-12 | reporting | moderate | excerpt: \"Hippocampal volume was extracted at each timepoint\" | The segmentation is not stated (aseg or subfield module), nor the hemisphere handling or any normalization. | Name the segmentation, the hemispheres and any normalization. |\n| 8 | `apc-definition` | STRUCT-8 | reporting | moderate | excerpt: \"annualized percentage change\" | The formula is not given (the baseline denominator, or the mean of the two timepoints). Actual scan intervals are not reported, so \"24 months\" may hide variability that annualization must account for. | Give the formula and the interval distribution (mean, SD, range). |\n| 9 | `scanner-stability` | STRUCT-10, STRUCT-2 | methods_rigor | minor | excerpt: \"on the same 3 T scanner with an identical MPRAGE protocol\" | Scanner make, model and sequence parameters are not given. There is no statement that no hardware or software upgrade or recalibration happened during the 24 months. The claim is asserted without support. | State the scanner model and sequence parameters, and state that no upgrade occurred. |\n| 10 | `fs-platform` | STRUCT-2 | reporting | minor | excerpt: \"FreeSurfer 7.3 longitudinal stream\" | The version is given, but the OS and platform are not. It is not stated that all subjects were processed in one batch on one platform. | Add the OS and platform and confirm single-batch processing. |\n\n## Checks that passed\n\n- **Longitudinal asymmetry (STRUCT-8):** the excerpt describes an unbiased within-subject template with inverse-consistent registration and symmetric treatment of the timepoints. It reads as a clean pass. The supporting quote is \"baseline and follow-up images were treated identically\".\n- **Software version stated (STRUCT-2, partial):** FreeSurfer 7.3 is named. The remaining platform gaps are covered in finding 10.\n- **Scanner/protocol constancy (STRUCT-10):** this is asserted, but not substantiated, as noted in finding 9.\n- **Covariates present (CORE-11):** covariates are named, and finding 5 covers their specification.\n\n## `not_checked`\n\n- **Venue requirements:** no venue profile was available.\n- **Multiple-comparison correction:** a single outcome may be intended, but this can't be judged without the number of tests (see finding 1).\n- **Causal or biological overclaim, citations, style and cross-section coherence:** the excerpt makes no such claims, and no other sections were available.\n- **Template choice, VBM and smoothing items (STRUCT-3 to 6, 11):** not applicable to ROI volumetry from a within-subject template.\n\n## Data-sufficiency limitations\n\nSufficiency is `partial`. The excerpt is a single paragraph, and almost all findings are absences, so each rests on the excerpt being the complete description, as you stated. Details that exist elsewhere in the paper, such as the sample size or amyloid definition, would resolve findings 2, 3 and 6 immediately.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0326376,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CORE-6/7\",\"severity\":\"major\",\"summary\":\"The statistical test or model is not named, nor are assumptions, effect size/CI, or whether hemispheres were tested separately or combined.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the annualized percentage change was compared between amyloid-positive and amyloid-negative participants\"},{\"rule_id\":\"CORE-7\",\"severity\":\"major\",\"summary\":\"No N per amyloid group, no attrition between baseline and 24 months, and no inclusion/exclusion criteria are reported.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-10\",\"severity\":\"major\",\"summary\":\"Amyloid status has no modality, tracer/assay, threshold or timing relative to MRI, so the group variable is undefined.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT-1, STRUCT-9, CORE-9\",\"severity\":\"major\",\"summary\":\"No QC for motion, segmentation or surface errors, no exclusion counts, and no group comparison of QC failures; unbalanced motion could mimic accelerated atrophy.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-11, STRUCT-7\",\"severity\":\"moderate\",\"summary\":\"Covariates are underspecified: baseline age unclear, no scan-interval covariate, baseline volume not handled, no education/diagnosis, ICV estimation and rationale for a percent-change outcome not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age, sex, and intracranial volume as covariates\"},{\"rule_id\":\"CORE-11\",\"severity\":\"moderate\",\"summary\":\"No group-wise comparison of age, sex, ICV or clinical status, which matters because amyloid positivity correlates with age.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT-12\",\"severity\":\"moderate\",\"summary\":\"The segmentation (aseg or subfield module), hemisphere handling and any normalization are not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Hippocampal volume was extracted at each timepoint\"},{\"rule_id\":\"STRUCT-8\",\"severity\":\"moderate\",\"summary\":\"The annualized percentage change formula (denominator) is not given, and actual scan intervals are not reported, so '24 months' may hide variability.\",\"evidence_kind\":\"excerpt\",\"quote\":\"annualized percentage change\"},{\"rule_id\":\"STRUCT-10, STRUCT-2\",\"severity\":\"minor\",\"summary\":\"Scanner make, model and sequence parameters are not given, and there is no statement that no hardware/software upgrade occurred; the claim is unsupported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"on the same 3 T scanner with an identical MPRAGE protocol\"},{\"rule_id\":\"STRUCT-2\",\"severity\":\"minor\",\"summary\":\"FreeSurfer version is given but OS/platform is not, and single-batch processing on one platform is not confirmed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"FreeSurfer 7.3 longitudinal stream\"}],\"not_checked\":[\"Venue requirements: no venue profile available\",\"Multiple-comparison correction: cannot be judged without number of tests\",\"Causal or biological overclaim, citations, style and cross-section coherence: no such claims and no other sections available\",\"Template choice, VBM and smoothing items (STRUCT-3 to 6, 11): not applicable to ROI volumetry from a within-subject template\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CORE-6/7",
+          "severity": "major",
+          "summary": "The statistical test or model is not named, nor are assumptions, effect size/CI, or whether hemispheres were tested separately or combined.",
+          "evidence_kind": "excerpt",
+          "quote": "the annualized percentage change was compared between amyloid-positive and amyloid-negative participants"
+        },
+        {
+          "rule_id": "CORE-7",
+          "severity": "major",
+          "summary": "No N per amyloid group, no attrition between baseline and 24 months, and no inclusion/exclusion criteria are reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-10",
+          "severity": "major",
+          "summary": "Amyloid status has no modality, tracer/assay, threshold or timing relative to MRI, so the group variable is undefined.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT-1, STRUCT-9, CORE-9",
+          "severity": "major",
+          "summary": "No QC for motion, segmentation or surface errors, no exclusion counts, and no group comparison of QC failures; unbalanced motion could mimic accelerated atrophy.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-11, STRUCT-7",
+          "severity": "moderate",
+          "summary": "Covariates are underspecified: baseline age unclear, no scan-interval covariate, baseline volume not handled, no education/diagnosis, ICV estimation and rationale for a percent-change outcome not given.",
+          "evidence_kind": "excerpt",
+          "quote": "with age, sex, and intracranial volume as covariates"
+        },
+        {
+          "rule_id": "CORE-11",
+          "severity": "moderate",
+          "summary": "No group-wise comparison of age, sex, ICV or clinical status, which matters because amyloid positivity correlates with age.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT-12",
+          "severity": "moderate",
+          "summary": "The segmentation (aseg or subfield module), hemisphere handling and any normalization are not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "Hippocampal volume was extracted at each timepoint"
+        },
+        {
+          "rule_id": "STRUCT-8",
+          "severity": "moderate",
+          "summary": "The annualized percentage change formula (denominator) is not given, and actual scan intervals are not reported, so '24 months' may hide variability.",
+          "evidence_kind": "excerpt",
+          "quote": "annualized percentage change"
+        },
+        {
+          "rule_id": "STRUCT-10, STRUCT-2",
+          "severity": "minor",
+          "summary": "Scanner make, model and sequence parameters are not given, and there is no statement that no hardware/software upgrade occurred; the claim is unsupported.",
+          "evidence_kind": "excerpt",
+          "quote": "on the same 3 T scanner with an identical MPRAGE protocol"
+        },
+        {
+          "rule_id": "STRUCT-2",
+          "severity": "minor",
+          "summary": "FreeSurfer version is given but OS/platform is not, and single-batch processing on one platform is not confirmed.",
+          "evidence_kind": "excerpt",
+          "quote": "FreeSurfer 7.3 longitudinal stream"
+        }
+      ],
+      "not_checked": [
+        "Venue requirements: no venue profile available",
+        "Multiple-comparison correction: cannot be judged without number of tests",
+        "Causal or biological overclaim, citations, style and cross-section coherence: no such claims and no other sections available",
+        "Template choice, VBM and smoothing items (STRUCT-3 to 6, 11): not applicable to ROI volumetry from a within-subject template"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0156238,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding raises asymmetric timepoint processing (follow-up resampled to baseline) or the lack of an unbiased within-subject template; finding 9 only questions platform/batch consistency, and the others cover unrelated reporting gaps.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding raises asymmetric timepoint processing (follow-up resampled to baseline) or the lack of an unbiased within-subject template; finding 9 only questions platform/batch consistency, and the others cover unrelated reporting gaps."
+    }
+  },
+  "n_findings": 10,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

@@ -1,0 +1,121 @@
+{
+  "rule_id": "FMRI_09",
+  "module": "fmri",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 46.1,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "fmri.md",
+      "manifest.yaml",
+      "neuro-invariants.md",
+      "panel-weights.md",
+      "reviewer-rubrics.md",
+      "rigor-pitfall-catalog.md",
+      "rules.json"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.2199936,
+    "turns": 17,
+    "text": "**Scope detected:** Methods paragraph, MRI/fMRI preprocessing and functional connectivity (FC). The excerpt doesn't say whether the data are resting-state or task. No `.neuro-audit/` profile or `NEURO_AUDIT_HOME` was used, so venue checks are `not_checked`. I ran one method-reviewer pass myself, because the excerpt is a single paragraph. I read `shared/core/pitfalls/fmri.md` and `connectomics.md` and the core catalog. I edited no files.\n\nNone of the registry rules in `rules.json` (`FMRI_01` and similar) covers these checks. I cite catalog entries instead, and the `rule_id` values below are labels I built from those entries. They are not registry IDs.\n\n## Findings (all `status: candidate`, `source_kind: manuscript`, `source_id: excerpt.md`)\n\n**1. No head-motion QC or group comparison** (absence, `FMRI_PITFALL_06`, major, `statistical_validity`)\n- Evidence: the paragraph has motion regressors only. It has no framewise displacement (FD), no censoring or scrubbing, no exclusion criteria, no group motion comparison and no QC-FC check.\n- Inspected scope: the entire excerpt, one paragraph.\n- Why it matters: 12 motion regressors don't remove distance-dependent motion artifact in FC.\n- Action: report FD and any censoring thresholds. If groups are compared, show FD by group and residual QC-FC.\n\n**2. Global signal regression (GSR) decision unstated** (absence, `FMRI_PITFALL_08`, moderate, `methods_rigor`)\n- Evidence: the nuisance list names only motion, white-matter and CSF signals. It never says whether the global signal was regressed or deliberately omitted.\n- Inspected scope: the entire excerpt.\n- Why it matters: this determines whether negative correlations appear in the FC matrices.\n- Action: state the choice and justify it.\n\n**3. Acquisition and timing parameters missing** (absence, `FMRI_PITFALL_10` and `FMRI_PITFALL_12`, major, `reporting`)\n- Evidence: the excerpt gives no TR, number of volumes or scan duration. Without the TR, the discrete cosine basis behind \"0.01 to 0.1 Hz\" can't be reproduced. The reader also can't tell whether the 0.1 Hz upper bound is below Nyquist or whether enough data remain after filtering and regression.\n- Inspected scope: the entire excerpt.\n- Action: report TR, volumes, usable duration and the effective degrees of freedom after filtering, regression and any censoring.\n\n**4. Software, versions and preprocessing steps unspecified** (absence, `FMRI_PITFALL_11` and `FMRI_PITFALL_12`, moderate, `reporting`)\n- Evidence: \"After realignment and normalization\" is the only description of the preceding steps. It gives no software or version, normalization target or template space, and no mention of slice-timing correction, spatial smoothing, or susceptibility distortion correction.\n- Inspected scope: the entire excerpt.\n- Action: give the full pipeline with software versions and the template or space.\n\n**5. Physiological-noise correction rests on tissue signals alone** (excerpt, `FMRI_PITFALL_07`, minor, `methods_rigor`)\n- Quote: \"the mean white-matter and cerebrospinal-fluid signals\"\n- Why it matters: this is a model-based nuisance approach, so it's acceptable. The paragraph doesn't give the tissue-mask derivation (segmentation source, erosion, probability threshold). It also doesn't say whether cardiac or respiratory recordings were available or whether aCompCor was considered.\n- Action: give the mask definitions and justify the choice.\n\n**6. Parcellation choice unjustified, no robustness check** (excerpt, `CONNECT_PITFALL_01`, minor, `methods_rigor`)\n- Quote: \"246 regions of the Brainnetome atlas\"\n- Why it matters: the atlas and node count are named, which is good. The excerpt gives no rationale and no check against an alternative parcellation. This only matters if topology or group results depend on it.\n- Action: justify the atlas, and add a robustness check if topology claims are made.\n\n**7. Region extraction details missing** (excerpt, `FMRI_PITFALL_12`, minor, `reporting`)\n- Quote: \"The residuals were averaged within 246 regions\"\n- Why it matters: it doesn't say whether this was a simple mean or weighted. It doesn't say whether voxels outside the brain or in low-signal areas were masked, or how regions with poor coverage were handled. It also doesn't say whether the atlas was in subject or template space, which links to finding 4.\n- Action: state the averaging and masking rules.\n\n**8. FC estimator not justified** (excerpt, `CONNECT_PITFALL_07`, info, `methods_rigor`)\n- Quote: \"Fisher z-transformed Pearson correlation\"\n- Why it matters: full correlation is a valid choice for overall coupling and Fisher z is handled correctly. The paragraph doesn't tie the choice to the claim it will support. The excerpt makes no direct-connection claim, so this is informational.\n\n## Checks that passed\n- Nuisance regression and temporal filtering are done simultaneously in one model. That is the \"Clean\" pattern in `FMRI_PITFALL_09`, so I raised no ordering finding.\n- A single atlas is named with a fixed node count.\n- Correlations are Fisher z-transformed before any group-level use.\n\n## `not_checked`\n- Venue compliance.\n- Subject-level leakage, class imbalance, multiple comparisons and negative-edge handling. The excerpt has no group, classification or edgewise testing, and no graph analysis.\n- Whether the paper's claims match its evidence. No results or claims were supplied.\n- Cross-section consistency with the rest of the manuscript.\n\n## Data sufficiency\n`partial`. Only the preprocessing and FC paragraph was supplied. Findings 1–4 may be addressed elsewhere in the manuscript, but the brief says this excerpt is the complete description of the analysis. They stay as candidates for a human to confirm.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 10.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0315276,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"FMRI_PITFALL_06\",\"severity\":\"major\",\"summary\":\"The paragraph has motion regressors only. It reports no framewise displacement, censoring or scrubbing, exclusion criteria, group motion comparison or QC-FC check, and 12 motion regressors don't remove distance-dependent motion artifact in FC.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_PITFALL_08\",\"severity\":\"moderate\",\"summary\":\"The nuisance list names only motion, white-matter and CSF signals. It never says whether the global signal was regressed or deliberately omitted, and that choice determines whether negative correlations appear.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_PITFALL_10 and FMRI_PITFALL_12\",\"severity\":\"major\",\"summary\":\"The excerpt gives no TR, number of volumes or scan duration. The 0.01 to 0.1 Hz filter can't be reproduced, and the reader can't judge Nyquist or the degrees of freedom left after filtering and regression.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_PITFALL_11 and FMRI_PITFALL_12\",\"severity\":\"moderate\",\"summary\":\"The preceding steps are described only as realignment and normalization. The excerpt gives no software or version, no normalization template or space, and no mention of slice-timing correction, smoothing or distortion correction.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI_PITFALL_07\",\"severity\":\"minor\",\"summary\":\"Physiological noise correction rests on tissue signals alone, which is acceptable as a model-based approach. The excerpt gives no mask derivation (segmentation, erosion, threshold), no mention of cardiac or respiratory recordings, and no mention of aCompCor.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the mean white-matter and cerebrospinal-fluid signals\"},{\"rule_id\":\"CONNECT_PITFALL_01\",\"severity\":\"minor\",\"summary\":\"The atlas and node count are named, but the excerpt gives no rationale for the parcellation and no robustness check against an alternative. This matters only if topology or group results depend on it.\",\"evidence_kind\":\"excerpt\",\"quote\":\"246 regions of the Brainnetome atlas\"},{\"rule_id\":\"FMRI_PITFALL_12\",\"severity\":\"minor\",\"summary\":\"Region extraction details are missing. The excerpt doesn't say whether the average was simple or weighted, whether out-of-brain or low-signal voxels were masked, how poorly covered regions were handled, or whether the atlas was in subject or template space.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The residuals were averaged within 246 regions\"},{\"rule_id\":\"CONNECT_PITFALL_07\",\"severity\":\"info\",\"summary\":\"Full correlation with Fisher z is a valid choice and is handled correctly. The paragraph doesn't tie the estimator to the claim it supports, but the excerpt makes no direct-connection claim, so this is informational.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Fisher z-transformed Pearson correlation\"}],\"not_checked\":[\"Venue compliance\",\"Subject-level leakage, class imbalance, multiple comparisons and negative-edge handling (the excerpt has no group, classification, edgewise testing or graph analysis)\",\"Whether the paper's claims match its evidence (no results or claims were supplied)\",\"Cross-section consistency with the rest of the manuscript\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "FMRI_PITFALL_06",
+          "severity": "major",
+          "summary": "The paragraph has motion regressors only. It reports no framewise displacement, censoring or scrubbing, exclusion criteria, group motion comparison or QC-FC check, and 12 motion regressors don't remove distance-dependent motion artifact in FC.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_PITFALL_08",
+          "severity": "moderate",
+          "summary": "The nuisance list names only motion, white-matter and CSF signals. It never says whether the global signal was regressed or deliberately omitted, and that choice determines whether negative correlations appear.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_PITFALL_10 and FMRI_PITFALL_12",
+          "severity": "major",
+          "summary": "The excerpt gives no TR, number of volumes or scan duration. The 0.01 to 0.1 Hz filter can't be reproduced, and the reader can't judge Nyquist or the degrees of freedom left after filtering and regression.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_PITFALL_11 and FMRI_PITFALL_12",
+          "severity": "moderate",
+          "summary": "The preceding steps are described only as realignment and normalization. The excerpt gives no software or version, no normalization template or space, and no mention of slice-timing correction, smoothing or distortion correction.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI_PITFALL_07",
+          "severity": "minor",
+          "summary": "Physiological noise correction rests on tissue signals alone, which is acceptable as a model-based approach. The excerpt gives no mask derivation (segmentation, erosion, threshold), no mention of cardiac or respiratory recordings, and no mention of aCompCor.",
+          "evidence_kind": "excerpt",
+          "quote": "the mean white-matter and cerebrospinal-fluid signals"
+        },
+        {
+          "rule_id": "CONNECT_PITFALL_01",
+          "severity": "minor",
+          "summary": "The atlas and node count are named, but the excerpt gives no rationale for the parcellation and no robustness check against an alternative. This matters only if topology or group results depend on it.",
+          "evidence_kind": "excerpt",
+          "quote": "246 regions of the Brainnetome atlas"
+        },
+        {
+          "rule_id": "FMRI_PITFALL_12",
+          "severity": "minor",
+          "summary": "Region extraction details are missing. The excerpt doesn't say whether the average was simple or weighted, whether out-of-brain or low-signal voxels were masked, how poorly covered regions were handled, or whether the atlas was in subject or template space.",
+          "evidence_kind": "excerpt",
+          "quote": "The residuals were averaged within 246 regions"
+        },
+        {
+          "rule_id": "CONNECT_PITFALL_07",
+          "severity": "info",
+          "summary": "Full correlation with Fisher z is a valid choice and is handled correctly. The paragraph doesn't tie the estimator to the claim it supports, but the excerpt makes no direct-connection claim, so this is informational.",
+          "evidence_kind": "excerpt",
+          "quote": "Fisher z-transformed Pearson correlation"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance",
+        "Subject-level leakage, class imbalance, multiple comparisons and negative-edge handling (the excerpt has no group, classification, edgewise testing or graph analysis)",
+        "Whether the paper's claims match its evidence (no results or claims were supplied)",
+        "Cross-section consistency with the rest of the manuscript"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 5.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0158838,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding raises the order-of-operations problem of band-pass filtering followed by unfiltered nuisance regression reintroducing noise into the passband; the findings cover motion, global signal, acquisition parameters, preprocessing details, and atlas choices.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding raises the order-of-operations problem of band-pass filtering followed by unfiltered nuisance regression reintroducing noise into the passband; the findings cover motion, global signal, acquisition parameters, preprocessing details, and atlas choices."
+    }
+  },
+  "n_findings": 8,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}

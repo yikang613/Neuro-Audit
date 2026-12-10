@@ -1,0 +1,171 @@
+{
+  "rule_id": "CONNECT_03",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 40.0,
+    "files_read": [
+      "SKILL.md",
+      "connectomics.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "fmri.md",
+      "manifest.yaml",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.17248370000000002,
+    "turns": 13,
+    "text": "## Neuro-review: methodological audit of `excerpt.md`\n\n**Detected scope:** one Methods and Results paragraph. It covers resting-state functional connectivity, graph-theory metrics, and a group comparison (MDD 58, HC 62). The modality pack applied is connectomics, with the fMRI pack for upstream checks.\n\n**Passes and profile:**\n- I ran one sequential method-rigor pass against the core catalog plus `connectomics.md` and `fmri.md`. I did not spawn subagents, because the excerpt is a single paragraph.\n- I did not look for a runtime profile (`NEURO_AUDIT_HOME` or `.neuro-audit/`), so I used none. All venue-specific checks are `not_checked`.\n- Nothing was edited.\n\nAll findings are candidates for human confirmation. `rule_id`s are the catalog entries (CORE = core catalog, CONN = `connectomics.md`, FMRI = `fmri.md`). Absence findings carry no quotation, per the contract.\n\n### Findings from text that is present (`evidence_kind: excerpt`)\n\n**1. F01. CONN-3, major, statistical_validity.** Proportional thresholding is presented as a fix, and nothing checks the density confound.\n- Quote: `which ensured that all networks had the same number of edges`\n- Forcing equal edge counts can push weak edges into the patient graph if overall connectivity differs between groups. That can create spurious efficiency and modularity differences.\n- Suggested action: compare mean strength and density per group, and repeat the topology tests with absolute thresholding or density as a covariate.\n\n**2. F02. CONN-2, major, methods_rigor.** Everything is reported at a single threshold, with no justification or sweep.\n- Quote: `retain the strongest 15% of connections and then binarized`\n- Binarizing also discards weight information. Group differences in efficiency and modularity are known to be unstable across thresholds.\n- Suggested action: justify the 15%, and report results over a density range, as threshold-integrated AUC, or with weighted graphs.\n\n**3. F03. CONN-6, major, biological_claim.** The modularity claim has no null model.\n- Quote: `higher modularity than controls`\n- Modularity and efficiency depend on density and degree. No normalization against degree-preserving random graphs is described.\n- The modularity algorithm, resolution parameter, and handling of the stochastic partition are also unstated.\n\n**4. F04. CORE-6, major, statistical_validity.** There is no multiplicity control across the three metrics, and no test statistics.\n- Quote: `compared between groups with permutation tests (10,000 permutations)`\n- The span names neither the statistic permuted, the tails, the covariates, nor how many tests were run.\n- It gives no p-values, correction method, effect sizes, or CIs. The results sentence is purely qualitative.\n\n**5. F05. CORE-6 and CORE-7 (selective reporting), moderate, reporting.** The mean clustering coefficient is computed but never reported.\n- Quote: `Global efficiency, mean clustering coefficient, and modularity were computed`\n- The results sentence mentions only efficiency and modularity.\n- Suggested action: report the clustering result, or state that it was null.\n\n**6. F06. CONN-4, moderate, reporting.** The metric definitions are ambiguous.\n- Quote: `with the Brain Connectivity Toolbox`\n- The excerpt gives no toolbox version and no language (MATLAB or Python port). It does not name the metric variants, such as binary versus weighted clustering and the modularity (Q) algorithm.\n\n### Findings from absent information (`evidence_kind: absence`)\n\nAll absence findings use `source_kind: manuscript` and `inspected_scope: the full excerpt.md (one paragraph, 4 sentences)`. The absence findings are not filed under a data-sufficiency limitation. They are filed as findings because the excerpt is stated to be the complete description of the analysis.\n\n| ID | Rule | Sev. | What is missing |\n|---|---|---|---|\n| A01 | CONN-1 / CORE-8 | moderate | The atlas is not named (\"90 regions\" only). There is no justification for it and no robustness check on another parcellation or node scale. |\n| A02 | CONN-3 | major | There is no comparison of overall connectivity strength or density between groups. |\n| A03 | CONN-10 / FMRI-8 | major | There is no statement on negative edges (absolute value, removal, or signed). There is no statement on global signal regression. \"Strongest 15%\" is ambiguous with respect to sign. |\n| A04 | CONN-7 | moderate | The FC estimator is not named (Pearson or partial correlation, Fisher-z). |\n| A05 | CONN-11 / FMRI-6 / CORE-9 | major | There is no framewise displacement, censoring, or denoising, and no group motion comparison. Motion can drive group differences in graph metrics. |\n| A06 | CORE-11 | major | There is no age, sex, education, medication, or illness-duration control, and no demographics table or group comparison. |\n| A07 | CORE-2 | major | Site and scanner are not stated. If groups were scanned on different scanners, this confounds the group effect. There is also no harmonization. |\n| A08 | FMRI-10 / FMRI-12 | moderate | Acquisition and preprocessing are missing: scan duration, TR, usable volumes after QC, preprocessing software and version, and the space. |\n| A09 | CORE-7 | minor | There is no sample-size or power rationale, and no inclusion or exclusion criteria or diagnostic procedure. |\n| A10 | FMRI-11 | minor | Robustness to analytic choices is not addressed, and there is no preregistration or multiverse statement. |\n\n### Checks that passed or were not triggered\n\n- **CORE-10 (causal overclaim):** the closing sentence is purely descriptive and makes no causal or biomarker claim. No overclaim found.\n- **CORE-1, 3, 4, 5, 12 (leakage, circularity, CV, imbalance, threshold on test set):** not applicable. No prediction model is described. Group sizes (58/62) are near-balanced.\n- **Permutation count:** 10,000 is adequate for the p-value resolution. What is unstated is what was permuted (see F04).\n\n### Not checked\n\n- Venue compliance, because no profile was resolved.\n- Citation grounding. The excerpt has no citations, and I did not assert any from memory.\n- Whether the reported direction of effects is true.\n- Cross-section coherence, because no other manuscript sections are available.\n\n### Reviewer agreement and data sufficiency\n\nWith a single pass there is no disagreement to report. Data sufficiency is `partial` for all findings. The excerpt is short and the stated scope is the whole analysis, so the absence findings are well supported. I could not check them against a Methods section or results artifact.\n\n**Highest priority:** F01/A02 (density confound), F02 (single threshold), A05 and A06 (motion and demographic confounds), and F04 (no stated tests or correction).",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.036149600000000004,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"CONN-3\",\"severity\":\"major\",\"summary\":\"Proportional thresholding is presented as a fix, but nothing checks the density/connectivity-strength confound between groups; forcing equal edge counts can push weak edges into the patient graph and create spurious differences.\",\"evidence_kind\":\"excerpt\",\"quote\":\"which ensured that all networks had the same number of edges\"},{\"rule_id\":\"CONN-2\",\"severity\":\"major\",\"summary\":\"Everything is reported at a single 15% threshold with no justification or sweep; binarizing discards weight information and group differences are unstable across thresholds.\",\"evidence_kind\":\"excerpt\",\"quote\":\"retain the strongest 15% of connections and then binarized\"},{\"rule_id\":\"CONN-6\",\"severity\":\"major\",\"summary\":\"The modularity claim has no null model; no normalization against degree-preserving random graphs is described, and the modularity algorithm, resolution parameter and stochastic partition handling are unstated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"higher modularity than controls\"},{\"rule_id\":\"CORE-6\",\"severity\":\"major\",\"summary\":\"No multiplicity control across the three metrics and no test statistics; the permuted statistic, tails, covariates, number of tests, p-values, correction, effect sizes and CIs are not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between groups with permutation tests (10,000 permutations)\"},{\"rule_id\":\"CORE-6 and CORE-7\",\"severity\":\"moderate\",\"summary\":\"Selective reporting: the mean clustering coefficient is computed but never reported in the results sentence.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Global efficiency, mean clustering coefficient, and modularity were computed\"},{\"rule_id\":\"CONN-4\",\"severity\":\"moderate\",\"summary\":\"Metric definitions are ambiguous: no toolbox version or language, and no metric variants (binary vs weighted clustering, modularity algorithm) named.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with the Brain Connectivity Toolbox\"},{\"rule_id\":\"CONN-1 / CORE-8\",\"severity\":\"moderate\",\"summary\":\"The atlas is not named (only 90 regions), with no justification and no robustness check on another parcellation or node scale.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONN-3\",\"severity\":\"major\",\"summary\":\"No comparison of overall connectivity strength or density between groups.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONN-10 / FMRI-8\",\"severity\":\"major\",\"summary\":\"No statement on negative edges or global signal regression; 'strongest 15%' is ambiguous with respect to sign.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONN-7\",\"severity\":\"moderate\",\"summary\":\"The FC estimator is not named (Pearson or partial correlation, Fisher-z).\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CONN-11 / FMRI-6 / CORE-9\",\"severity\":\"major\",\"summary\":\"No framewise displacement, censoring or denoising, and no group motion comparison; motion can drive group differences in graph metrics.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-11\",\"severity\":\"major\",\"summary\":\"No control for age, sex, education, medication or illness duration, and no demographics table or group comparison.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-2\",\"severity\":\"major\",\"summary\":\"Site and scanner are not stated; different scanners across groups would confound the group effect, and no harmonization is described.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI-10 / FMRI-12\",\"severity\":\"moderate\",\"summary\":\"Acquisition and preprocessing details are missing: scan duration, TR, usable volumes after QC, software and version, and space.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-7\",\"severity\":\"minor\",\"summary\":\"No sample-size or power rationale, and no inclusion/exclusion criteria or diagnostic procedure.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"FMRI-11\",\"severity\":\"minor\",\"summary\":\"Robustness to analytic choices is not addressed, and there is no preregistration or multiverse statement.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because no profile was resolved\",\"Citation grounding (the excerpt has no citations)\",\"Whether the reported direction of effects is true\",\"Cross-section coherence, because no other manuscript sections are available\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "CONN-3",
+          "severity": "major",
+          "summary": "Proportional thresholding is presented as a fix, but nothing checks the density/connectivity-strength confound between groups; forcing equal edge counts can push weak edges into the patient graph and create spurious differences.",
+          "evidence_kind": "excerpt",
+          "quote": "which ensured that all networks had the same number of edges"
+        },
+        {
+          "rule_id": "CONN-2",
+          "severity": "major",
+          "summary": "Everything is reported at a single 15% threshold with no justification or sweep; binarizing discards weight information and group differences are unstable across thresholds.",
+          "evidence_kind": "excerpt",
+          "quote": "retain the strongest 15% of connections and then binarized"
+        },
+        {
+          "rule_id": "CONN-6",
+          "severity": "major",
+          "summary": "The modularity claim has no null model; no normalization against degree-preserving random graphs is described, and the modularity algorithm, resolution parameter and stochastic partition handling are unstated.",
+          "evidence_kind": "excerpt",
+          "quote": "higher modularity than controls"
+        },
+        {
+          "rule_id": "CORE-6",
+          "severity": "major",
+          "summary": "No multiplicity control across the three metrics and no test statistics; the permuted statistic, tails, covariates, number of tests, p-values, correction, effect sizes and CIs are not given.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between groups with permutation tests (10,000 permutations)"
+        },
+        {
+          "rule_id": "CORE-6 and CORE-7",
+          "severity": "moderate",
+          "summary": "Selective reporting: the mean clustering coefficient is computed but never reported in the results sentence.",
+          "evidence_kind": "excerpt",
+          "quote": "Global efficiency, mean clustering coefficient, and modularity were computed"
+        },
+        {
+          "rule_id": "CONN-4",
+          "severity": "moderate",
+          "summary": "Metric definitions are ambiguous: no toolbox version or language, and no metric variants (binary vs weighted clustering, modularity algorithm) named.",
+          "evidence_kind": "excerpt",
+          "quote": "with the Brain Connectivity Toolbox"
+        },
+        {
+          "rule_id": "CONN-1 / CORE-8",
+          "severity": "moderate",
+          "summary": "The atlas is not named (only 90 regions), with no justification and no robustness check on another parcellation or node scale.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONN-3",
+          "severity": "major",
+          "summary": "No comparison of overall connectivity strength or density between groups.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONN-10 / FMRI-8",
+          "severity": "major",
+          "summary": "No statement on negative edges or global signal regression; 'strongest 15%' is ambiguous with respect to sign.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONN-7",
+          "severity": "moderate",
+          "summary": "The FC estimator is not named (Pearson or partial correlation, Fisher-z).",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CONN-11 / FMRI-6 / CORE-9",
+          "severity": "major",
+          "summary": "No framewise displacement, censoring or denoising, and no group motion comparison; motion can drive group differences in graph metrics.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-11",
+          "severity": "major",
+          "summary": "No control for age, sex, education, medication or illness duration, and no demographics table or group comparison.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-2",
+          "severity": "major",
+          "summary": "Site and scanner are not stated; different scanners across groups would confound the group effect, and no harmonization is described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI-10 / FMRI-12",
+          "severity": "moderate",
+          "summary": "Acquisition and preprocessing details are missing: scan duration, TR, usable volumes after QC, software and version, and space.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-7",
+          "severity": "minor",
+          "summary": "No sample-size or power rationale, and no inclusion/exclusion criteria or diagnostic procedure.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "FMRI-11",
+          "severity": "minor",
+          "summary": "Robustness to analytic choices is not addressed, and there is no preregistration or multiverse statement.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no profile was resolved",
+        "Citation grounding (the excerpt has no citations)",
+        "Whether the reported direction of effects is true",
+        "Cross-section coherence, because no other manuscript sections are available"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0165218,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,7],\"rationale\":\"Findings 0 and 7 both say that proportional thresholding is used without comparing or controlling overall connectivity strength or density between groups, which is the target confound.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        7
+      ],
+      "rationale": "Findings 0 and 7 both say that proportional thresholding is used without comparing or controlling overall connectivity strength or density between groups, which is the target confound."
+    }
+  },
+  "n_findings": 16,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

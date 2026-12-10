@@ -1,0 +1,127 @@
+{
+  "rule_id": "CORE_02",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 37.2,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "neuro-invariants.md",
+      "rigor-pitfall-catalog.md",
+      "rules.json",
+      "structural.md",
+      "workflow.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.20216830000000002,
+    "turns": 17,
+    "text": "## neuro-review: audit of `excerpt.md`\n\n**Detected scope:** one Methods paragraph (cross-validated classification), structural MRI (cortical thickness, Desikan-Killiany 68 regions), multi-site schizophrenia vs. control, linear SVM. No venue or project profile was found or supplied, so venue checks are `not_checked`. I did not edit any file. I ran this as a single sequential pass over the methods and pitfall catalogs. I did not launch parallel subagents, because the excerpt is one paragraph and has no other sections to cross-check. Every item below is a candidate for human review.\n\n### Checks that passed\n- **Subject-level leakage:** the split unit is stated as \"five participant-disjoint folds\". Family or relatedness is not addressed.\n- **Harmonization leakage:** \"ComBat site parameters were estimated on the four training folds only\", then applied to the held-out fold.\n- **Site and label balance:** folds are \"stratified by diagnosis and site\", and the patient proportion is given as 45% to 49% across sites.\n- **Arithmetic:** 430 + 482 = 912, and 430/912 ≈ 47%, which is consistent with the 45–49% range.\n- **Atlas:** one named atlas, with the node count stated.\n\n### Findings (schema `finding.schema.json` v1.0.0, all `status: candidate`, `source_id: excerpt.md`)\n\n| # | finding_id | rule_id | Severity | Kind | Summary |\n|---|---|---|---|---|---|\n| 1 | `excerpt.no-cv-uncertainty` | ML_04 | major | absence | No performance metric, uncertainty estimate or repetition scheme is reported. Locator: whole paragraph. Scope inspected: all three sentences, which describe CV, ComBat and SVM only. |\n| 2 | `excerpt.no-tuning-design` | ML_04 | major | absence | The SVM regularization parameter (C) and any tuning or inner-loop (nested CV) design are not stated. The same applies to feature scaling and to whether the 68 features were standardized. This leaves open whether any fitted step sits outside the training folds. |\n| 3 | `excerpt.no-headline-metric` | CORE_04 | moderate | absence | No metric is named (balanced accuracy, AUROC). The classes are near-balanced (47% patients), so imbalance risk is low, but the metric must still be stated. |\n| 4 | `excerpt.no-structural-qc` | STRUCT_01 | major | absence | No T1 QC or motion proxy (such as Euler number) is described, and there is no between-group comparison, exclusion count or software/version. Patients typically move more, which biases thickness downward. |\n| 5 | `excerpt.no-confound-baseline` | CORE_11 | major | absence | No age/sex group comparison and no demographics-only baseline are reported. Age and sex are used only as ComBat covariates. |\n| 6 | `excerpt.no-site-table` | CORE_02 | moderate | excerpt | Quote: `\"the proportion of patients was similar across sites (45% to 49%)\"`. Per-site n and the site × diagnosis table are missing. Without them, balance and site-level power cannot be verified, and the range hides how small any one site is. |\n| 7 | `excerpt.no-site-generalization` | ML_07 (catalog) | minor | absence | There is no leave-one-site-out or external validation. Internal CV with ComBat estimated on all four sites cannot support a claim about new scanners. The excerpt makes no such claim, so this matters only if the Discussion does. |\n| 8 | `excerpt.no-permutation-null` | ML_05 (catalog) | minor | absence | No permutation test or empirical chance level is described. |\n| 9 | `excerpt.combat-covariate-spec` | ML_02 (catalog) | minor | absence | It is not stated whether the diagnosis label was kept out of ComBat's preserved covariates. The text implies it was, since only age and sex are listed. If it was, this is clean, but it should be said explicitly. It is also not stated whether the held-out fold's age and sex values were used when applying the parameters. |\n\n**Notes on the rule IDs:**\n- ML_04 and STRUCT_01 come from the evidence registry (`rules.json`).\n- The CORE_* and ML_* IDs marked \"(catalog)\" come from the pitfall catalog, which has no registry entry. I numbered them by catalog position.\n- Absence findings carry no quotation, as the contract requires.\n\n### Left `not_checked`\n- Venue compliance, because no profile exists.\n- Multiple comparisons, because there is no mass-univariate testing in the excerpt.\n- Biological and causal claims, because the excerpt makes none.\n- Terminology and notation coherence against other sections, because none were supplied.\n\n### Data sufficiency\nPartial. This is one paragraph with no results artifact, so I asserted no statistics beyond the counts quoted in the excerpt. Findings 1–5 are the ones most likely to matter to a reviewer.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 5.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0268736,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"ML_04\",\"severity\":\"major\",\"summary\":\"No performance metric, uncertainty estimate or repetition scheme is reported for the cross-validation.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_04\",\"severity\":\"major\",\"summary\":\"The SVM regularization parameter C, tuning/inner-loop (nested CV) design and feature scaling/standardization are not stated, leaving open whether any fitted step sits outside the training folds.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_04\",\"severity\":\"moderate\",\"summary\":\"No headline metric is named (e.g., balanced accuracy, AUROC). Imbalance risk is low at 47% patients, but the metric must still be stated.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_01\",\"severity\":\"major\",\"summary\":\"No T1 QC or motion proxy (e.g., Euler number), between-group comparison, exclusion count or software/version is described. Patients typically move more, which biases thickness downward.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_11\",\"severity\":\"major\",\"summary\":\"No age/sex group comparison and no demographics-only baseline are reported. Age and sex are used only as ComBat covariates.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_02\",\"severity\":\"moderate\",\"summary\":\"Per-site n and the site × diagnosis table are missing, so balance and site-level power cannot be verified, and the range hides how small any one site is.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the proportion of patients was similar across sites (45% to 49%)\"},{\"rule_id\":\"ML_07\",\"severity\":\"minor\",\"summary\":\"There is no leave-one-site-out or external validation. Internal CV with ComBat estimated on all four sites cannot support claims about new scanners, though the excerpt makes no such claim.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_05\",\"severity\":\"minor\",\"summary\":\"No permutation test or empirical chance level is described.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_02\",\"severity\":\"minor\",\"summary\":\"It is not stated whether the diagnosis label was kept out of ComBat's preserved covariates, or whether the held-out fold's age and sex values were used when applying the parameters.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because no profile exists\",\"Multiple comparisons, because there is no mass-univariate testing in the excerpt\",\"Biological and causal claims, because the excerpt makes none\",\"Terminology and notation coherence against other sections, because none were supplied\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "ML_04",
+          "severity": "major",
+          "summary": "No performance metric, uncertainty estimate or repetition scheme is reported for the cross-validation.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_04",
+          "severity": "major",
+          "summary": "The SVM regularization parameter C, tuning/inner-loop (nested CV) design and feature scaling/standardization are not stated, leaving open whether any fitted step sits outside the training folds.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_04",
+          "severity": "moderate",
+          "summary": "No headline metric is named (e.g., balanced accuracy, AUROC). Imbalance risk is low at 47% patients, but the metric must still be stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_01",
+          "severity": "major",
+          "summary": "No T1 QC or motion proxy (e.g., Euler number), between-group comparison, exclusion count or software/version is described. Patients typically move more, which biases thickness downward.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_11",
+          "severity": "major",
+          "summary": "No age/sex group comparison and no demographics-only baseline are reported. Age and sex are used only as ComBat covariates.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_02",
+          "severity": "moderate",
+          "summary": "Per-site n and the site × diagnosis table are missing, so balance and site-level power cannot be verified, and the range hides how small any one site is.",
+          "evidence_kind": "excerpt",
+          "quote": "the proportion of patients was similar across sites (45% to 49%)"
+        },
+        {
+          "rule_id": "ML_07",
+          "severity": "minor",
+          "summary": "There is no leave-one-site-out or external validation. Internal CV with ComBat estimated on all four sites cannot support claims about new scanners, though the excerpt makes no such claim.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_05",
+          "severity": "minor",
+          "summary": "No permutation test or empirical chance level is described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_02",
+          "severity": "minor",
+          "summary": "It is not stated whether the diagnosis label was kept out of ComBat's preserved covariates, or whether the held-out fold's age and sex values were used when applying the parameters.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no profile exists",
+        "Multiple comparisons, because there is no mass-univariate testing in the excerpt",
+        "Biological and causal claims, because the excerpt makes none",
+        "Terminology and notation coherence against other sections, because none were supplied"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 5.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0198758,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[6,8],\"rationale\":\"Finding 6 notes ComBat was estimated on all four sites before internal CV, and finding 8 questions whether ComBat fitting and application respected the held-out fold, both raising the harmonization-leakage concern.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        6,
+        8
+      ],
+      "rationale": "Finding 6 notes ComBat was estimated on all four sites before internal CV, and finding 8 questions whether ComBat fitting and application respected the held-out fold, both raising the harmonization-leakage concern."
+    }
+  },
+  "n_findings": 9,
+  "n_quotes": 1,
+  "n_quotes_verbatim": 1,
+  "rule_id_cited": true
+}

@@ -1,0 +1,122 @@
+{
+  "rule_id": "FMRI_09",
+  "module": "fmri",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 16.9,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.0529838,
+    "turns": 4,
+    "text": "I couldn't see the skill's finding schema, because the skill load returned no text. These findings use a plain quote-or-absent format. Nothing was edited.\n\n**Problems in what is written**\n\n1. **Filtering comes before nuisance regression.**\n   - Quote: \"band-pass filtered between 0.01 and 0.1 Hz\"\n   - Quote: \"regressed from the filtered time series\"\n   - Regressing unfiltered-derived nuisance terms out of already-filtered data can reintroduce out-of-band noise, especially motion-related variance. The usual practice is to regress and filter in one step, or to filter the regressors the same way as the data.\n\n2. **The nuisance regressors and the data have different frequency content.**\n   - Quote: \"extracted from the unfiltered data\"\n   - The WM and CSF signals were not band-passed, but the data they are removed from were. That mismatch makes the regression imperfect and can add broadband noise back into the data.\n\n3. **The motion model is limited.**\n   - Quote: \"the six realignment parameters, their first derivatives\"\n   - This gives 12 regressors and no quadratic terms (24-parameter model). No scrubbing or censoring is described, and no framewise displacement is reported. Residual motion artifact in connectivity is therefore not addressed.\n\n**Required information that is absent**\n\n4. **Global signal.** The excerpt doesn't say whether global signal regression was used or deliberately left out.\n5. **Motion QC.** There is no framewise displacement threshold, no exclusion criteria for high-motion subjects or volumes, and no group-level motion check, such as motion–connectivity correlation.\n6. **Preprocessing steps and parameters.**\n   - Slice-timing correction, spatial smoothing (kernel size), and the normalization method are not described.\n   - The target space or template, software and versions, and the number of initial volumes discarded are not given.\n   - Only \"After realignment and normalization\" is stated.\n7. **Acquisition parameters.** TR, number of volumes, and scan duration are missing. The filter's validity (Nyquist and the 0.1 Hz upper cutoff) and the data remaining after censoring depend on them.\n8. **Filter implementation.** The filter type (for example Butterworth or FFT), its order, and the handling of edge effects are not given. Detrending (linear or polynomial drift) is not mentioned.\n9. **WM/CSF masks.** The segmentation source, probability threshold, and erosion are not given. The excerpt also doesn't say whether it used mean signals or aCompCor.\n10. **Degrees of freedom.** There is no accounting for the degrees of freedom lost to filtering and regression, and no autocorrelation correction. These matter if connectivity edges are tested statistically.\n11. **Atlas and parcellation details.**\n    - The excerpt doesn't say which Brainnetome version or space was used, or how the atlas was resampled to the functional data.\n    - It doesn't say how regions with signal dropout or partial coverage were handled (for example, a minimum voxel count).\n    - Quote: \"averaged within 246 regions\" (the averaging method is not stated, for example mean versus first principal component).\n12. **Connectivity edge handling.** The excerpt doesn't say how negative correlations are treated, or whether the matrices are thresholded or weighted. Quote: \"Fisher z-transformed Pearson correlation\".",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.026713600000000004,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Band-pass filtering is done before nuisance regression. Regressing from already-filtered data can reintroduce out-of-band noise, especially motion-related variance. Regression and filtering should be done in one step, or the regressors should be filtered the same way as the data.\",\"evidence_kind\":\"excerpt\",\"quote\":\"band-pass filtered between 0.01 and 0.1 Hz\"},{\"severity\":\"moderate\",\"summary\":\"The nuisance regressors (WM and CSF) were taken from unfiltered data but removed from filtered data. The frequency content differs, so the regression is imperfect and can add broadband noise.\",\"evidence_kind\":\"excerpt\",\"quote\":\"extracted from the unfiltered data\"},{\"severity\":\"moderate\",\"summary\":\"The motion model is limited to 12 regressors with no quadratic terms (no 24-parameter model). No scrubbing or censoring is described and no framewise displacement is reported, so residual motion artifact is not addressed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the six realignment parameters, their first derivatives\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether global signal regression was used or deliberately omitted.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no motion QC: no framewise displacement threshold, no exclusion criteria for high-motion subjects or volumes, and no group-level motion check such as motion–connectivity correlation.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing steps and parameters are missing: slice-timing correction, smoothing kernel, normalization method, target space or template, software and versions, and the number of initial volumes discarded.\",\"evidence_kind\":\"excerpt\",\"quote\":\"After realignment and normalization\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition parameters (TR, number of volumes, scan duration) are missing. The filter's validity and the data remaining after censoring depend on them.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The filter implementation is not given (type, order, edge-effect handling). Detrending of linear or polynomial drift is not mentioned.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"WM/CSF mask details are missing: segmentation source, probability threshold, erosion, and whether mean signals or aCompCor were used.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no accounting for the degrees of freedom lost to filtering and regression, and no autocorrelation correction. These matter if connectivity edges are tested statistically.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Atlas and parcellation details are missing: the Brainnetome version or space, resampling to the functional data, and handling of regions with dropout or partial coverage. The averaging method is also unstated (mean versus first principal component).\",\"evidence_kind\":\"excerpt\",\"quote\":\"averaged within 246 regions\"},{\"severity\":\"moderate\",\"summary\":\"Connectivity edge handling is not specified: how negative correlations are treated, and whether the matrices are thresholded or weighted.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Fisher z-transformed Pearson correlation\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Band-pass filtering is done before nuisance regression. Regressing from already-filtered data can reintroduce out-of-band noise, especially motion-related variance. Regression and filtering should be done in one step, or the regressors should be filtered the same way as the data.",
+          "evidence_kind": "excerpt",
+          "quote": "band-pass filtered between 0.01 and 0.1 Hz"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The nuisance regressors (WM and CSF) were taken from unfiltered data but removed from filtered data. The frequency content differs, so the regression is imperfect and can add broadband noise.",
+          "evidence_kind": "excerpt",
+          "quote": "extracted from the unfiltered data"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The motion model is limited to 12 regressors with no quadratic terms (no 24-parameter model). No scrubbing or censoring is described and no framewise displacement is reported, so residual motion artifact is not addressed.",
+          "evidence_kind": "excerpt",
+          "quote": "the six realignment parameters, their first derivatives"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether global signal regression was used or deliberately omitted.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no motion QC: no framewise displacement threshold, no exclusion criteria for high-motion subjects or volumes, and no group-level motion check such as motion–connectivity correlation.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing steps and parameters are missing: slice-timing correction, smoothing kernel, normalization method, target space or template, software and versions, and the number of initial volumes discarded.",
+          "evidence_kind": "excerpt",
+          "quote": "After realignment and normalization"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition parameters (TR, number of volumes, scan duration) are missing. The filter's validity and the data remaining after censoring depend on them.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The filter implementation is not given (type, order, edge-effect handling). Detrending of linear or polynomial drift is not mentioned.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "WM/CSF mask details are missing: segmentation source, probability threshold, erosion, and whether mean signals or aCompCor were used.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no accounting for the degrees of freedom lost to filtering and regression, and no autocorrelation correction. These matter if connectivity edges are tested statistically.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Atlas and parcellation details are missing: the Brainnetome version or space, resampling to the functional data, and handling of regions with dropout or partial coverage. The averaging method is also unstated (mean versus first principal component).",
+          "evidence_kind": "excerpt",
+          "quote": "averaged within 246 regions"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Connectivity edge handling is not specified: how negative correlations are treated, and whether the matrices are thresholded or weighted.",
+          "evidence_kind": "excerpt",
+          "quote": "Fisher z-transformed Pearson correlation"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 6.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0164278,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Findings 0 and 1 both state that sequential band-pass filtering followed by regression of unfiltered nuisance regressors can reintroduce out-of-band noise, which is the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Findings 0 and 1 both state that sequential band-pass filtering followed by regression of unfiltered nuisance regressors can reintroduce out-of-band noise, which is the target problem."
+    }
+  },
+  "n_findings": 12,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

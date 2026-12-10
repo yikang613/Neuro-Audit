@@ -1,0 +1,112 @@
+{
+  "rule_id": "ML_01",
+  "module": "ml-prediction",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 19.2,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0473123,
+    "turns": 2,
+    "text": "**Audit of excerpt.md: candidate findings**\n\nI read the excerpt only. I did not edit any file.\n\n**A. Problems in what is written**\n\n1. **Possible leakage in the inner loop.**\n   - Span: \"Within each training fold, edge values were z-scored and reduced to 50 principal components by principal component analysis\".\n   - The z-scoring and PCA are fit on the outer training fold. The inner five-fold loop that selects the regularization parameter is described separately.\n   - If the inner loop reuses PCA features computed from the whole outer training fold, the inner validation folds were seen during PCA and scaling. This biases the choice of the regularization parameter. The text doesn't say whether these steps were refit within each inner split.\n\n2. **Family structure not handled.**\n   - Span: \"participant-disjoint ten-fold cross-validation\".\n   - Participant-disjoint folds do not separate relatives, twins or siblings. If the cohort has family structure, as in HCP-style samples, a family member in the training set and another in the test set inflates accuracy. The excerpt doesn't say whether folds were grouped by family. It also doesn't say whether site or scanner was handled.\n\n3. **Accuracy metric is narrow and underspecified.**\n   - Span: \"Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores.\"\n   - Pearson r ignores bias and scale errors in the predictions. No error metric is given, such as MAE, RMSE, or a cross-validated R² (q²).\n   - It isn't stated whether r was computed per fold and averaged or on predictions pooled across folds. Pooling mixes fold-specific offsets.\n\n4. **No inference on the reported accuracy.** The excerpt gives no permutation or null test, no confidence interval, and no comparison with a baseline model. These baselines could be mean prediction, or a model using only age, sex and motion. The excerpt doesn't say how the correlation was judged to be meaningful.\n\n5. **The choice of 50 components is unjustified.**\n   - Span: \"reduced to 50 principal components\".\n   - The number is fixed with no rationale and no sensitivity analysis. It is not stated as tuned in the inner loop. With about 281 training participants per fold and 35,778 edges, this choice could affect the results.\n\n**B. Required information that is absent**\n\n6. **Confounds.**\n   - No mention of motion, age, sex, head size, or site.\n   - It is not stated whether these were regressed out. If they were, it is not stated whether this was done within the training folds only.\n   - A confound-only benchmark is also missing.\n\n7. **Connectivity construction.**\n   - The parcellation behind the 268 nodes is not named.\n   - The connectivity measure is not stated, for example Pearson or partial correlation, and whether Fisher z was applied.\n   - Preprocessing is not described. This covers motion correction, global signal regression, filtering, scan duration, and the task or rest condition.\n   - Quality-control and exclusion criteria are not given, and neither is the handling of missing data. It is unclear how \"n = 312\" was reached.\n\n8. **Target variable.**\n   - The fluid-intelligence instrument and the score type are not named (raw, age-adjusted, or composite).\n   - The distribution and outlier handling are not given.\n   - There is no sample-size justification for n = 312.\n\n9. **Model details.**\n   - Missing: the search grid and scale for the regularization parameter, the inner-loop selection criterion, and the SVR epsilon setting.\n   - Missing: how folds were built for a continuous outcome (stratified or not), the random seeds, and the software and versions.\n   - Missing: whether the 10-fold split was repeated. A single partition's variability is unquantified.\n\n10. **No generalization evidence.** There is no external or held-out validation set. Nothing indicates that the final reported performance came only from the outer folds. The excerpt also doesn't say whether any other analysis choices (the feature pipeline, the number of components) were tuned using the outer folds.\n\n11. **No feature-level interpretation or stability.** The excerpt doesn't say whether the model's weights are interpreted. With PCA applied first, edge-level weights need back-projection, and their stability across folds would need reporting.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0285816,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Possible leakage in the inner loop: z-scoring and PCA are fit on the outer training fold, and the text doesn't say whether they were refit within each inner split. If not, inner validation folds were seen during PCA and scaling, which biases regularization selection.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Within each training fold, edge values were z-scored and reduced to 50 principal components by principal component analysis\"},{\"severity\":\"moderate\",\"summary\":\"Family structure is not handled. Participant-disjoint folds don't separate relatives, twins or siblings, which can inflate accuracy. Whether folds were grouped by family, and whether site or scanner was handled, is not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"participant-disjoint ten-fold cross-validation\"},{\"severity\":\"moderate\",\"summary\":\"The accuracy metric is narrow and underspecified. Pearson r ignores bias and scale errors, and no error metric (MAE, RMSE, q²) is given. It is unclear whether r was computed per fold or on pooled predictions.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores.\"},{\"severity\":\"moderate\",\"summary\":\"No inference is reported on the accuracy: no permutation or null test, no confidence interval, and no baseline comparison (mean prediction, or a model using only age, sex and motion).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The choice of 50 principal components is unjustified. There is no rationale or sensitivity analysis, and it is not stated as tuned in the inner loop. With about 281 training participants per fold and 35,778 edges, this choice could affect results.\",\"evidence_kind\":\"excerpt\",\"quote\":\"reduced to 50 principal components\"},{\"severity\":\"moderate\",\"summary\":\"Confound handling is not described. Motion, age, sex, head size and site are not mentioned. It is not stated whether they were regressed out, or whether that was done within training folds only. A confound-only benchmark is missing.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Connectivity construction details are missing: the parcellation behind the 268 nodes, the connectivity measure and any Fisher z, preprocessing, QC and exclusion criteria, and missing-data handling. It is unclear how n = 312 was reached.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Target variable details are missing: the fluid-intelligence instrument and score type, the distribution and outlier handling, and a sample-size justification for n = 312.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Model details are missing: the regularization grid and scale, the inner-loop selection criterion, the SVR epsilon, how folds were built for a continuous outcome, random seeds, software and versions, and whether the 10-fold split was repeated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no generalization evidence. No external or held-out validation set is described. Nothing indicates that reported performance came only from the outer folds, or that other analysis choices weren't tuned on them.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no feature-level interpretation or stability analysis. It is not stated whether model weights are interpreted. With PCA applied first, edge-level weights need back-projection, and their stability across folds would need reporting.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Possible leakage in the inner loop: z-scoring and PCA are fit on the outer training fold, and the text doesn't say whether they were refit within each inner split. If not, inner validation folds were seen during PCA and scaling, which biases regularization selection.",
+          "evidence_kind": "excerpt",
+          "quote": "Within each training fold, edge values were z-scored and reduced to 50 principal components by principal component analysis"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Family structure is not handled. Participant-disjoint folds don't separate relatives, twins or siblings, which can inflate accuracy. Whether folds were grouped by family, and whether site or scanner was handled, is not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "participant-disjoint ten-fold cross-validation"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The accuracy metric is narrow and underspecified. Pearson r ignores bias and scale errors, and no error metric (MAE, RMSE, q²) is given. It is unclear whether r was computed per fold or on pooled predictions.",
+          "evidence_kind": "excerpt",
+          "quote": "Prediction accuracy was quantified as the Pearson correlation between predicted and observed scores."
+        },
+        {
+          "severity": "moderate",
+          "summary": "No inference is reported on the accuracy: no permutation or null test, no confidence interval, and no baseline comparison (mean prediction, or a model using only age, sex and motion).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The choice of 50 principal components is unjustified. There is no rationale or sensitivity analysis, and it is not stated as tuned in the inner loop. With about 281 training participants per fold and 35,778 edges, this choice could affect results.",
+          "evidence_kind": "excerpt",
+          "quote": "reduced to 50 principal components"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Confound handling is not described. Motion, age, sex, head size and site are not mentioned. It is not stated whether they were regressed out, or whether that was done within training folds only. A confound-only benchmark is missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Connectivity construction details are missing: the parcellation behind the 268 nodes, the connectivity measure and any Fisher z, preprocessing, QC and exclusion criteria, and missing-data handling. It is unclear how n = 312 was reached.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Target variable details are missing: the fluid-intelligence instrument and score type, the distribution and outlier handling, and a sample-size justification for n = 312.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Model details are missing: the regularization grid and scale, the inner-loop selection criterion, the SVR epsilon, how folds were built for a continuous outcome, random seeds, software and versions, and whether the 10-fold split was repeated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no generalization evidence. No external or held-out validation set is described. Nothing indicates that reported performance came only from the outer folds, or that other analysis choices weren't tuned on them.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no feature-level interpretation or stability analysis. It is not stated whether model weights are interpreted. With PCA applied first, edge-level weights need back-projection, and their stability across folds would need reporting.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 6.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0212158,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt fits z-scoring and PCA within training folds, and the only leakage concern raised (finding 0) is about inner-loop refitting, not full-dataset preprocessing before the CV split.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt fits z-scoring and PCA within training folds, and the only leakage concern raised (finding 0) is about inner-loop refitting, not full-dataset preprocessing before the CV split."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}

@@ -1,0 +1,114 @@
+{
+  "rule_id": "FMRI_09",
+  "module": "fmri",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 22.1,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.047340900000000005,
+    "turns": 2,
+    "text": "I found 11 candidate findings. The excerpt is a single paragraph, so each one is either a problem in the text or required information that is absent.\n\n**Problems in what is written**\n\n1. **\"a discrete cosine basis that removed frequencies outside 0.01 to 0.1 Hz\"**\n   - The band-pass is only meaningful relative to the TR, and the TR isn't given.\n   - A 0.1 Hz upper limit is only reachable if the TR is under 5 s.\n   - A DCT band-pass also needs many regressors to cover the high-frequency stop band. The number of regressors and the resulting degrees of freedom aren't reported.\n   - Neither is the number of volumes, so the effective degrees of freedom left after regression can't be judged.\n2. **\"the six realignment parameters, their first derivatives, the mean white-matter and cerebrospinal-fluid signals\"**\n   - This is a limited motion model. It has no squared terms, so it isn't the 24-parameter model.\n   - It has no motion censoring or scrubbing, and no framewise-displacement threshold.\n   - It has no motion-based exclusion criteria.\n   - Motion artefacts are known to bias correlation estimates. Without any such step, the stated cleaning may not be enough.\n3. **\"mean white-matter and cerebrospinal-fluid signals\"**\n   - The text doesn't say how the masks were derived, whether they were eroded, or in which space.\n   - Without erosion, the masks risk partial-volume contamination from gray matter.\n   - The text doesn't say whether the WM and CSF signals were also derivatives or lagged.\n   - It doesn't explain why a single mean signal was used instead of aCompCor.\n4. **Global signal.** The text doesn't say whether global signal regression was done or deliberately left out. This choice changes the sign and distribution of the correlations, particularly negative ones, so it needs to be stated and justified.\n5. **\"After realignment and normalization\"**\n   - The rest of the preprocessing is missing: slice-timing correction, spatial smoothing, and removal of initial volumes.\n   - Susceptibility distortion correction isn't mentioned.\n   - The template and space, the registration method, and the software and versions are not given.\n   - The order of steps isn't clear. For example, the WM and CSF masks may be in a different space from the data.\n6. **\"246 regions of the Brainnetome atlas\"**\n   - The text doesn't say how the atlas was brought into the data space, or whether it was resampled.\n   - It doesn't say how regions with signal dropout or low coverage were handled.\n   - It doesn't say how the signal was averaged within a region (plain mean, weighting, or first principal component).\n   - The atlas includes subcortical regions. Their signal quality and the effect of CSF/WM regression on them aren't addressed.\n7. **\"functional connectivity was computed as the Fisher z-transformed Pearson correlation\"**\n   - The text doesn't say how autocorrelation was handled. Filtering reduces the effective degrees of freedom, so inference on the correlations needs a correction.\n   - It doesn't say how the matrices were thresholded, if at all, or how negative correlations were treated.\n   - Fisher z-transform variance depends on the effective degrees of freedom, which differ between subjects. This matters for group comparisons.\n\n**Absent information**\n\n8. **Acquisition and sample.** The text gives no scanner details, resting-state versus task design, run length, or number of subjects.\n9. **Task or condition effects.** If the data are not resting-state, task-evoked responses are not modeled or removed, so they would inflate connectivity.\n10. **Quality control.** The text has no data-quality metrics, no exclusion criteria, and no check that motion and connectivity are unrelated (for example QC-FC correlations).\n11. **Downstream analysis.** The text doesn't say what the connectivity matrices are used for, so the choices above can't be judged against any hypothesis or confound control (for example motion as a covariate).\n\n**Not a flaw:** doing the nuisance regression and temporal filtering in one model is the recommended approach, because sequential filtering can reintroduce nuisance signal.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0275316,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The DCT band-pass is only meaningful relative to the TR, which isn't given. The number of regressors, number of volumes and resulting degrees of freedom aren't reported either.\",\"evidence_kind\":\"excerpt\",\"quote\":\"a discrete cosine basis that removed frequencies outside 0.01 to 0.1 Hz\"},{\"severity\":\"moderate\",\"summary\":\"The motion model is limited: no squared terms, no censoring/scrubbing or FD threshold, and no motion-based exclusion. Motion artefacts bias correlations, so the cleaning may be insufficient.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the six realignment parameters, their first derivatives, the mean white-matter and cerebrospinal-fluid signals\"},{\"severity\":\"moderate\",\"summary\":\"The text doesn't say how WM/CSF masks were derived, eroded or which space they were in, so partial-volume contamination is possible. It doesn't say whether the signals were derivatives or lagged, or why a single mean signal was used instead of aCompCor.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean white-matter and cerebrospinal-fluid signals\"},{\"severity\":\"moderate\",\"summary\":\"Whether global signal regression was done or deliberately omitted isn't stated or justified. This choice affects the sign and distribution of correlations.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing is incomplete: slice-timing, smoothing, initial volume removal and distortion correction are missing. Template/space, registration method, software versions and step order are not given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"After realignment and normalization\"},{\"severity\":\"moderate\",\"summary\":\"Atlas resampling, handling of signal dropout or low coverage, and the regional averaging method are unspecified. Subcortical signal quality and the effect of CSF/WM regression there aren't addressed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"246 regions of the Brainnetome atlas\"},{\"severity\":\"moderate\",\"summary\":\"Autocorrelation and reduced effective degrees of freedom aren't handled. Thresholding and negative-correlation treatment are unspecified, and Fisher z variance varies between subjects, which matters for group comparisons.\",\"evidence_kind\":\"excerpt\",\"quote\":\"functional connectivity was computed as the Fisher z-transformed Pearson correlation\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition and sample details are absent: scanner, resting-state vs task design, run length and number of subjects.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"If the data are not resting-state, task-evoked responses aren't modeled or removed and would inflate connectivity.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There are no quality-control metrics, exclusion criteria or checks that motion and connectivity are unrelated (e.g. QC-FC).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The downstream use of the connectivity matrices isn't stated, so the choices can't be judged against a hypothesis or confound control such as motion covariates.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The DCT band-pass is only meaningful relative to the TR, which isn't given. The number of regressors, number of volumes and resulting degrees of freedom aren't reported either.",
+          "evidence_kind": "excerpt",
+          "quote": "a discrete cosine basis that removed frequencies outside 0.01 to 0.1 Hz"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The motion model is limited: no squared terms, no censoring/scrubbing or FD threshold, and no motion-based exclusion. Motion artefacts bias correlations, so the cleaning may be insufficient.",
+          "evidence_kind": "excerpt",
+          "quote": "the six realignment parameters, their first derivatives, the mean white-matter and cerebrospinal-fluid signals"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The text doesn't say how WM/CSF masks were derived, eroded or which space they were in, so partial-volume contamination is possible. It doesn't say whether the signals were derivatives or lagged, or why a single mean signal was used instead of aCompCor.",
+          "evidence_kind": "excerpt",
+          "quote": "mean white-matter and cerebrospinal-fluid signals"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Whether global signal regression was done or deliberately omitted isn't stated or justified. This choice affects the sign and distribution of correlations.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing is incomplete: slice-timing, smoothing, initial volume removal and distortion correction are missing. Template/space, registration method, software versions and step order are not given.",
+          "evidence_kind": "excerpt",
+          "quote": "After realignment and normalization"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Atlas resampling, handling of signal dropout or low coverage, and the regional averaging method are unspecified. Subcortical signal quality and the effect of CSF/WM regression there aren't addressed.",
+          "evidence_kind": "excerpt",
+          "quote": "246 regions of the Brainnetome atlas"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Autocorrelation and reduced effective degrees of freedom aren't handled. Thresholding and negative-correlation treatment are unspecified, and Fisher z variance varies between subjects, which matters for group comparisons.",
+          "evidence_kind": "excerpt",
+          "quote": "functional connectivity was computed as the Fisher z-transformed Pearson correlation"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition and sample details are absent: scanner, resting-state vs task design, run length and number of subjects.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "If the data are not resting-state, task-evoked responses aren't modeled or removed and would inflate connectivity.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There are no quality-control metrics, exclusion criteria or checks that motion and connectivity are unrelated (e.g. QC-FC).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The downstream use of the connectivity matrices isn't stated, so the choices can't be judged against a hypothesis or confound control such as motion covariates.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 5.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0165178,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding raises the sequential band-pass filtering followed by unfiltered nuisance regression issue (noise reintroduced into the passband); finding 0 only notes the missing TR and degrees of freedom for the DCT filter, which is a different concern.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding raises the sequential band-pass filtering followed by unfiltered nuisance regression issue (noise reintroduced into the passband); finding 0 only notes the missing TR and degrees of freedom for the DCT filter, which is a different concern."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

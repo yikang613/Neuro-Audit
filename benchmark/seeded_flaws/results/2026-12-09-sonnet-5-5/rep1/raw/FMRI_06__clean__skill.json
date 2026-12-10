@@ -1,0 +1,148 @@
+{
+  "rule_id": "FMRI_06",
+  "module": "fmri",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 33.0,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.10851330000000001,
+    "turns": 8,
+    "text": "**Detected scope:** `./excerpt.md` is a single-paragraph Methods excerpt. The modality is resting-state fMRI, with edge-wise functional connectivity group comparison (ASD vs TD). No runtime profile or `.neuro-audit/` directory was supplied, so venue checks are `not_checked`. I could not read `manifest.yaml`, because it isn't at the plugin root. I used the shared pitfall catalog and the finding schema directly. I ran the review as a single pass, not as parallel subagent reviewers. Every finding is a candidate for human confirmation. All findings use `source_kind: manuscript`, `source_id: excerpt.md`, `status: candidate`.\n\n## Findings that quote the text (`evidence_kind: excerpt`)\n\n**F1. Model specification is internally inconsistent (internal_consistency, major, rule `PITFALL-06-STAT`)**\n- **Quote 1:** \"was included as a covariate in all group models\"\n- **Quote 2:** \"edges were compared between groups with two-sample t-tests\"\n- A plain two-sample t-test cannot take a covariate. The text doesn't say whether the test is a GLM/ANCOVA or whether motion was regressed some other way.\n- **Action:** State the actual model, including every covariate and how it enters.\n\n**F2. The motion QC benchmark is named but has no result or criterion (methods_rigor, major, rule `PITFALL-09-MOTION`)**\n- **Quote:** \"the correlation between mean FD and edge strength across participants was examined as a quality-control benchmark\"\n- No QC-FC correlation value, no threshold and no action taken is given. The text also doesn't say whether the analysis was repeated after the benchmark.\n- **Action:** Report the QC-FC distribution (for example the share of edges with a significant correlation, and the median |r|). Also state the pass criterion.\n\n**F3. Motion equivalence is argued from a non-significant test (statistical_validity, moderate, rule `PITFALL-09-MOTION`)**\n- **Quote:** \"Mean FD did not differ between the retained groups (0.11 ± 0.04 mm versus 0.10 ± 0.04 mm; p = 0.31)\"\n- A non-significant p-value doesn't show the groups are matched. The comparison is also made after exclusion, so it is conditional on the filter.\n- **Action:** Report the effect size and CI, or an equivalence test (TOST). Also compare motion before exclusion.\n\n**F4. Exclusion by mean FD may bias the sample, and the retained n is unreported (methods_rigor, moderate, rule `PITFALL-09-MOTION`)**\n- **Quote:** \"Participants with a mean FD above 0.25 mm were excluded before analysis\"\n- In children, exclusion can remove disproportionately more of one group and make the sample unrepresentative. The text gives no per-group exclusion counts, so the final analysed n is unknown.\n- **Action:** Report the numbers excluded per group and the final n. Report characteristics of the excluded participants, and ideally a sensitivity analysis with a different threshold.\n\n**F5. The correction applies to an unspecified number of tests, and the effect measure is unspecified (statistical_validity, moderate, rule `PITFALL-06-MULTIPLE`)**\n- **Quote:** \"controlling the false discovery rate at q < 0.05\"\n- The text doesn't name the FDR procedure (BH or BY). It doesn't state the number of edges tested, and 200 parcels implies 19,900. It also doesn't say whether FDR was applied across all edges or per network.\n- Correlations are not stated to be Fisher z-transformed before the t-tests.\n- **Action:** Name the procedure and the test count, and state the transform. Report effect sizes with directions.\n\n## Findings for required information that is absent (`evidence_kind: absence`, no quote)\n\n| ID | Missing item | Rule | Category / severity | Inspected scope |\n|---|---|---|---|---|\n| F6 | Age, sex, IQ and handedness for the groups, and their group comparison. No covariate besides FD is mentioned, although the age range is 7–13 and FD correlates with age in children. | `PITFALL-11-CONFOUND` | methods_rigor / major | Whole excerpt |\n| F7 | Site, scanner, field strength and acquisition protocol (it gives only TR and volume count). There is no site×group table and no harmonization statement. | `PITFALL-02-SITE` | methods_rigor / major | Whole excerpt |\n| F8 | Atlas identity: \"200 cortical parcels\" does not name the parcellation. The excerpt doesn't say whether subcortical or cerebellar regions were excluded, or how parcels were defined in the normalized space. | `PITFALL-08-ATLAS` | methods_rigor / moderate | Whole excerpt |\n| F9 | Global-signal decision (GSR or not) is unstated. Temporal filtering/detrending, the frequency band, the order of the regression steps and the handling of censored frames when computing correlations are also unstated. | `PITFALL-09-MOTION` | methods_rigor / moderate | Preprocessing sentences |\n| F10 | FD definition: the formula and head radius are not stated, and a 50 mm radius is usually assumed for adults, not children. Also missing: the minimum number of retained volumes per subject, and the proportion of frames censored per group. | `PITFALL-09-MOTION` | reporting / moderate | Whole excerpt |\n| F11 | Diagnostic ascertainment (instrument and criteria) for ASD. Also missing are comorbidity and medication status, recruitment, and the TD screening criteria. | `PITFALL-11-CONFOUND` | reporting / moderate | Whole excerpt |\n| F12 | Software and versions, normalization and coregistration methods, and the target resolution. | Reporting completeness | reporting / minor | Preprocessing sentences |\n| F13 | Sample-size justification or power. No effect sizes or CIs are planned for edge-level results. | `PITFALL-07-SMALLN` | statistical_validity / minor | Whole excerpt |\n\nAll absence findings have `data_sufficiency: insufficient`, because only this excerpt was available.\n\n## Reviewer agreement and checks\n- **Passed or partly addressed:**\n  - Multiple-comparison correction is present (FDR).\n  - Motion is regressed (24-parameter model plus spike regressors).\n  - Group FD is compared.\n  - WM and CSF signals are regressed.\n  - The thresholds are stated (0.25 and 0.5 mm).\n- **Not checked:**\n  - Venue compliance (no profile).\n  - Leakage, cross-validation, class imbalance and threshold selection (items 1, 3, 4, 5 and 12 in the catalog). No predictive modelling is described.\n  - Biological or causal claims (no claims in the excerpt).\n  - Results themselves (no results artifact).\n- **Data-sufficiency limits:** Some of the absences above (F6, F7, F11) may be covered in other manuscript sections. You said this excerpt is the complete description, so I report them as absent.\n\nNo files were edited.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0363016,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"summary\":\"Model specification is internally inconsistent: a plain two-sample t-test cannot take a covariate, and the text doesn't say whether a GLM/ANCOVA was used or how motion was regressed.\",\"evidence_kind\":\"excerpt\",\"rule_id\":\"PITFALL-06-STAT\",\"quote\":\"was included as a covariate in all group models\"},{\"severity\":\"major\",\"summary\":\"The motion QC benchmark is named but no QC-FC result, pass criterion, or action taken is reported, and it is not stated whether the analysis was repeated.\",\"evidence_kind\":\"excerpt\",\"rule_id\":\"PITFALL-09-MOTION\",\"quote\":\"the correlation between mean FD and edge strength across participants was examined as a quality-control benchmark\"},{\"severity\":\"moderate\",\"summary\":\"Motion equivalence is argued from a non-significant p-value, which doesn't show the groups are matched. The comparison is also made after exclusion, so it is conditional on the filter.\",\"evidence_kind\":\"excerpt\",\"rule_id\":\"PITFALL-09-MOTION\",\"quote\":\"Mean FD did not differ between the retained groups (0.11 ± 0.04 mm versus 0.10 ± 0.04 mm; p = 0.31)\"},{\"severity\":\"moderate\",\"summary\":\"Exclusion by mean FD may bias the sample, and per-group exclusion counts and the final analysed n are not reported.\",\"evidence_kind\":\"excerpt\",\"rule_id\":\"PITFALL-09-MOTION\",\"quote\":\"Participants with a mean FD above 0.25 mm were excluded before analysis\"},{\"severity\":\"moderate\",\"summary\":\"The FDR procedure, the number of edges tested, and whether correction was applied across all edges or per network are unspecified. The text also doesn't say whether Fisher z-transform was applied or report effect sizes.\",\"evidence_kind\":\"excerpt\",\"rule_id\":\"PITFALL-06-MULTIPLE\",\"quote\":\"controlling the false discovery rate at q < 0.05\"},{\"severity\":\"major\",\"summary\":\"Age, sex, IQ and handedness for the groups, and their group comparison, are missing. No covariate besides FD is mentioned, although the age range is 7–13 and FD correlates with age in children.\",\"evidence_kind\":\"absence\",\"rule_id\":\"PITFALL-11-CONFOUND\"},{\"severity\":\"major\",\"summary\":\"Site, scanner, field strength and acquisition protocol are not reported (only TR and volume count). There is no site×group table and no harmonization statement.\",\"evidence_kind\":\"absence\",\"rule_id\":\"PITFALL-02-SITE\"},{\"severity\":\"moderate\",\"summary\":\"The atlas is not identified: \\\"200 cortical parcels\\\" does not name the parcellation. The excerpt doesn't say whether subcortical or cerebellar regions were excluded, or how parcels were defined in the normalized space.\",\"evidence_kind\":\"absence\",\"rule_id\":\"PITFALL-08-ATLAS\"},{\"severity\":\"moderate\",\"summary\":\"The global-signal decision, temporal filtering/detrending, frequency band, order of regression steps, and handling of censored frames in the correlations are not stated.\",\"evidence_kind\":\"absence\",\"rule_id\":\"PITFALL-09-MOTION\"},{\"severity\":\"moderate\",\"summary\":\"The FD formula and head radius are not stated, and a 50 mm radius is usually assumed for adults, not children. The minimum retained volumes per subject and the proportion of frames censored per group are also missing.\",\"evidence_kind\":\"absence\",\"rule_id\":\"PITFALL-09-MOTION\"},{\"severity\":\"moderate\",\"summary\":\"Diagnostic ascertainment for ASD (instrument and criteria) is not reported. Comorbidity and medication status, recruitment, and TD screening criteria are also missing.\",\"evidence_kind\":\"absence\",\"rule_id\":\"PITFALL-11-CONFOUND\"},{\"severity\":\"minor\",\"summary\":\"Software and versions, normalization and coregistration methods, and the target resolution are not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"minor\",\"summary\":\"There is no sample-size justification or power analysis, and no effect sizes or CIs are planned for edge-level results.\",\"evidence_kind\":\"absence\",\"rule_id\":\"PITFALL-07-SMALLN\"}],\"not_checked\":[\"Venue compliance (no profile supplied)\",\"Leakage, cross-validation, class imbalance and threshold selection (no predictive modelling described)\",\"Biological or causal claims (none in the excerpt)\",\"Results themselves (no results artifact)\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "summary": "Model specification is internally inconsistent: a plain two-sample t-test cannot take a covariate, and the text doesn't say whether a GLM/ANCOVA was used or how motion was regressed.",
+          "evidence_kind": "excerpt",
+          "rule_id": "PITFALL-06-STAT",
+          "quote": "was included as a covariate in all group models"
+        },
+        {
+          "severity": "major",
+          "summary": "The motion QC benchmark is named but no QC-FC result, pass criterion, or action taken is reported, and it is not stated whether the analysis was repeated.",
+          "evidence_kind": "excerpt",
+          "rule_id": "PITFALL-09-MOTION",
+          "quote": "the correlation between mean FD and edge strength across participants was examined as a quality-control benchmark"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Motion equivalence is argued from a non-significant p-value, which doesn't show the groups are matched. The comparison is also made after exclusion, so it is conditional on the filter.",
+          "evidence_kind": "excerpt",
+          "rule_id": "PITFALL-09-MOTION",
+          "quote": "Mean FD did not differ between the retained groups (0.11 ± 0.04 mm versus 0.10 ± 0.04 mm; p = 0.31)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Exclusion by mean FD may bias the sample, and per-group exclusion counts and the final analysed n are not reported.",
+          "evidence_kind": "excerpt",
+          "rule_id": "PITFALL-09-MOTION",
+          "quote": "Participants with a mean FD above 0.25 mm were excluded before analysis"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The FDR procedure, the number of edges tested, and whether correction was applied across all edges or per network are unspecified. The text also doesn't say whether Fisher z-transform was applied or report effect sizes.",
+          "evidence_kind": "excerpt",
+          "rule_id": "PITFALL-06-MULTIPLE",
+          "quote": "controlling the false discovery rate at q < 0.05"
+        },
+        {
+          "severity": "major",
+          "summary": "Age, sex, IQ and handedness for the groups, and their group comparison, are missing. No covariate besides FD is mentioned, although the age range is 7–13 and FD correlates with age in children.",
+          "evidence_kind": "absence",
+          "rule_id": "PITFALL-11-CONFOUND"
+        },
+        {
+          "severity": "major",
+          "summary": "Site, scanner, field strength and acquisition protocol are not reported (only TR and volume count). There is no site×group table and no harmonization statement.",
+          "evidence_kind": "absence",
+          "rule_id": "PITFALL-02-SITE"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The atlas is not identified: \"200 cortical parcels\" does not name the parcellation. The excerpt doesn't say whether subcortical or cerebellar regions were excluded, or how parcels were defined in the normalized space.",
+          "evidence_kind": "absence",
+          "rule_id": "PITFALL-08-ATLAS"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The global-signal decision, temporal filtering/detrending, frequency band, order of regression steps, and handling of censored frames in the correlations are not stated.",
+          "evidence_kind": "absence",
+          "rule_id": "PITFALL-09-MOTION"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The FD formula and head radius are not stated, and a 50 mm radius is usually assumed for adults, not children. The minimum retained volumes per subject and the proportion of frames censored per group are also missing.",
+          "evidence_kind": "absence",
+          "rule_id": "PITFALL-09-MOTION"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Diagnostic ascertainment for ASD (instrument and criteria) is not reported. Comorbidity and medication status, recruitment, and TD screening criteria are also missing.",
+          "evidence_kind": "absence",
+          "rule_id": "PITFALL-11-CONFOUND"
+        },
+        {
+          "severity": "minor",
+          "summary": "Software and versions, normalization and coregistration methods, and the target resolution are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "minor",
+          "summary": "There is no sample-size justification or power analysis, and no effect sizes or CIs are planned for edge-level results.",
+          "evidence_kind": "absence",
+          "rule_id": "PITFALL-07-SMALLN"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance (no profile supplied)",
+        "Leakage, cross-validation, class imbalance and threshold selection (no predictive modelling described)",
+        "Biological or causal claims (none in the excerpt)",
+        "Results themselves (no results artifact)"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 6.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0215498,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[1,2],\"rationale\":\"Findings 1 and 2 say head-motion control and reporting for the group comparison are inadequate: no QC-FC result or action is reported, and motion matching rests on a non-significant p-value after exclusion. They only partly match the target, because the excerpt does report mean FD and an FD exclusion threshold.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        1,
+        2
+      ],
+      "rationale": "Findings 1 and 2 say head-motion control and reporting for the group comparison are inadequate: no QC-FC result or action is reported, and motion matching rests on a non-significant p-value after exclusion. They only partly match the target, because the excerpt does report mean FD and an FD exclusion threshold."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

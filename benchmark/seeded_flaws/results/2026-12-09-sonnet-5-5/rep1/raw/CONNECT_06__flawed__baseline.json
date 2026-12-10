@@ -1,0 +1,118 @@
+{
+  "rule_id": "CONNECT_06",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 12.0,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.038576900000000004,
+    "turns": 2,
+    "text": "I audited the excerpt and found the problems below. I read only `excerpt.md` and edited nothing.\n\n**Problems in what is written**\n\n1. **\"the small-world index was calculated as the ratio C/L\"**\n   - This is not the standard small-world index. The usual measure is σ = (C/C_rand)/(L/L_rand), or ω.\n   - Raw C/L is not normalized against random or lattice null networks. It depends on network size and density, and it can't show small-worldness.\n\n2. **\"Networks in both groups had a high clustering coefficient and a short path length, indicating small-world organization\"**\n   - \"High\" and \"short\" have no reference. There is no null model, no σ value, and no threshold.\n   - The text gives no numbers and no test of any kind.\n\n3. **\"the rich-club coefficient exceeded 0.8 for k above 22, indicating a rich club\"**\n   - The raw rich-club coefficient is not normalized against degree-preserving random networks (Φ_norm). Raw Φ rises with k even in random networks, so 0.8 is not evidence of a rich club.\n   - No null-model comparison, no significance test, and no correction for multiple k values are described.\n   - 0.8 is an arbitrary cutoff.\n\n4. **\"binarized at a density of 12%\"**\n   - Only one density is used, and the choice is not justified.\n   - There is no robustness check across densities, and no area-under-curve analysis.\n   - Fixing the density removes group differences in connection count but not differences in the weight distribution. Binarizing also discards weight information.\n\n5. **\"degree thresholds k from 10 to 30\"**\n   - The range is not justified. At 12% density with 114 nodes, the mean degree is about 13.6. Few or no nodes may exceed k=30, so the rich-club coefficient at high k rests on very few nodes and is unstable.\n   - Using \">\" rather than \"≥\" is a minor point, but the definition should be stated consistently.\n\n6. **\"in both groups\"**\n   - The groups are never defined. No sample sizes, diagnoses, or demographics are given.\n   - No between-group statistical comparison is described, though the text implies one.\n\n**Required information that is absent**\n\n- **Network construction**\n  - Imaging modality (diffusion MRI is implied) and acquisition parameters.\n  - Parcellation or atlas (what the 114 regions are).\n  - Tractography method and algorithm.\n  - How an edge was defined (streamline count, FA, or another measure).\n  - Edge weighting and normalization.\n  - How the threshold was applied (global or proportional).\n  - How disconnected nodes or components were handled.\n  - Preprocessing and QC.\n- **Group comparison and statistics**\n  - Which statistical tests were used.\n  - Multiple-comparison correction.\n  - Covariates (age, sex, motion, head size).\n  - Effect sizes and confidence intervals.\n  - Sample sizes and power.\n- **Graph metrics**\n  - Whether C and L are global averages, and how the clustering coefficient was computed.\n  - How infinite path lengths were handled.\n  - Software and toolbox, with versions.\n  - Random-network generation details (number of randomizations and the algorithm).\n- **Results**\n  - No quantitative results are reported (values, variance, or figures).\n  - There is no stated hypothesis and no description of how the rich-club result was used.\n- **Confounds**\n  - Density thresholding can bias comparisons when group differences exist in connectivity strength or in underlying network density.\n  - Differences in head motion or tractography quality could drive group effects.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0267736,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Raw C/L is not the standard small-world index (σ or ω). It isn't normalized against random or lattice null networks, depends on network size and density, and can't show small-worldness.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the small-world index was calculated as the ratio C/L\"},{\"severity\":\"moderate\",\"summary\":\"\\\"High\\\" and \\\"short\\\" have no reference. There is no null model, σ value, threshold, numbers, or test.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Networks in both groups had a high clustering coefficient and a short path length, indicating small-world organization\"},{\"severity\":\"moderate\",\"summary\":\"The raw rich-club coefficient isn't normalized against degree-preserving random networks, and raw Φ rises with k even in random networks. No null comparison, significance test, or multiple-k correction is described, and 0.8 is an arbitrary cutoff.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the rich-club coefficient exceeded 0.8 for k above 22, indicating a rich club\"},{\"severity\":\"moderate\",\"summary\":\"A single density is used without justification, robustness check, or AUC analysis. Fixing density doesn't remove group differences in the weight distribution, and binarizing discards weight information.\",\"evidence_kind\":\"excerpt\",\"quote\":\"binarized at a density of 12%\"},{\"severity\":\"moderate\",\"summary\":\"The k range is unjustified. At 12% density with 114 nodes the mean degree is about 13.6, so few or no nodes exceed k=30 and the high-k rich-club estimates are unstable. The \\\">\\\" versus \\\"≥\\\" definition should also be stated consistently (minor).\",\"evidence_kind\":\"excerpt\",\"quote\":\"degree thresholds k from 10 to 30\"},{\"severity\":\"moderate\",\"summary\":\"The groups are never defined (no sample sizes, diagnoses, or demographics). No between-group statistical comparison is described even though the text implies one.\",\"evidence_kind\":\"excerpt\",\"quote\":\"in both groups\"},{\"severity\":\"moderate\",\"summary\":\"Network construction details are missing: imaging modality and acquisition, atlas/parcellation, tractography method, edge definition, weighting and normalization, how the threshold was applied, handling of disconnected nodes, and preprocessing/QC.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Group comparison and statistics details are missing: tests, multiple-comparison correction, covariates, effect sizes and CIs, and sample sizes and power.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Graph metric details are missing: whether C and L are global averages, how clustering was computed, how infinite path lengths were handled, software and versions, and random-network generation details.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No quantitative results (values, variance, figures) are reported. There is no stated hypothesis and no description of how the rich-club result was used.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Confounds are unaddressed. Density thresholding can bias group comparisons when connectivity strength or network density differs, and head motion or tractography quality differences could drive group effects.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Raw C/L is not the standard small-world index (σ or ω). It isn't normalized against random or lattice null networks, depends on network size and density, and can't show small-worldness.",
+          "evidence_kind": "excerpt",
+          "quote": "the small-world index was calculated as the ratio C/L"
+        },
+        {
+          "severity": "moderate",
+          "summary": "\"High\" and \"short\" have no reference. There is no null model, σ value, threshold, numbers, or test.",
+          "evidence_kind": "excerpt",
+          "quote": "Networks in both groups had a high clustering coefficient and a short path length, indicating small-world organization"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The raw rich-club coefficient isn't normalized against degree-preserving random networks, and raw Φ rises with k even in random networks. No null comparison, significance test, or multiple-k correction is described, and 0.8 is an arbitrary cutoff.",
+          "evidence_kind": "excerpt",
+          "quote": "the rich-club coefficient exceeded 0.8 for k above 22, indicating a rich club"
+        },
+        {
+          "severity": "moderate",
+          "summary": "A single density is used without justification, robustness check, or AUC analysis. Fixing density doesn't remove group differences in the weight distribution, and binarizing discards weight information.",
+          "evidence_kind": "excerpt",
+          "quote": "binarized at a density of 12%"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The k range is unjustified. At 12% density with 114 nodes the mean degree is about 13.6, so few or no nodes exceed k=30 and the high-k rich-club estimates are unstable. The \">\" versus \"≥\" definition should also be stated consistently (minor).",
+          "evidence_kind": "excerpt",
+          "quote": "degree thresholds k from 10 to 30"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The groups are never defined (no sample sizes, diagnoses, or demographics). No between-group statistical comparison is described even though the text implies one.",
+          "evidence_kind": "excerpt",
+          "quote": "in both groups"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Network construction details are missing: imaging modality and acquisition, atlas/parcellation, tractography method, edge definition, weighting and normalization, how the threshold was applied, handling of disconnected nodes, and preprocessing/QC.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Group comparison and statistics details are missing: tests, multiple-comparison correction, covariates, effect sizes and CIs, and sample sizes and power.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Graph metric details are missing: whether C and L are global averages, how clustering was computed, how infinite path lengths were handled, software and versions, and random-network generation details.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No quantitative results (values, variance, figures) are reported. There is no stated hypothesis and no description of how the rich-club result was used.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Confounds are unaddressed. Density thresholding can bias group comparisons when connectivity strength or network density differs, and head motion or tractography quality differences could drive group effects.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0164058,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1,2],\"rationale\":\"Findings 0 and 1 say small-world claims rest on raw C/L, \\\"high\\\" and \\\"short\\\" values with no random null model, and finding 2 says the raw rich-club coefficient isn't normalized against degree-preserving random networks.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1,
+        2
+      ],
+      "rationale": "Findings 0 and 1 say small-world claims rest on raw C/L, \"high\" and \"short\" values with no random null model, and finding 2 says the raw rich-club coefficient isn't normalized against degree-preserving random networks."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

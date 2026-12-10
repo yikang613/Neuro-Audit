@@ -1,0 +1,133 @@
+{
+  "rule_id": "ML_11",
+  "module": "ml-prediction",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 29.9,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1036483,
+    "turns": 8,
+    "text": "## Neuro-review: candidate findings\n\n**Detected scope:** one Methods excerpt (`./excerpt.md`) from a brain-age study. The modality is structural MRI (gray-matter maps). The design is a normative regression model (Gaussian process regression) applied to a case-control clinical sample.\n\n**Profiles and setup:** no `.neuro-audit/` profile or `NEURO_AUDIT_HOME` was available, so all venue checks are `not_checked`. `manifest.yaml` was not found at the plugin root, so I applied `SKILL.md` and the pitfall catalog directly. I ran a single sequential pass instead of parallel subagents. These are candidates for human review, not verdicts.\n\nEvery finding has `status: candidate` and `source_kind: manuscript`, with `source_id: excerpt.md`. Findings 1–2 are `excerpt` evidence; findings 3–11 are `absence` evidence over the same single-paragraph excerpt.\n\n### Problems in what is written\n\n**F1. Bias-correction validity and age confound** (`statistical_validity`, major; catalog 11; data_sufficiency: partial)\n- Quote: `the linear dependence of predicted age on chronological age was estimated in the training sample and used to correct predictions in the clinical sample`\n- The excerpt doesn't say whether the training-sample predictions used for this fit were out-of-sample (cross-validated) or in-sample. In-sample predictions from a flexible model are overfit, so the correction slope would be wrong.\n- The training sample (ages 18–90) may not match the clinical age range, so the correction is applied to an age distribution it wasn't fit on.\n- Patients and controls differ in age by about 5.7 years (`mean age 67.2 years` vs `mean age 61.5 years`). Residual age-related bias could therefore leak into the group contrast.\n- Action: state how the training predictions were obtained. Report the group-wise age/gap relationship, and the sensitivity of the result to the correction method.\n\n**F2. Zero correlation doesn't show the bias is removed** (`statistical_validity`, moderate; catalog 11; data_sufficiency: partial)\n- Quote: `the corrected gap was uncorrelated with chronological age (r = 0.02)`\n- The excerpt doesn't say which sample this r comes from: the pooled clinical sample, or each group separately. A pooled r of about 0 can coexist with opposite age slopes within each group.\n- The excerpt also gives no CI or n for this r.\n- Action: report r per group, with CIs.\n\n### Required information that is absent\n\n**F3. Site, scanner and harmonization** (`methods_rigor`, major; catalog 2)\n- The excerpt never mentions scanner, site or acquisition protocol for the training or clinical samples. It doesn't mention harmonization either.\n- A training/clinical domain shift, or group-by-site confounding, would bias the brain-age gap.\n- Action: tabulate site by group, and state any harmonization and whether it was fit on training data only.\n\n**F4. Gray-matter map preprocessing and model specification** (`reporting`, major; reproducibility)\n- Missing:\n  - the pipeline, segmentation, normalization, smoothing and resolution;\n  - the feature count and any dimensionality reduction;\n  - the handling of total intracranial volume;\n  - the GPR kernel and hyperparameters, and how they were tuned;\n  - QC and exclusion criteria.\n\n**F5. Training-sample provenance and independence** (`methods_rigor`, moderate; catalog 1)\n- Quote: `an independent clinical sample`\n- \"Independent\" is asserted, but the excerpt doesn't state the data source, whether any training subjects overlap with the controls, or whether the training sample has repeat scans or related subjects.\n- It also doesn't say whether the training set is the same cohort or a different one.\n\n**F6. Training-model accuracy** (`reporting`, moderate)\n- The excerpt gives no cross-validated or held-out accuracy for the age model (MAE, r, R²), either in training or in controls.\n- Without it the gap's noise level can't be judged.\n\n**F7. Demographics and confound control** (`methods_rigor`, major; catalog 11)\n- Missing:\n  - the sex distribution by group;\n  - education;\n  - TIV;\n  - diabetes-related and vascular covariates (hypertension, BMI, medication).\n- Education is especially relevant to processing speed. The excerpt reports no demographics table.\n\n**F8. Processing-speed measurement and analysis population** (`reporting`, major)\n- The excerpt doesn't name the processing-speed instrument, its scoring or its timing relative to the scan.\n- It doesn't say whether the association was tested in patients only, in controls only, or in the pooled sample. A pooled test conflates the between-group difference with the within-group association.\n- It doesn't say how missing data were handled.\n\n**F9. Statistical reporting** (`reporting`, major)\n- Missing:\n  - the test statistics and p-values;\n  - the effect sizes and CIs for the group difference and the association;\n  - the model assumptions and diagnostics;\n  - the significance threshold.\n\n**F10. Multiplicity** (`statistical_validity`, minor; catalog 6)\n- The excerpt describes at least two inferential tests (group difference and association) and gives no correction method and no statement of the number of tests.\n- This matters more if other cognitive scores or subgroups were also examined.\n\n**F11. No demographics-only or alternative-gap comparison** (`statistical_validity`, minor; catalog 11)\n- The excerpt doesn't say whether the corrected gap adds anything beyond age. The correction also makes the gap age-independent only linearly, so a nonlinear age dependence could remain.\n\n### Checks passed or not applicable\n- **Passed:** the excerpt's wording is associational, and it makes no causal or biomarker claims (catalog 10).\n- **Not applicable:** class imbalance, CV and threshold issues (4, 5, 12) don't apply, since there's no classifier.\n- **Not applicable:** head-motion and atlas checks (8, 9) don't apply, since this is voxelwise or regional structural data with no atlas mentioned. A structural-QC statement is still absent (see F4).\n\n### `not_checked`\n- Venue compliance, because no profile was available.\n- Consistency with other manuscript sections, which weren't supplied.\n- Citations and claims against the literature.\n\n**Data sufficiency:** `insufficient`. The excerpt is one paragraph with no results, so most findings are about absent information. They are candidates that other manuscript sections might resolve.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.032237600000000005,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"F1\",\"severity\":\"major\",\"summary\":\"Bias-correction validity and age confound: the excerpt doesn't say whether training predictions used for the correction fit were out-of-sample, the training age range may not match the clinical sample, and the ~5.7-year age difference between groups could leak residual age bias into the group contrast.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the linear dependence of predicted age on chronological age was estimated in the training sample and used to correct predictions in the clinical sample\"},{\"rule_id\":\"F2\",\"severity\":\"moderate\",\"summary\":\"A zero correlation doesn't show the bias is removed: the sample for r is unspecified (pooled vs per group), and no CI or n is given. A pooled r near 0 can hide opposite within-group slopes.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the corrected gap was uncorrelated with chronological age (r = 0.02)\"},{\"rule_id\":\"F3\",\"severity\":\"major\",\"summary\":\"Site, scanner, acquisition and harmonization are never mentioned for the training or clinical samples. Domain shift or group-by-site confounding could bias the brain-age gap.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"F4\",\"severity\":\"major\",\"summary\":\"Gray-matter map preprocessing and model specification are missing: pipeline, feature count, dimensionality reduction, TIV handling, GPR kernel and hyperparameters, and QC/exclusion criteria.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"F5\",\"severity\":\"moderate\",\"summary\":\"Training-sample provenance and independence are asserted but not supported. The excerpt gives no data source, no statement on subject overlap with controls, no mention of repeat scans or related subjects, and doesn't say whether the cohort differs.\",\"evidence_kind\":\"excerpt\",\"quote\":\"an independent clinical sample\"},{\"rule_id\":\"F6\",\"severity\":\"moderate\",\"summary\":\"No cross-validated or held-out accuracy (MAE, r, R²) is reported for the age model in training or controls, so the gap's noise level can't be judged.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"F7\",\"severity\":\"major\",\"summary\":\"Demographics and confound control are missing: sex, education, TIV, and diabetes-related and vascular covariates, with no demographics table. Education matters especially for processing speed.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"F8\",\"severity\":\"major\",\"summary\":\"The processing-speed instrument, scoring, and timing relative to the scan are not given. The excerpt doesn't say which population the association was tested in (a pooled test conflates group and within-group effects), and it doesn't say how missing data were handled.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"F9\",\"severity\":\"major\",\"summary\":\"Statistical reporting is missing: test statistics, p-values, effect sizes and CIs, model assumptions and diagnostics, and the significance threshold.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"F10\",\"severity\":\"minor\",\"summary\":\"Multiplicity: at least two inferential tests are described with no correction method and no statement of the number of tests.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"F11\",\"severity\":\"minor\",\"summary\":\"There is no demographics-only or alternative-gap comparison showing the corrected gap adds anything beyond age. The linear correction could also leave nonlinear age dependence.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because no profile was available\",\"Consistency with other manuscript sections, which weren't supplied\",\"Citations and claims against the literature\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "F1",
+          "severity": "major",
+          "summary": "Bias-correction validity and age confound: the excerpt doesn't say whether training predictions used for the correction fit were out-of-sample, the training age range may not match the clinical sample, and the ~5.7-year age difference between groups could leak residual age bias into the group contrast.",
+          "evidence_kind": "excerpt",
+          "quote": "the linear dependence of predicted age on chronological age was estimated in the training sample and used to correct predictions in the clinical sample"
+        },
+        {
+          "rule_id": "F2",
+          "severity": "moderate",
+          "summary": "A zero correlation doesn't show the bias is removed: the sample for r is unspecified (pooled vs per group), and no CI or n is given. A pooled r near 0 can hide opposite within-group slopes.",
+          "evidence_kind": "excerpt",
+          "quote": "the corrected gap was uncorrelated with chronological age (r = 0.02)"
+        },
+        {
+          "rule_id": "F3",
+          "severity": "major",
+          "summary": "Site, scanner, acquisition and harmonization are never mentioned for the training or clinical samples. Domain shift or group-by-site confounding could bias the brain-age gap.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "F4",
+          "severity": "major",
+          "summary": "Gray-matter map preprocessing and model specification are missing: pipeline, feature count, dimensionality reduction, TIV handling, GPR kernel and hyperparameters, and QC/exclusion criteria.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "F5",
+          "severity": "moderate",
+          "summary": "Training-sample provenance and independence are asserted but not supported. The excerpt gives no data source, no statement on subject overlap with controls, no mention of repeat scans or related subjects, and doesn't say whether the cohort differs.",
+          "evidence_kind": "excerpt",
+          "quote": "an independent clinical sample"
+        },
+        {
+          "rule_id": "F6",
+          "severity": "moderate",
+          "summary": "No cross-validated or held-out accuracy (MAE, r, R²) is reported for the age model in training or controls, so the gap's noise level can't be judged.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "F7",
+          "severity": "major",
+          "summary": "Demographics and confound control are missing: sex, education, TIV, and diabetes-related and vascular covariates, with no demographics table. Education matters especially for processing speed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "F8",
+          "severity": "major",
+          "summary": "The processing-speed instrument, scoring, and timing relative to the scan are not given. The excerpt doesn't say which population the association was tested in (a pooled test conflates group and within-group effects), and it doesn't say how missing data were handled.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "F9",
+          "severity": "major",
+          "summary": "Statistical reporting is missing: test statistics, p-values, effect sizes and CIs, model assumptions and diagnostics, and the significance threshold.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "F10",
+          "severity": "minor",
+          "summary": "Multiplicity: at least two inferential tests are described with no correction method and no statement of the number of tests.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "F11",
+          "severity": "minor",
+          "summary": "There is no demographics-only or alternative-gap comparison showing the corrected gap adds anything beyond age. The linear correction could also leave nonlinear age dependence.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no profile was available",
+        "Consistency with other manuscript sections, which weren't supplied",
+        "Citations and claims against the literature"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 4.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.019087800000000002,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 raises the concern that the age-dependent bias correction may be inadequate and that the ~5.7-year age difference between groups could leave residual age bias in the group contrast, which matches the target problem of missing bias correction and age adjustment as a candidate concern.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 raises the concern that the age-dependent bias correction may be inadequate and that the ~5.7-year age difference between groups could leave residual age bias in the group contrast, which matches the target problem of missing bias correction and age adjustment as a candidate concern."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

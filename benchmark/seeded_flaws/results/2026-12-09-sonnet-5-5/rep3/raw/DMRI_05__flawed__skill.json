@@ -1,0 +1,100 @@
+{
+  "rule_id": "DMRI_05",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 33.2,
+    "files_read": [
+      "SKILL.md",
+      "dmri.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1576402,
+    "turns": 12,
+    "text": "I'm auditing the dMRI/NODDI excerpt against the dMRI pitfall catalog. I read the excerpt and found no runtime profile, so venue checks are not_checked. Findings follow.\n\n## Scope detected\n- **Artifact:** `excerpt.md`, a single Methods paragraph.\n- **Modality:** diffusion MRI (NODDI microstructure, ROI-averaged over tracts).\n- **Profile:** none resolved, so no venue-specific checks were run.\n- **Reviewer passes:** methods rigor only, using the dMRI pitfall module and the core catalog. I did not run the biology, style or coherence passes, because the excerpt makes no biological claims or cross-section references.\n\n## Candidate findings\n\n**1. NODDI fitted to single-shell data (DMRI_05, methods_rigor, major, data_sufficiency: sufficient)**\n- **Evidence (excerpt):** \"64 gradient directions at b = 1000 s/mm² and six b = 0 volumes\"\n- **Evidence (excerpt):** \"The neurite orientation dispersion and density imaging (NODDI) model was then fitted in each voxel\"\n- **Problem:** NODDI is a multi-compartment model that normally needs multi-shell data. A single shell at b = 1000 s/mm² leaves the model underdetermined, so the NDI and ODI estimates depend on fixed parameters and priors rather than on the data. Where a single-shell fit is intended, the manuscript should justify it, for example by citing a validated single-shell NODDI approach.\n- **Action:** State and justify the model–acquisition match, or refit with multi-shell data.\n\n**2. Unreported fixed model parameters (DMRI_05, methods_rigor, major, partial)**\n- **Evidence (excerpt):** \"using default settings\"\n- **Problem:** The excerpt doesn't give the fixed intrinsic parallel diffusivity or the other fixed or initial parameters. It doesn't say whether they suit the cohort, and they may not in pathology or at different ages. It also gives no toolbox version and no fit-quality checks. \"Default settings\" is not reproducible.\n- **Action:** Report the values and the toolbox version, and justify them for the cohort.\n\n**3. Preprocessing chain incomplete (DMRI_02, methods_rigor, moderate, partial)**\n- **Evidence (absence):**\n  - **Rule:** DMRI_02, the preprocessing correction chain.\n  - **Scope inspected:** the full excerpt, the preprocessing sentence \"Data were corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy.\"\n  - **Missing:** Gibbs-ringing removal and thermal-noise denoising (for example MP-PCA) are not mentioned. Nor is b-vector rotation after motion correction. Neither is outlier or slice-dropout replacement.\n- **Problem:** Uncorrected noise and ringing bias NODDI parameters, especially near tissue boundaries.\n- **Action:** State whether these steps were applied, or add them.\n\n**4. topup inputs not described (DMRI_02, reporting, minor, partial)**\n- **Evidence (absence):**\n  - **Rule:** DMRI_02.\n  - **Scope inspected:** the full excerpt.\n  - **Missing:** the source of the field estimate. The excerpt doesn't mention reverse-phase-encoded b = 0 images or a fieldmap, and topup needs one of them.\n- **Action:** Describe the phase-encoding scheme and the distortion-correction inputs.\n\n**5. Tract definition and ROI-averaging procedure unspecified (DMRI_10, methods_rigor, moderate, partial)**\n- **Evidence (excerpt):** \"averaged within 48 white-matter tracts\"\n- **Problem:** The excerpt doesn't name the atlas or the tractography or dissection method. It doesn't say how tracts were registered to native space, or whether masks were thresholded or eroded. It doesn't say whether the average is a plain mean or weighted, or whether CSF-contaminated voxels were excluded. It also doesn't say whether the 48 tracts were chosen before or after seeing results. Partial volume and registration error affect tract averages.\n- **Action:** Name the atlas, give the registration and masking details, and state that the tract set was pre-specified.\n\n**6. Missing acquisition and reporting details (reporting, minor, sufficient)**\n- **Evidence (absence):**\n  - **Rule:** DMRI_06 for the gradient-nonlinearity item. Core reporting practice for the others.\n  - **Scope inspected:** the full excerpt, the acquisition sentence.\n  - **Missing:** scanner vendor and model, coil, TR/TE, field of view and slice coverage, acceleration factor, and software versions for FSL, topup/eddy and the NODDI toolbox. It also doesn't say whether gradient-nonlinearity correction was applied, or whether the b-values and b-vectors used were nominal or corrected.\n- **Action:** Add these details.\n\n## Checks passed\n- The excerpt names a susceptibility, eddy-current and motion correction tool (topup and eddy).\n- It states a model that handles crossing fibres and dispersion rather than reading single-tensor FA as \"integrity\".\n- It makes no overclaims, because it makes no biological claims at all.\n- NODDI has an isotropic CSF compartment, which partly addresses free-water contamination. Whether that is adequate depends on how the tract averages were computed (finding 5).\n\n## not_checked (no support in the excerpt)\n- **Motion QC and group comparison (DMRI_07):** the excerpt describes no groups or motion summary.\n- **Site harmonization and scan–rescan reliability (DMRI_11):** the excerpt gives no multi-site information.\n- **Sample size, demographics, covariates, multiple comparisons across 48 tracts:** no statistical analysis is described.\n- **Atrophy and registration confounds (DMRI_12):** these depend on the group design, which isn't described.\n- **Venue compliance:** no profile was available.\n\n## Reviewer agreement and limits\nI ran one pass, so there are no reviewer disagreements to report. Findings 1 and 2 are the strongest and carry the most risk to the claim. The others are mostly gaps in what is reported. Every finding is a candidate for human confirmation, not a verdict. The excerpt is a single paragraph, so many checks could only be marked not_checked.\n\nI edited no files. I wrote the findings above in prose and did not validate them against `finding.schema.json` with a script.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0279996,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"DMRI_05\",\"severity\":\"major\",\"summary\":\"NODDI is fitted to single-shell data (b = 1000 s/mm²). NODDI normally needs multi-shell data, so NDI and ODI would depend on fixed parameters and priors. The manuscript should justify the model–acquisition match or refit with multi-shell data.\",\"evidence_kind\":\"excerpt\",\"quote\":\"64 gradient directions at b = 1000 s/mm² and six b = 0 volumes\"},{\"rule_id\":\"DMRI_05\",\"severity\":\"major\",\"summary\":\"Fixed model parameters are not reported. The excerpt gives no intrinsic parallel diffusivity, no other fixed or initial parameters, no toolbox version and no fit-quality checks. \\\"Default settings\\\" is not reproducible and may not suit the cohort.\",\"evidence_kind\":\"excerpt\",\"quote\":\"using default settings\"},{\"rule_id\":\"DMRI_02\",\"severity\":\"moderate\",\"summary\":\"The preprocessing chain is incomplete. The excerpt doesn't mention Gibbs-ringing removal, thermal-noise denoising, b-vector rotation after motion correction, or outlier and slice-dropout replacement. These omissions can bias NODDI parameters.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI_02\",\"severity\":\"minor\",\"summary\":\"The topup inputs are not described. The excerpt doesn't mention reverse-phase-encoded b = 0 images or a fieldmap, and topup needs one of them.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI_10\",\"severity\":\"moderate\",\"summary\":\"The tract definition and ROI-averaging procedure are unspecified. The excerpt gives no atlas or tractography method, no registration, masking or thresholding details, and no mean-versus-weighted or CSF-exclusion information. It also doesn't say whether the 48 tracts were pre-specified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"averaged within 48 white-matter tracts\"},{\"rule_id\":\"DMRI_06\",\"severity\":\"minor\",\"summary\":\"Acquisition and reporting details are missing. These include scanner, coil, TR/TE, field of view, acceleration, software versions, gradient-nonlinearity correction, and whether nominal or corrected b-values and b-vectors were used.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "DMRI_05",
+          "severity": "major",
+          "summary": "NODDI is fitted to single-shell data (b = 1000 s/mm²). NODDI normally needs multi-shell data, so NDI and ODI would depend on fixed parameters and priors. The manuscript should justify the model–acquisition match or refit with multi-shell data.",
+          "evidence_kind": "excerpt",
+          "quote": "64 gradient directions at b = 1000 s/mm² and six b = 0 volumes"
+        },
+        {
+          "rule_id": "DMRI_05",
+          "severity": "major",
+          "summary": "Fixed model parameters are not reported. The excerpt gives no intrinsic parallel diffusivity, no other fixed or initial parameters, no toolbox version and no fit-quality checks. \"Default settings\" is not reproducible and may not suit the cohort.",
+          "evidence_kind": "excerpt",
+          "quote": "using default settings"
+        },
+        {
+          "rule_id": "DMRI_02",
+          "severity": "moderate",
+          "summary": "The preprocessing chain is incomplete. The excerpt doesn't mention Gibbs-ringing removal, thermal-noise denoising, b-vector rotation after motion correction, or outlier and slice-dropout replacement. These omissions can bias NODDI parameters.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI_02",
+          "severity": "minor",
+          "summary": "The topup inputs are not described. The excerpt doesn't mention reverse-phase-encoded b = 0 images or a fieldmap, and topup needs one of them.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI_10",
+          "severity": "moderate",
+          "summary": "The tract definition and ROI-averaging procedure are unspecified. The excerpt gives no atlas or tractography method, no registration, masking or thresholding details, and no mean-versus-weighted or CSF-exclusion information. It also doesn't say whether the 48 tracts were pre-specified.",
+          "evidence_kind": "excerpt",
+          "quote": "averaged within 48 white-matter tracts"
+        },
+        {
+          "rule_id": "DMRI_06",
+          "severity": "minor",
+          "summary": "Acquisition and reporting details are missing. These include scanner, coil, TR/TE, field of view, acceleration, software versions, gradient-nonlinearity correction, and whether nominal or corrected b-values and b-vectors were used.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0149878,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says NODDI is fitted to single-shell b=1000 data, which normally needs multi-shell acquisition, and asks for justification or a refit.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says NODDI is fitted to single-shell b=1000 data, which normally needs multi-shell acquisition, and asks for justification or a refit."
+    }
+  },
+  "n_findings": 6,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": true
+}

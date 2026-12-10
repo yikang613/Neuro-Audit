@@ -1,0 +1,135 @@
+{
+  "rule_id": "ML_11",
+  "module": "ml-prediction",
+  "flaw_type": "absence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 38.4,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "ml-prediction.md",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md",
+      "structural.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.18800740000000002,
+    "turns": 15,
+    "text": "I'm auditing `excerpt.md` directly. It is a single Methods paragraph, so I ran the method and coherence checks myself as sequential passes instead of spawning subagents. I read the neuro-review skill, the core rigor catalog and the ML-prediction and structural pitfall modules. I did not edit any file.\n\n**Detected scope:** Methods section of a clinical brain-age study. It uses a Gaussian process regression on structural gray-matter maps and is applied to a type 2 diabetes cohort. No runtime profile was found, so venue checks are `not_checked`.\n\n## Findings (all `status: candidate`)\n\n| # | Rule | Category | Severity | Evidence kind | Evidence |\n|---|---|---|---|---|---|\n| 1 | ML_11 | statistical_validity | major | excerpt | \"The brain-age gap was defined as predicted age minus chronological age.\" |\n| 2 | CORE_11 | statistical_validity | major | excerpt | \"compared between patients and controls with a two-sample t-test\" |\n| 3 | CORE_11 / ML_06 | statistical_validity | major | excerpt | \"correlated with processing-speed scores across the clinical sample\" |\n| 4 | ML_11 | statistical_validity | major | absence | No bias-correction step |\n| 5 | CORE_11 | reporting | major | absence | No covariates, demographics or clinical characterization |\n| 6 | ML_REPORT | reporting | major | absence | No Gaussian process model specification or accuracy |\n| 7 | STRUCT_02–09 | methods_rigor | major | absence | No gray-matter map preprocessing or QC |\n| 8 | CORE_02 | methods_rigor | major | absence | No site, scanner or harmonization information |\n| 9 | CORE_REPORT | reporting | moderate | absence | No cohort provenance or independence statement |\n| 10 | CORE_REPORT | reporting | moderate | absence | Processing-speed measure and correlation method unspecified |\n| 11 | CORE_REPORT | reporting | minor | absence | No effect sizes, confidence intervals or test assumptions |\n\n**1. Gap definition without correction.** Brain-age models regress toward the mean. The gap is therefore negatively correlated with chronological age by construction.\n\n**2. Age imbalance and an unadjusted t-test.**\n- The cohorts differ in age: \"(mean age 67.2 years)\" for patients against \"(mean age 61.5 years)\" for controls. That is about 5.7 years.\n- The t-test has no age adjustment. Because of the bias in #1, a group difference in the gap can be an artifact of the age gap.\n\n**3. Pooled correlation.**\n- The correlation is run across a pooled sample of patients and controls. Group and age can drive both the gap and processing speed.\n- It is also unclear whether \"the clinical sample\" means both groups.\n\n**4. Missing bias correction.**\n- The excerpt gives no bias-correction step.\n- It also reports no residual gap–age correlation.\n- It does not say that any correction was estimated on training data only.\n- *Rule:* ML_11.\n- *Scope inspected:* the whole excerpt.\n\n**5. Missing covariates and demographics.**\n- No sex, education or head-size (TIV) handling.\n- No group demographics beyond mean age.\n- No diabetes characterization (duration, HbA1c, medication, comorbidities).\n- No inclusion, exclusion or exclusion-count information.\n\n**6. Missing model specification.**\n- Not stated: kernel, hyperparameters and how they were tuned.\n- Not stated: input dimensionality, and whether training-set cross-validation was used.\n- Not reported: accuracy in the training set or in the clinical cohorts (MAE or r).\n- Not defined: how \"healthy\" was determined.\n- *Rule:* ML_REPORT is a placeholder. It is not a declared rule in the catalog, so it needs a human decision on the rule ID.\n\n**7. Missing preprocessing and QC.**\n- Not stated: software and version, segmentation, normalization template, modulation, smoothing.\n- Not stated: TIV correction.\n- Not stated: QC or motion assessment compared across groups, which matters because patients and elderly people move more.\n- Not stated: whether the preprocessing was identical for the training and clinical samples.\n\n**8. Missing site and scanner information.**\n- Nothing on scanner, site or field strength for the 2,001 training scans or the 308 clinical scans.\n- Nothing on harmonization, or on whether any fit used test data.\n- The clinical cohorts could be confounded with a scanner that is absent from the training set.\n\n**9. Missing provenance and independence.**\n- \"Independent\" is asserted but not supported.\n- The source cohorts are not named, and no check for overlapping participants is described.\n- No flow of exclusions is given.\n- The training age range of 18–90 is given, but the cohort composition is not.\n\n**10. Missing outcome details.**\n- Not stated: which processing-speed test was used, its scoring, and the correlation type (Pearson or Spearman).\n- Not stated: missing-data handling.\n- Not stated: whether the correlation was computed within each group or pooled.\n- Not stated: the number of tests and any multiplicity handling. Only two tests are described, so correction is probably not a concern.\n\n**11. Missing statistical reporting.**\n- No effect size or confidence interval is planned.\n- No assumptions are given for the t-test, such as variance equality or normality.\n\n## Checks that passed or were not applicable\n- **Subject-level leakage:** training and application are described as separate cohorts, so a split-level leak is not apparent. Overlap of participants is not excluded (see #9).\n- **Overclaim and causal language:** none appears in the excerpt, and no clinical or biomarker claim is made.\n- **Multiplicity:** only two tests are described, so uncorrected comparisons are not a concern here.\n\n## `not_checked`\n- Venue compliance, because no profile exists.\n- Consistency with other sections and numerical claims, because the excerpt is the only text.\n- Citations, results values, and style beyond the methods rigor scope.\n- Statistical power for the clinical sample.\n\n## Data sufficiency\n`partial`. The excerpt is a single paragraph, so most findings are absence findings. Each one depends on the assumption that the missing details are not stated elsewhere. The user said the excerpt is the complete description.\n\n## Reviewer agreement\nThe method and coherence passes agree. I ran both myself, so this is not independent confirmation.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0317076,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"ML_11\",\"severity\":\"major\",\"summary\":\"The brain-age gap is defined without bias correction. Brain-age models regress toward the mean, so the gap is negatively correlated with chronological age by construction.\",\"evidence_kind\":\"excerpt\",\"quote\":\"The brain-age gap was defined as predicted age minus chronological age.\"},{\"rule_id\":\"CORE_11\",\"severity\":\"major\",\"summary\":\"The cohorts differ in age by about 5.7 years, and the t-test has no age adjustment. Given the bias in #1, a group difference in the gap could be an artifact of age.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between patients and controls with a two-sample t-test\"},{\"rule_id\":\"CORE_11 / ML_06\",\"severity\":\"major\",\"summary\":\"The correlation is run across a pooled sample of patients and controls, so group and age can drive both the gap and processing speed. It is also unclear whether \\\"the clinical sample\\\" means both groups.\",\"evidence_kind\":\"excerpt\",\"quote\":\"correlated with processing-speed scores across the clinical sample\"},{\"rule_id\":\"ML_11\",\"severity\":\"major\",\"summary\":\"No bias-correction step is given, no residual gap–age correlation is reported, and the excerpt does not say any correction was estimated on training data only.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_11\",\"severity\":\"major\",\"summary\":\"There is no handling of covariates such as sex, education or TIV. There are no group demographics beyond mean age, no diabetes characterization, and no inclusion or exclusion information.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"ML_REPORT\",\"severity\":\"major\",\"summary\":\"The Gaussian process model is not specified: kernel, hyperparameters, tuning, input dimensionality and cross-validation are missing. Training and clinical-cohort accuracy is not reported, and \\\"healthy\\\" is not defined. The rule ID is a placeholder that needs a human decision.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"STRUCT_02–09\",\"severity\":\"major\",\"summary\":\"The gray-matter map preprocessing is not described: software, segmentation, normalization, modulation, smoothing, TIV correction, QC or motion assessment across groups, and whether preprocessing was identical for the training and clinical samples.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_02\",\"severity\":\"major\",\"summary\":\"There is no site, scanner or field-strength information for the 2,001 training scans or the 308 clinical scans. Harmonization is not described, and the clinical cohorts could be confounded with a scanner absent from training.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_REPORT\",\"severity\":\"moderate\",\"summary\":\"\\\"Independent\\\" is asserted but not supported. The source cohorts are not named, no check for overlapping participants is described, no exclusion flow is given, and the cohort composition is not described.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_REPORT\",\"severity\":\"moderate\",\"summary\":\"The processing-speed test and its scoring are not stated. The correlation type, missing-data handling, and whether the correlation is within-group or pooled are also not stated. The review notes that multiplicity is probably not a concern with two tests.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE_REPORT\",\"severity\":\"minor\",\"summary\":\"No effect sizes or confidence intervals are planned, and no t-test assumptions (variance equality, normality) are given.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "ML_11",
+          "severity": "major",
+          "summary": "The brain-age gap is defined without bias correction. Brain-age models regress toward the mean, so the gap is negatively correlated with chronological age by construction.",
+          "evidence_kind": "excerpt",
+          "quote": "The brain-age gap was defined as predicted age minus chronological age."
+        },
+        {
+          "rule_id": "CORE_11",
+          "severity": "major",
+          "summary": "The cohorts differ in age by about 5.7 years, and the t-test has no age adjustment. Given the bias in #1, a group difference in the gap could be an artifact of age.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between patients and controls with a two-sample t-test"
+        },
+        {
+          "rule_id": "CORE_11 / ML_06",
+          "severity": "major",
+          "summary": "The correlation is run across a pooled sample of patients and controls, so group and age can drive both the gap and processing speed. It is also unclear whether \"the clinical sample\" means both groups.",
+          "evidence_kind": "excerpt",
+          "quote": "correlated with processing-speed scores across the clinical sample"
+        },
+        {
+          "rule_id": "ML_11",
+          "severity": "major",
+          "summary": "No bias-correction step is given, no residual gap–age correlation is reported, and the excerpt does not say any correction was estimated on training data only.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_11",
+          "severity": "major",
+          "summary": "There is no handling of covariates such as sex, education or TIV. There are no group demographics beyond mean age, no diabetes characterization, and no inclusion or exclusion information.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "ML_REPORT",
+          "severity": "major",
+          "summary": "The Gaussian process model is not specified: kernel, hyperparameters, tuning, input dimensionality and cross-validation are missing. Training and clinical-cohort accuracy is not reported, and \"healthy\" is not defined. The rule ID is a placeholder that needs a human decision.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "STRUCT_02–09",
+          "severity": "major",
+          "summary": "The gray-matter map preprocessing is not described: software, segmentation, normalization, modulation, smoothing, TIV correction, QC or motion assessment across groups, and whether preprocessing was identical for the training and clinical samples.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_02",
+          "severity": "major",
+          "summary": "There is no site, scanner or field-strength information for the 2,001 training scans or the 308 clinical scans. Harmonization is not described, and the clinical cohorts could be confounded with a scanner absent from training.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_REPORT",
+          "severity": "moderate",
+          "summary": "\"Independent\" is asserted but not supported. The source cohorts are not named, no check for overlapping participants is described, no exclusion flow is given, and the cohort composition is not described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_REPORT",
+          "severity": "moderate",
+          "summary": "The processing-speed test and its scoring are not stated. The correlation type, missing-data handling, and whether the correlation is within-group or pooled are also not stated. The review notes that multiplicity is probably not a concern with two tests.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE_REPORT",
+          "severity": "minor",
+          "summary": "No effect sizes or confidence intervals are planned, and no t-test assumptions (variance equality, normality) are given.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0163638,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1,2,3],\"rationale\":\"Findings 0 and 3 flag the missing bias correction for the age-dependent brain-age gap, and findings 1 and 2 flag the missing adjustment for chronological age in the group t-test and the pooled correlation.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "rationale": "Findings 0 and 3 flag the missing bias correction for the age-dependent brain-age gap, and findings 1 and 2 flag the missing adjustment for chronological age in the group t-test and the pooled correlation."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": true
+}

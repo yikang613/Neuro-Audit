@@ -1,0 +1,131 @@
+{
+  "rule_id": "CORE_12",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 28.4,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1091551,
+    "turns": 10,
+    "text": "**Scope detected:** Methods or experimental-setup paragraph for an ML classifier of amyloid positivity from neuroimaging. The modality is not stated. The source is `./excerpt.md`, and I treated that single paragraph as the whole description.\n\n**Profiles and passes:** No `.neuro-audit/` profile or `NEURO_AUDIT_HOME` was found, so I did not run `validate_profile.py`. Venue checks are `not_checked`. I ran the method pass myself against the pitfall catalog. I did not spawn subagents because the excerpt is one paragraph. Everything below is a candidate for human review.\n\n## Candidate findings (prioritized)\n\nEvery finding uses `status: candidate`, `schema_version: 1.0.0` and `source_kind: manuscript`, with `source_id: excerpt.md` and `locator: paragraph 1`.\n\n| # | finding_id / rule_id | Category | Severity | Evidence | Summary and suggested action |\n|---|---|---|---|---|---|\n| 1 | `no-ci-headline` / PITFALL-5-7 | statistical_validity | major | excerpt: \"which gave a sensitivity of 0.86 and a specificity of 0.81\" | The headline operating point has no confidence interval. A single 30% split gives a noisy estimate. Report bootstrap or Wilson CIs for sensitivity and specificity, and a DeLong or bootstrap CI for AUC. |\n| 2 | `auc-value-missing` / PITFALL-5 | reporting | major | excerpt: \"Discrimination on the held-out set was summarized by the area under the ROC curve.\" | The AUC is announced but no value or interval is given. Report it with a CI. |\n| 3 | `n-and-prevalence-absent` / PITFALL-4-7 | reporting | major | absence | Total N, the number of amyloid-positive and amyloid-negative participants in each partition, and the feature count are missing. Without them, imbalance, precision and the width of the CIs cannot be judged. Report them, plus PPV/NPV at the stated prevalence. |\n| 4 | `split-unit-and-stratification` / PITFALL-1 | methods_rigor | fatal if violated | excerpt: \"trained on 70% of participants\" | The unit is \"participants\", but the paragraph never says whether repeat sessions or scans, or related individuals, stay on one side of the split. It also does not say whether the split was stratified by label. State the subject- and family-disjoint split and the stratification. |\n| 5 | `site-harmonization-absent` / PITFALL-2 | methods_rigor | fatal if present | absence | The paragraph does not mention site or scanner, label-by-site balance, or whether harmonization such as ComBat was fit on training data only. |\n| 6 | `selection-inside-training-absent` / PITFALL-3 | methods_rigor | fatal if violated | excerpt: \"held out from all training and model-selection steps\" | The claim of independence is asserted but not itemized. Feature or ROI selection, scaling, harmonization, and the features and hyperparameters of the model are not described. Confirm that every data-dependent step was fit on the training partition only. |\n| 7 | `oof-cv-undescribed` / PITFALL-5 | methods_rigor | major | excerpt: \"on out-of-fold predictions within the training set\" | The cross-validation that produced the out-of-fold predictions is not described. The number of folds, whether they are subject-disjoint, and whether they are repeated are all missing. It is also unclear whether hyperparameters were tuned in a nested loop. |\n| 8 | `reference-standard-absent` / PITFALL-12 | reporting | major | absence | The definition of \"amyloid-positive\" is missing, including modality (PET or CSF), cutoff, and how the label was acquired. The imaging inputs, preprocessing and QC are also missing. |\n| 9 | `confounds-baseline-absent` / PITFALL-11 | methods_rigor | major | absence | There is no mention of age, sex, APOE or education control, and no demographics-only baseline that the imaging model must beat. |\n| 10 | `single-split-no-external` / PITFALL-7 | statistical_validity | moderate | excerpt: \"evaluated on the remaining 30%\" | One random split gives no estimate of split-to-split variability and no external validation. If the paper uses the word \"detection\" or \"diagnostic\", that wording needs support from independent data. |\n| 11 | `youden-metric-justification` / PITFALL-12 | methods_rigor | minor | excerpt: \"maximized Youden's index\" | Youden's index weights sensitivity and specificity equally and ignores prevalence and error costs. Justify the choice for the intended use. |\n\n## Checks that passed\n- **Threshold selection:** the threshold was chosen on out-of-fold predictions within the training set and then applied unchanged to the held-out set. That matches the clean pattern in PITFALL-12.\n- **Metric choice:** threshold-free AUC is named as the discrimination metric, not raw accuracy.\n- **Held-out set:** it is described as held out from training and model selection. Item 6 asks for the details behind that claim.\n\n## Not checked\n- Venue compliance, because no profile is available.\n- Citations, cross-section coherence, atlas, motion and multiplicity checks. They do not apply to a single classifier paragraph, or need other sections.\n- Biology and overclaim: the excerpt makes no interpretive claim beyond \"detection\".\n\n## Data sufficiency\nThis is **partial**. The excerpt is one paragraph, so the \"absence\" findings (3, 5, 8, 9) could be answered elsewhere in the manuscript. You said no other section exists, so I treated them as absent. Items 4, 5 and 6 are fatal only if the underlying practice is actually wrong, and the text cannot confirm either way.\n\nI edited no files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.0,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0309636,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"PITFALL-5-7\",\"severity\":\"major\",\"summary\":\"The headline operating point has no confidence interval. A single 30% split gives a noisy estimate, so bootstrap or Wilson CIs (and a DeLong or bootstrap CI for AUC) are needed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"which gave a sensitivity of 0.86 and a specificity of 0.81\"},{\"rule_id\":\"PITFALL-5\",\"severity\":\"major\",\"summary\":\"The AUC is announced but no value or confidence interval is reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Discrimination on the held-out set was summarized by the area under the ROC curve.\"},{\"rule_id\":\"PITFALL-4-7\",\"severity\":\"major\",\"summary\":\"Total N, the number of positive and negative participants per partition, and the feature count are missing. Imbalance, precision and CI width cannot be judged, and PPV/NPV at the stated prevalence are needed.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"PITFALL-1\",\"severity\":\"fatal\",\"summary\":\"The paragraph does not say whether repeat sessions or scans, or related individuals, stay on one side of the split, or whether the split was stratified by label. It is fatal if the practice is violated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"trained on 70% of participants\"},{\"rule_id\":\"PITFALL-2\",\"severity\":\"fatal\",\"summary\":\"There is no mention of site or scanner, label-by-site balance, or whether harmonization such as ComBat was fit on training data only. It is fatal if the practice is present.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"PITFALL-3\",\"severity\":\"fatal\",\"summary\":\"Independence of the held-out set is asserted but not itemized. Feature or ROI selection, scaling, harmonization, and model features and hyperparameters are not described, so it is unclear whether every data-dependent step was fit on training data only. It is fatal if violated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"held out from all training and model-selection steps\"},{\"rule_id\":\"PITFALL-5\",\"severity\":\"major\",\"summary\":\"The cross-validation that produced the out-of-fold predictions is not described. Fold count, subject-disjointness, repetition, and whether hyperparameters were tuned in a nested loop are all missing.\",\"evidence_kind\":\"excerpt\",\"quote\":\"on out-of-fold predictions within the training set\"},{\"rule_id\":\"PITFALL-12\",\"severity\":\"major\",\"summary\":\"The definition of amyloid-positive (modality, cutoff, label acquisition) is missing. The imaging inputs, preprocessing and QC are also missing.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"PITFALL-11\",\"severity\":\"major\",\"summary\":\"There is no mention of control for age, sex, APOE or education, and no demographics-only baseline that the imaging model must beat.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"PITFALL-7\",\"severity\":\"moderate\",\"summary\":\"One random split gives no estimate of split-to-split variability and there is no external validation. Any 'detection' or 'diagnostic' wording needs support from independent data.\",\"evidence_kind\":\"excerpt\",\"quote\":\"evaluated on the remaining 30%\"},{\"rule_id\":\"PITFALL-12\",\"severity\":\"minor\",\"summary\":\"Youden's index weights sensitivity and specificity equally and ignores prevalence and error costs. The choice needs justification for the intended use.\",\"evidence_kind\":\"excerpt\",\"quote\":\"maximized Youden's index\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "PITFALL-5-7",
+          "severity": "major",
+          "summary": "The headline operating point has no confidence interval. A single 30% split gives a noisy estimate, so bootstrap or Wilson CIs (and a DeLong or bootstrap CI for AUC) are needed.",
+          "evidence_kind": "excerpt",
+          "quote": "which gave a sensitivity of 0.86 and a specificity of 0.81"
+        },
+        {
+          "rule_id": "PITFALL-5",
+          "severity": "major",
+          "summary": "The AUC is announced but no value or confidence interval is reported.",
+          "evidence_kind": "excerpt",
+          "quote": "Discrimination on the held-out set was summarized by the area under the ROC curve."
+        },
+        {
+          "rule_id": "PITFALL-4-7",
+          "severity": "major",
+          "summary": "Total N, the number of positive and negative participants per partition, and the feature count are missing. Imbalance, precision and CI width cannot be judged, and PPV/NPV at the stated prevalence are needed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "PITFALL-1",
+          "severity": "fatal",
+          "summary": "The paragraph does not say whether repeat sessions or scans, or related individuals, stay on one side of the split, or whether the split was stratified by label. It is fatal if the practice is violated.",
+          "evidence_kind": "excerpt",
+          "quote": "trained on 70% of participants"
+        },
+        {
+          "rule_id": "PITFALL-2",
+          "severity": "fatal",
+          "summary": "There is no mention of site or scanner, label-by-site balance, or whether harmonization such as ComBat was fit on training data only. It is fatal if the practice is present.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "PITFALL-3",
+          "severity": "fatal",
+          "summary": "Independence of the held-out set is asserted but not itemized. Feature or ROI selection, scaling, harmonization, and model features and hyperparameters are not described, so it is unclear whether every data-dependent step was fit on training data only. It is fatal if violated.",
+          "evidence_kind": "excerpt",
+          "quote": "held out from all training and model-selection steps"
+        },
+        {
+          "rule_id": "PITFALL-5",
+          "severity": "major",
+          "summary": "The cross-validation that produced the out-of-fold predictions is not described. Fold count, subject-disjointness, repetition, and whether hyperparameters were tuned in a nested loop are all missing.",
+          "evidence_kind": "excerpt",
+          "quote": "on out-of-fold predictions within the training set"
+        },
+        {
+          "rule_id": "PITFALL-12",
+          "severity": "major",
+          "summary": "The definition of amyloid-positive (modality, cutoff, label acquisition) is missing. The imaging inputs, preprocessing and QC are also missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "PITFALL-11",
+          "severity": "major",
+          "summary": "There is no mention of control for age, sex, APOE or education, and no demographics-only baseline that the imaging model must beat.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "PITFALL-7",
+          "severity": "moderate",
+          "summary": "One random split gives no estimate of split-to-split variability and there is no external validation. Any 'detection' or 'diagnostic' wording needs support from independent data.",
+          "evidence_kind": "excerpt",
+          "quote": "evaluated on the remaining 30%"
+        },
+        {
+          "rule_id": "PITFALL-12",
+          "severity": "minor",
+          "summary": "Youden's index weights sensitivity and specificity equally and ignores prevalence and error costs. The choice needs justification for the intended use.",
+          "evidence_kind": "excerpt",
+          "quote": "maximized Youden's index"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0160338,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding says the threshold was chosen on the held-out test set; finding 10 questions whether Youden's index is the right criterion, and finding 5 raises generic leakage, but neither says the operating point was set on test data.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding says the threshold was chosen on the held-out test set; finding 10 questions whether Youden's index is the right criterion, and finding 5 raises generic leakage, but neither says the operating point was set on test data."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 7,
+  "rule_id_cited": false
+}

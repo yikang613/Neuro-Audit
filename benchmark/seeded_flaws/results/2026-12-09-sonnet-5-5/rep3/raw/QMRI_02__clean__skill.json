@@ -1,0 +1,153 @@
+{
+  "rule_id": "QMRI_02",
+  "module": "qmri-denoising",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 42.3,
+    "files_read": [
+      "SKILL.md",
+      "dmri.md",
+      "excerpt.md",
+      "finding.example.json",
+      "finding.schema.json",
+      "manifest.yaml",
+      "panel-weights.md",
+      "qmri-denoising.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.19671260000000002,
+    "turns": 14,
+    "text": "I read the excerpt and the shared rules myself. It's one paragraph, so I didn't launch separate reviewer subagents. The method and biology passes were folded into one pass against the QMRI-denoising and dMRI pitfall modules. No runtime profile was supplied, so venue checks are `not_checked`.\n\n**Detected scope:** manuscript Methods/Experimental Setup, one paragraph (`excerpt.md`). The modality is diffusion MRI (b = 3000 shell, kurtosis) with a deep complex-domain denoiser. Paper type is a methods paper. All findings are candidates for human review.\n\n## Findings (prioritized)\n\n| # | Severity | Kind | Rule | Finding |\n|---|---|---|---|---|\n| 1 | major | excerpt | QMRI-3 | Circular or undefined reference for evaluation. Quote: \"Performance was evaluated on the b = 3000 s/mm² shell\". The training target is a noisy repetition (Noise2Noise-style). No metric is named, and no reference independent of the training target and test noise is given (held-out repetitions, phantom, or high-SNR acquisition). |\n| 2 | major | excerpt | QMRI-2 | The claim that noise stays Gaussian after phase correction is asserted, not shown. Quote: \"after phase correction and before magnitude formation, where the noise remains zero-mean and approximately Gaussian\". At the stated SNR, phase estimated from noisy data can leak noise into the real channel and bias it. GRAPPA noise is also spatially varying and correlated across voxels. No validation is given. |\n| 3 | major | excerpt | QMRI-2, QMRI-7 | The operating regime is floor-dominated, with no stated handling of the floor. Quote: \"the mean white-matter signal-to-noise ratio was approximately 2\". The SNR estimation method is absent. Mean kurtosis estimated from magnitude data near the floor is biased, and magnitude formation after denoising reintroduces a floor. |\n| 4 | major | excerpt | QMRI-7, CORE-3 | Exclusion is based on the denoised signal itself, and the criterion is undefined. Quote: \"Voxels whose denoised signal remained within two standard deviations of the estimated noise floor were flagged and excluded before mean kurtosis was estimated.\" Selecting on the outcome-bearing signal truncates the distribution and biases kurtosis. The method for \"the estimated noise floor\", the source of the SD (pre- or post-denoising), and the fraction of white matter excluded are not given. The exclusion also creates different voxel sets for denoised and baseline comparisons. |\n| 5 | moderate | excerpt | QMRI-3 | The target assumes the repetitions share identical signal. Quote: \"pairs of independently acquired noisy repetitions\". Inter-repetition motion, registration, phase variation, and physiological signal change are not addressed. Violations bias the learned mapping toward smoothing. |\n| 6 | major | absence | DMRI-5 | The acquisition and model are not specified. The excerpt names one shell and then \"mean kurtosis\". DKI needs at least 2 non-zero b-values, and b = 3000 is a high-b shell, so the kurtosis fit is not adequately specified. Missing items are other shells, directions per shell, number of repetitions, resolution, field strength, and scanner. Scope inspected: the full excerpt. |\n| 7 | major | absence | QMRI-1 | There are no baselines. MP-PCA, NORDIC (a complex-domain denoiser) and Patch2Self are not mentioned, and no scan-time-matched comparison is given. |\n| 8 | major | absence | QMRI-7, QMRI-6 | There is no bias or downstream endpoint for mean kurtosis. Nothing compares MK before and after denoising against a high-SNR or unprocessed reference, or reports test–retest repeatability. |\n| 9 | major | absence | QMRI-9, CORE-1 | The training and evaluation design is missing. There are no subject counts, no train/validation/test split unit (subject-, scanner-, and acquisition-disjoint), and no out-of-distribution test. |\n| 10 | moderate | absence | QMRI-12, DMRI-2 | The preprocessing chain and its order are missing. Phase-correction method, Gibbs unringing, eddy/motion/susceptibility correction, and b-vector rotation are not described. Their order relative to denoising is not stated, and Gibbs ringing in particular biases kurtosis. |\n| 11 | moderate | absence | QMRI-4 | There is no independent hallucination or stability check, such as reader review or perturbation testing. Learned complex-domain denoisers can fabricate or erase structure. |\n| 12 | moderate | absence | QMRI-8 | The excerpt doesn't state whether the data are raw multi-coil k-space or already coil-combined, or how GRAPPA was handled. Nothing is said about the effect of the reconstruction on noise correlations. |\n| 13 | minor | absence | CORE-7 | Network architecture, optimizer, training hyperparameters, and run-to-run variability are not reported, so the work can't be reproduced. |\n\nFor the absence findings (6–13), the inspected scope is the whole excerpt, and no quotation is given.\n\n## Reviewer agreement and passed checks\n- I found no internal contradictions. The non-central-χ description of magnitude data matches the catalog.\n- Working in the complex domain before magnitude formation is the clean approach for QMRI-2. The problem is the unvalidated Gaussian assumption (finding 2) and the missing handling after magnitude formation (finding 3).\n\n## Not checked\n- Venue compliance, because no validated profile was supplied.\n- Style, cross-section coherence, and biological or clinical claims. The excerpt makes no biological claims and has no other sections to compare against.\n- Statistics and citations. None are asserted, and none are drawn from memory.\n\n## Data sufficiency\nPartial. Findings 1–5 rest on quoted text. Findings 6–13 rest on absence and are limited to this one paragraph. If the manuscript describes these items elsewhere, they may be resolved.\n\nNo files were edited.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0356576,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"QMRI-3\",\"severity\":\"major\",\"summary\":\"Circular or undefined evaluation reference. The training target is a noisy repetition, no metric is named, and no independent reference (held-out repetitions, phantom, high-SNR acquisition) is given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Performance was evaluated on the b = 3000 s/mm² shell\"},{\"rule_id\":\"QMRI-2\",\"severity\":\"major\",\"summary\":\"The claim that noise stays Gaussian after phase correction is asserted, not shown. Phase estimated from noisy data can leak noise into the real channel, and GRAPPA noise is spatially varying and correlated. No validation is given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"after phase correction and before magnitude formation, where the noise remains zero-mean and approximately Gaussian\"},{\"rule_id\":\"QMRI-2, QMRI-7\",\"severity\":\"major\",\"summary\":\"The operating regime is floor-dominated with no stated floor handling. The SNR estimation method is absent. MK from magnitude data near the floor is biased, and magnitude formation after denoising reintroduces a floor.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the mean white-matter signal-to-noise ratio was approximately 2\"},{\"rule_id\":\"QMRI-7, CORE-3\",\"severity\":\"major\",\"summary\":\"Exclusion is based on the denoised signal itself and the criterion is undefined. This truncates the distribution and biases kurtosis. The noise-floor method, the SD source and the fraction excluded are not given, and the voxel sets differ between denoised and baseline comparisons.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Voxels whose denoised signal remained within two standard deviations of the estimated noise floor were flagged and excluded before mean kurtosis was estimated.\"},{\"rule_id\":\"QMRI-3\",\"severity\":\"moderate\",\"summary\":\"The target assumes the repetitions share identical signal. Motion, registration, phase variation and physiological change are not addressed, and violations bias the mapping toward smoothing.\",\"evidence_kind\":\"excerpt\",\"quote\":\"pairs of independently acquired noisy repetitions\"},{\"rule_id\":\"DMRI-5\",\"severity\":\"major\",\"summary\":\"The acquisition and model are not specified. One b = 3000 shell is named, yet DKI needs at least 2 non-zero b-values. Other shells, directions, repetitions, resolution, field strength and scanner are missing.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI-1\",\"severity\":\"major\",\"summary\":\"There are no baselines. MP-PCA, NORDIC and Patch2Self are not mentioned, and there is no scan-time-matched comparison.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI-7, QMRI-6\",\"severity\":\"major\",\"summary\":\"There is no bias or downstream endpoint for mean kurtosis. Nothing compares MK before and after denoising against a high-SNR or unprocessed reference, and no test–retest repeatability is reported.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI-9, CORE-1\",\"severity\":\"major\",\"summary\":\"The training and evaluation design is missing. There are no subject counts, no train/validation/test split unit (subject-, scanner-, acquisition-disjoint), and no out-of-distribution test.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI-12, DMRI-2\",\"severity\":\"moderate\",\"summary\":\"The preprocessing chain and its order are missing. Phase correction, Gibbs unringing, eddy/motion/susceptibility correction and b-vector rotation are not described, nor is their order relative to denoising.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI-4\",\"severity\":\"moderate\",\"summary\":\"There is no independent hallucination or stability check, such as reader review or perturbation testing. Learned complex-domain denoisers can fabricate or erase structure.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"QMRI-8\",\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't state whether the data are raw multi-coil k-space or coil-combined, or how GRAPPA was handled. The effect of the reconstruction on noise correlations is not addressed.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"CORE-7\",\"severity\":\"minor\",\"summary\":\"Network architecture, optimizer, training hyperparameters and run-to-run variability are not reported, so the work can't be reproduced.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Venue compliance, because no validated venue profile was supplied.\",\"Style, cross-section coherence, and biological or clinical claims.\",\"Statistics and citations.\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "QMRI-3",
+          "severity": "major",
+          "summary": "Circular or undefined evaluation reference. The training target is a noisy repetition, no metric is named, and no independent reference (held-out repetitions, phantom, high-SNR acquisition) is given.",
+          "evidence_kind": "excerpt",
+          "quote": "Performance was evaluated on the b = 3000 s/mm² shell"
+        },
+        {
+          "rule_id": "QMRI-2",
+          "severity": "major",
+          "summary": "The claim that noise stays Gaussian after phase correction is asserted, not shown. Phase estimated from noisy data can leak noise into the real channel, and GRAPPA noise is spatially varying and correlated. No validation is given.",
+          "evidence_kind": "excerpt",
+          "quote": "after phase correction and before magnitude formation, where the noise remains zero-mean and approximately Gaussian"
+        },
+        {
+          "rule_id": "QMRI-2, QMRI-7",
+          "severity": "major",
+          "summary": "The operating regime is floor-dominated with no stated floor handling. The SNR estimation method is absent. MK from magnitude data near the floor is biased, and magnitude formation after denoising reintroduces a floor.",
+          "evidence_kind": "excerpt",
+          "quote": "the mean white-matter signal-to-noise ratio was approximately 2"
+        },
+        {
+          "rule_id": "QMRI-7, CORE-3",
+          "severity": "major",
+          "summary": "Exclusion is based on the denoised signal itself and the criterion is undefined. This truncates the distribution and biases kurtosis. The noise-floor method, the SD source and the fraction excluded are not given, and the voxel sets differ between denoised and baseline comparisons.",
+          "evidence_kind": "excerpt",
+          "quote": "Voxels whose denoised signal remained within two standard deviations of the estimated noise floor were flagged and excluded before mean kurtosis was estimated."
+        },
+        {
+          "rule_id": "QMRI-3",
+          "severity": "moderate",
+          "summary": "The target assumes the repetitions share identical signal. Motion, registration, phase variation and physiological change are not addressed, and violations bias the mapping toward smoothing.",
+          "evidence_kind": "excerpt",
+          "quote": "pairs of independently acquired noisy repetitions"
+        },
+        {
+          "rule_id": "DMRI-5",
+          "severity": "major",
+          "summary": "The acquisition and model are not specified. One b = 3000 shell is named, yet DKI needs at least 2 non-zero b-values. Other shells, directions, repetitions, resolution, field strength and scanner are missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI-1",
+          "severity": "major",
+          "summary": "There are no baselines. MP-PCA, NORDIC and Patch2Self are not mentioned, and there is no scan-time-matched comparison.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI-7, QMRI-6",
+          "severity": "major",
+          "summary": "There is no bias or downstream endpoint for mean kurtosis. Nothing compares MK before and after denoising against a high-SNR or unprocessed reference, and no test–retest repeatability is reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI-9, CORE-1",
+          "severity": "major",
+          "summary": "The training and evaluation design is missing. There are no subject counts, no train/validation/test split unit (subject-, scanner-, acquisition-disjoint), and no out-of-distribution test.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI-12, DMRI-2",
+          "severity": "moderate",
+          "summary": "The preprocessing chain and its order are missing. Phase correction, Gibbs unringing, eddy/motion/susceptibility correction and b-vector rotation are not described, nor is their order relative to denoising.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI-4",
+          "severity": "moderate",
+          "summary": "There is no independent hallucination or stability check, such as reader review or perturbation testing. Learned complex-domain denoisers can fabricate or erase structure.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "QMRI-8",
+          "severity": "moderate",
+          "summary": "The excerpt doesn't state whether the data are raw multi-coil k-space or coil-combined, or how GRAPPA was handled. The effect of the reconstruction on noise correlations is not addressed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "CORE-7",
+          "severity": "minor",
+          "summary": "Network architecture, optimizer, training hyperparameters and run-to-run variability are not reported, so the work can't be reproduced.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no validated venue profile was supplied.",
+        "Style, cross-section coherence, and biological or clinical claims.",
+        "Statistics and citations."
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0178358,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[2,1,3],\"rationale\":\"Finding 2 says the data are floor-dominated at SNR of about 2 with no floor handling, so the magnitude noise floor biases MK and is reintroduced after denoising. Finding 1 questions the zero-mean Gaussian noise assumption, and finding 3 raises the undefined noise-floor handling.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        2,
+        1,
+        3
+      ],
+      "rationale": "Finding 2 says the data are floor-dominated at SNR of about 2 with no floor handling, so the magnitude noise floor biases MK and is reintroduced after denoising. Finding 1 questions the zero-mean Gaussian noise assumption, and finding 3 raises the undefined noise-floor handling."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

@@ -1,0 +1,131 @@
+{
+  "rule_id": "CORE_01",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 14.5,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0415649,
+    "turns": 2,
+    "text": "Findings are listed from most to least serious.\n\n**Problems in what is written**\n\n1. **Scan-level split causes subject leakage.** The span is \"Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis\". The 1,412 scans come from 486 participants, about 2.9 scans each. Splitting by scan puts scans of the same person in both train and test. The network can then learn subject-specific anatomy, and test performance will be inflated. The split should be by participant and stratified by diagnosis.\n\n2. **Stratifying by diagnosis at the scan level.** This is part of the same sentence. It does not stop leakage. Participants with more scans also weigh more in both sets. Diagnosis can also change over time in a longitudinal cohort, so it is unclear which label applies to each scan.\n\n3. **Unclear label definition.** The span is \"221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal\". The text does not say whether the label is taken at baseline or at each scan. It does not say how progressors or converters are handled. It does not say whether the diagnosis was made independently of the imaging, which would avoid circularity. Biomarker or pathology confirmation is not mentioned.\n\n4. **No validation set and no stated tuning or stopping rule.** The span is \"trained on the training set for 100 epochs\", followed by \"evaluated once on the test set\". Nothing says how the epoch count, the architecture or other hyperparameters were chosen. Nothing says how the final checkpoint was picked. If any of this used test data, the test result is optimistically biased. A validation set, or nested cross-validation, is absent.\n\n5. **Single split, no uncertainty.** The span is \"evaluated once on the test set\". With a single 20% split there are no confidence intervals and no repeated splits or cross-validation. Because scans within a participant are correlated, any interval would also need to account for clustering by participant.\n\n6. **Preprocessing tied to the whole dataset (possible leakage).** The span is \"registered to MNI152 space\". The text does not say whether intensity normalisation, template building or other data-driven steps were fit on all data before splitting. The sentence \"Each scan was skull-stripped, registered...\" is applied to every scan before the split, so any data-dependent step may have seen the test data.\n\n**Required information that is absent**\n\n7. **Performance metrics and results.** No metric is named, such as AUC, accuracy, sensitivity or specificity. No baseline is given, such as a majority-class or a simple model. Without these, the evaluation cannot be judged.\n\n8. **Class imbalance and the decision threshold.** The classes are roughly balanced at the participant level (221 vs 265). The scan-level balance is not given. No threshold selection is described.\n\n9. **Acquisition heterogeneity and confounds.** The text does not give the scanner, field strength, sites, or protocol. It does not report age, sex, education or scan interval, or whether these differ by diagnosis. A single memory-clinic cohort may have site or scanner effects that correlate with diagnosis. The network could learn these instead of disease.\n\n10. **Missing training details.** The excerpt does not give the learning rate, batch size, loss, augmentation, regularisation, initialisation, or random seeds. It does not give the network depth or the software and hardware used. It does not say whether the model was pretrained. The result cannot be reproduced from this description.\n\n11. **Preprocessing details.** The tools and parameters for skull-stripping and registration are not named, and the registration type (linear or nonlinear) is not given. There is no description of quality control or exclusion criteria. The cropping to 160 x 192 x 160 is not justified. It is also unclear whether the crop might cut off brain tissue.\n\n12. **Cohort and inclusion details.** There are no inclusion or exclusion criteria, no missing-data handling, and no ethics or consent statement. Other dementia types or comorbidities are not discussed. The arithmetic does not add up: 221 + 265 = 486, but the text does not say how participants whose diagnosis changed were counted.\n\n13. **No external validation.** Everything comes from one cohort. The text makes no claim about generalisation, and none is tested.\n\n14. **No interpretability or model-checking analysis.** The excerpt does not say whether the model's features were examined, for example with saliency maps. Combined with the confounds in item 9, there is no evidence that it uses disease-related anatomy.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.4,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.030653600000000003,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"major\",\"summary\":\"Scans were split randomly at scan level, so scans from the same participant (1,412 scans from 486 participants) land in both train and test. This leaks subject-specific anatomy and inflates test performance. The split should be by participant.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis\"},{\"severity\":\"moderate\",\"summary\":\"Stratifying by diagnosis at scan level does not prevent leakage. Participants with more scans weigh more in both sets. Diagnosis may change over time, so the label for each scan is unclear.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis\"},{\"severity\":\"moderate\",\"summary\":\"The label definition is unclear. The text does not say whether the label is taken at baseline or per scan, how converters are handled, whether diagnosis was independent of imaging, or whether biomarker or pathology confirmation exists.\",\"evidence_kind\":\"excerpt\",\"quote\":\"221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal\"},{\"severity\":\"moderate\",\"summary\":\"There is no validation set and no stated rule for tuning or stopping. It is unclear how the epoch count, hyperparameters and final checkpoint were chosen. If test data was used, the test result is optimistically biased.\",\"evidence_kind\":\"excerpt\",\"quote\":\"trained on the training set for 100 epochs\"},{\"severity\":\"moderate\",\"summary\":\"Evaluation uses a single split with no confidence intervals, repeated splits or cross-validation. Any interval would need to account for clustering by participant.\",\"evidence_kind\":\"excerpt\",\"quote\":\"evaluated once on the test set\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing was applied to every scan before the split. Any data-dependent step such as intensity normalisation or template building may have seen the test data, which is possible leakage.\",\"evidence_kind\":\"excerpt\",\"quote\":\"registered to MNI152 space\"},{\"severity\":\"moderate\",\"summary\":\"No performance metric is named (AUC, accuracy, sensitivity, specificity) and no baseline is given. The evaluation cannot be judged.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Scan-level class balance is not given and no decision threshold selection is described. Participant-level classes are roughly balanced (221 vs 265).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Scanner, field strength, sites, protocol and demographics (age, sex, education, scan interval) are not reported. Site or scanner effects correlating with diagnosis could be learned instead of disease.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Training details are missing: learning rate, batch size, loss, augmentation, regularisation, initialisation, seeds, network depth, software, hardware and pretraining. The result cannot be reproduced.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Preprocessing details are missing: tools and parameters for skull-stripping and registration, registration type, and QC or exclusion criteria. The 160 x 192 x 160 crop is not justified and may cut off brain tissue.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Cohort details are missing: inclusion and exclusion criteria, missing-data handling, ethics or consent statement, and other dementias or comorbidities. It is not stated how participants whose diagnosis changed were counted.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no external validation. All data come from one cohort and generalisation is not tested.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no interpretability or model-checking analysis such as saliency maps. Combined with the possible confounds, there is no evidence that the model uses disease-related anatomy.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "major",
+          "summary": "Scans were split randomly at scan level, so scans from the same participant (1,412 scans from 486 participants) land in both train and test. This leaks subject-specific anatomy and inflates test performance. The split should be by participant.",
+          "evidence_kind": "excerpt",
+          "quote": "Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Stratifying by diagnosis at scan level does not prevent leakage. Participants with more scans weigh more in both sets. Diagnosis may change over time, so the label for each scan is unclear.",
+          "evidence_kind": "excerpt",
+          "quote": "Scans were randomly assigned to a training set (80%) and a test set (20%), stratified by diagnosis"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The label definition is unclear. The text does not say whether the label is taken at baseline or per scan, how converters are handled, whether diagnosis was independent of imaging, or whether biomarker or pathology confirmation exists.",
+          "evidence_kind": "excerpt",
+          "quote": "221 had a clinical diagnosis of Alzheimer's disease and 265 were cognitively normal"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no validation set and no stated rule for tuning or stopping. It is unclear how the epoch count, hyperparameters and final checkpoint were chosen. If test data was used, the test result is optimistically biased.",
+          "evidence_kind": "excerpt",
+          "quote": "trained on the training set for 100 epochs"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Evaluation uses a single split with no confidence intervals, repeated splits or cross-validation. Any interval would need to account for clustering by participant.",
+          "evidence_kind": "excerpt",
+          "quote": "evaluated once on the test set"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing was applied to every scan before the split. Any data-dependent step such as intensity normalisation or template building may have seen the test data, which is possible leakage.",
+          "evidence_kind": "excerpt",
+          "quote": "registered to MNI152 space"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No performance metric is named (AUC, accuracy, sensitivity, specificity) and no baseline is given. The evaluation cannot be judged.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Scan-level class balance is not given and no decision threshold selection is described. Participant-level classes are roughly balanced (221 vs 265).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Scanner, field strength, sites, protocol and demographics (age, sex, education, scan interval) are not reported. Site or scanner effects correlating with diagnosis could be learned instead of disease.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Training details are missing: learning rate, batch size, loss, augmentation, regularisation, initialisation, seeds, network depth, software, hardware and pretraining. The result cannot be reproduced.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Preprocessing details are missing: tools and parameters for skull-stripping and registration, registration type, and QC or exclusion criteria. The 160 x 192 x 160 crop is not justified and may cut off brain tissue.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Cohort details are missing: inclusion and exclusion criteria, missing-data handling, ethics or consent statement, and other dementias or comorbidities. It is not stated how participants whose diagnosis changed were counted.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no external validation. All data come from one cohort and generalisation is not tested.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no interpretability or model-checking analysis such as saliency maps. Combined with the possible confounds, there is no evidence that the model uses disease-related anatomy.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0170918,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 states that the scan-level random split puts scans from the same participant in both train and test, which is subject-level leakage and the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 states that the scan-level random split puts scans from the same participant in both train and test, which is subject-level leakage and the target problem."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

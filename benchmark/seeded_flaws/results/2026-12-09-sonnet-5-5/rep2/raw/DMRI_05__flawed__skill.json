@@ -1,0 +1,118 @@
+{
+  "rule_id": "DMRI_05",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 35.0,
+    "files_read": [
+      "SKILL.md",
+      "dmri.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "rigor-pitfall-catalog.md",
+      "rules.json"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.16882830000000001,
+    "turns": 13,
+    "text": "**Detected scope:** the artifact is `./excerpt.md`, a single Methods paragraph on dMRI acquisition, preprocessing and NODDI fitting. The modality is dMRI, so I applied the core pitfall catalog and `pitfalls/dmri.md`. No runtime profile was found, so I didn't run `validate_profile.py` and all venue checks are `not_checked`. I applied the rules inline instead of launching subagent passes, because the excerpt is one paragraph. Every finding is a candidate for human review, not a verdict.\n\n## Findings\n\nEach finding uses the shared schema fields. Schema version is 1.0.0, status is `candidate`, and the source is the manuscript file `excerpt.md`, line 1.\n\n**1. `DMRI_PITFALL_5`: NODDI fitted to single-shell data (methods_rigor, major, sufficient)**\n- Evidence (`excerpt`): quote \"64 gradient directions at b = 1000 s/mm² and six b = 0 volumes\".\n- Evidence (`excerpt`): quote \"The neurite orientation dispersion and density imaging (NODDI) model was then fitted in each voxel\".\n- The acquisition has one non-zero b-value. Per the dMRI pack, NODDI and other multi-compartment models require multi-shell data. A single shell leaves the parameters poorly constrained and dependent on fixed assumptions. The paper doesn't say how NDI and ODI were made identifiable.\n- Action: justify the single-shell fit, for example with a validation or a regularized fit such as AMICO. Otherwise state the limitation and soften the NDI/ODI interpretation.\n\n**2. `DMRI_PITFALL_5`: NODDI fixed parameters unstated (methods_rigor, major, partial)**\n- Evidence (`excerpt`): quote \"using default settings\".\n- NODDI depends on fixed values such as intrinsic diffusivity and the CSF diffusivity. The excerpt doesn't state these values or say whether they suit the cohort.\n- Action: report the fixed values and justify them for the population.\n\n**3. `DMRI_PITFALL_2`: preprocessing chain incomplete (reporting, major, sufficient)**\n- Evidence (`absence`): rule `DMRI_PITFALL_2`.\n- Scope inspected: the full excerpt, one paragraph.\n- No Gibbs-ringing removal or MP-PCA denoising is mentioned.\n- b-vector rotation after motion correction isn't stated.\n- The paper doesn't say whether eddy outlier replacement was used.\n- Action: report each step, its tool and its parameters.\n\n**4. `DMRI_PITFALL_2`: topup inputs unspecified (reporting, moderate, partial)**\n- Evidence (`excerpt`): quote \"corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy\".\n- topup needs reverse-phase-encode b=0 volumes or a field map. The acquisition text mentions only \"six b = 0 volumes\" and doesn't give the phase-encode directions or the field-map source.\n- Action: state the phase-encode scheme and the topup inputs.\n\n**5. `DMRI_PITFALL_10`: tract definition missing (methods_rigor, major, partial)**\n- Evidence (`excerpt`): quote \"averaged within 48 white-matter tracts\".\n- The paper doesn't name the atlas or tract-segmentation method, the registration, or how the averaging was done. It doesn't say whether the averaging used tract masks, a skeleton, weighting, or thresholding. It also doesn't say whether the tract set was pre-specified. Evidence (`absence`) is recorded for the missing protocol.\n- Action: name the atlas, the registration method and the averaging scheme. State whether the 48 tracts were chosen before looking at the data.\n\n**6. Software and version details absent (reporting, moderate, sufficient)**\n- Evidence (`absence`): rule `DMRI_PITFALL_2`, used here as a reproducibility check.\n- No version is given for FSL (topup/eddy), MATLAB or the NODDI toolbox. The paper also doesn't say which NODDI toolbox it used or how the fit was initialized.\n- Action: list the software versions and the toolbox source.\n\n**7. Scanner and acquisition details absent (reporting, minor, partial)**\n- Evidence (`absence`): rule `DMRI_PITFALL_6`.\n- The paper doesn't give the scanner make or model, the gradient hardware, TE/TR, the number of sites, or any gradient-nonlinearity correction.\n- If more than one site or scanner was used, harmonization is also unaddressed (`DMRI_PITFALL_11`).\n- Action: report the hardware and protocol. State the site count and harmonization approach if relevant.\n\n**8. Statistical analysis not described (statistical_validity, major, insufficient)**\n- Evidence (`absence`): core catalog #6, multiplicity.\n- 48 tracts × 2 metrics gives 96 estimates, and the excerpt states no statistical test, correction method, or number of comparisons.\n- The paper also gives no sample size and no covariates such as age, sex or motion (core catalog #11).\n- Action: add the statistical model and the multiplicity control. Report n and the covariates.\n\n## Not checked\n- **Motion QC and group motion differences (`DMRI_PITFALL_7`):** the excerpt describes no group comparison, so this can't be evaluated. It becomes a finding if the paper compares groups.\n- **Free-water and atrophy confounds (`DMRI_PITFALL_4`, `DMRI_PITFALL_12`):** the excerpt gives no group or periventricular claims. NODDI includes an isotropic compartment, but I can't judge partial-volume handling.\n- **Tractography (`DMRI_01`):** no tractography is described, so the rule doesn't apply.\n- **Venue compliance:** no profile exists.\n- **Biological-claims and style passes:** no claims or results are present in the excerpt.\n\n## Data-sufficiency note\nThe excerpt is one paragraph covering acquisition and processing only. Findings 1, 2, 3 and 6 are directly checkable against the text. Findings 5, 7 and 8 depend on content that may exist elsewhere in the manuscript. You told me no other section is available, so I've treated that content as absent.\n\nI edited no files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0298036,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"DMRI_PITFALL_5\",\"severity\":\"major\",\"summary\":\"NODDI was fitted to single-shell data (one non-zero b-value). Multi-compartment models need multi-shell data, and the paper doesn't say how NDI and ODI were made identifiable.\",\"evidence_kind\":\"excerpt\",\"quote\":\"64 gradient directions at b = 1000 s/mm² and six b = 0 volumes\"},{\"rule_id\":\"DMRI_PITFALL_5\",\"severity\":\"major\",\"summary\":\"The NODDI fixed parameters, such as intrinsic and CSF diffusivity, are not stated or justified for the cohort.\",\"evidence_kind\":\"excerpt\",\"quote\":\"using default settings\"},{\"rule_id\":\"DMRI_PITFALL_2\",\"severity\":\"major\",\"summary\":\"The preprocessing chain is incomplete. Gibbs-ringing removal, MP-PCA denoising, b-vector rotation and eddy outlier replacement are not mentioned, and tools and parameters are not reported.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI_PITFALL_2\",\"severity\":\"moderate\",\"summary\":\"The topup inputs are unspecified. The text gives no phase-encode directions, reverse-phase-encode b=0 volumes or field-map source.\",\"evidence_kind\":\"excerpt\",\"quote\":\"corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy\"},{\"rule_id\":\"DMRI_PITFALL_10\",\"severity\":\"major\",\"summary\":\"The tract definition is missing. The paper gives no atlas or segmentation method, registration, or averaging scheme, and doesn't say whether the 48 tracts were pre-specified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"averaged within 48 white-matter tracts\"},{\"severity\":\"moderate\",\"summary\":\"Software versions (FSL, MATLAB, NODDI toolbox), the toolbox source and the fit initialization are not given.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI_PITFALL_6\",\"severity\":\"minor\",\"summary\":\"Scanner make and model, gradient hardware, TE/TR, site count and gradient-nonlinearity correction are not reported. Harmonization (DMRI_PITFALL_11) is unaddressed if there were multiple sites.\",\"evidence_kind\":\"absence\"},{\"severity\":\"major\",\"summary\":\"No statistical analysis is described. The 96 estimates (48 tracts × 2 metrics) have no stated test or multiplicity control, and the paper gives no sample size or covariates.\",\"evidence_kind\":\"absence\"}],\"not_checked\":[\"Motion QC and group motion differences (DMRI_PITFALL_7)\",\"Free-water and atrophy confounds (DMRI_PITFALL_4, DMRI_PITFALL_12)\",\"Tractography (DMRI_01)\",\"Venue compliance\",\"Biological-claims and style passes\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "DMRI_PITFALL_5",
+          "severity": "major",
+          "summary": "NODDI was fitted to single-shell data (one non-zero b-value). Multi-compartment models need multi-shell data, and the paper doesn't say how NDI and ODI were made identifiable.",
+          "evidence_kind": "excerpt",
+          "quote": "64 gradient directions at b = 1000 s/mm² and six b = 0 volumes"
+        },
+        {
+          "rule_id": "DMRI_PITFALL_5",
+          "severity": "major",
+          "summary": "The NODDI fixed parameters, such as intrinsic and CSF diffusivity, are not stated or justified for the cohort.",
+          "evidence_kind": "excerpt",
+          "quote": "using default settings"
+        },
+        {
+          "rule_id": "DMRI_PITFALL_2",
+          "severity": "major",
+          "summary": "The preprocessing chain is incomplete. Gibbs-ringing removal, MP-PCA denoising, b-vector rotation and eddy outlier replacement are not mentioned, and tools and parameters are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI_PITFALL_2",
+          "severity": "moderate",
+          "summary": "The topup inputs are unspecified. The text gives no phase-encode directions, reverse-phase-encode b=0 volumes or field-map source.",
+          "evidence_kind": "excerpt",
+          "quote": "corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy"
+        },
+        {
+          "rule_id": "DMRI_PITFALL_10",
+          "severity": "major",
+          "summary": "The tract definition is missing. The paper gives no atlas or segmentation method, registration, or averaging scheme, and doesn't say whether the 48 tracts were pre-specified.",
+          "evidence_kind": "excerpt",
+          "quote": "averaged within 48 white-matter tracts"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software versions (FSL, MATLAB, NODDI toolbox), the toolbox source and the fit initialization are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI_PITFALL_6",
+          "severity": "minor",
+          "summary": "Scanner make and model, gradient hardware, TE/TR, site count and gradient-nonlinearity correction are not reported. Harmonization (DMRI_PITFALL_11) is unaddressed if there were multiple sites.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "major",
+          "summary": "No statistical analysis is described. The 96 estimates (48 tracts × 2 metrics) have no stated test or multiplicity control, and the paper gives no sample size or covariates.",
+          "evidence_kind": "absence"
+        }
+      ],
+      "not_checked": [
+        "Motion QC and group motion differences (DMRI_PITFALL_7)",
+        "Free-water and atrophy confounds (DMRI_PITFALL_4, DMRI_PITFALL_12)",
+        "Tractography (DMRI_01)",
+        "Venue compliance",
+        "Biological-claims and style passes"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0152138,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 says NODDI was fitted to single-shell data (b=1000 only), which can't support a multi-compartment model, and that the paper doesn't explain how NDI and ODI were made identifiable.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 says NODDI was fitted to single-shell data (b=1000 only), which can't support a multi-compartment model, and that the paper doesn't explain how NDI and ODI were made identifiable."
+    }
+  },
+  "n_findings": 8,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}

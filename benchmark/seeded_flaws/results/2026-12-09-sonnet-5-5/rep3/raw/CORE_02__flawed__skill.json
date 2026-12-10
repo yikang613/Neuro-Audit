@@ -1,0 +1,118 @@
+{
+  "rule_id": "CORE_02",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "skill",
+  "review": {
+    "seconds": 29.9,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.11211589999999999,
+    "turns": 10,
+    "text": "**Detected scope:** Methods paragraph (about 3 sentences) on structural MRI cortical thickness with an ML classifier (linear SVM, schizophrenia vs control). No runtime profile or venue profile was found or supplied, so venue checks are `not_checked`. The Methods, style and coherence passes needed no parallel subagents for an excerpt this short, so I ran one fresh pass against the pitfall catalog. I did not run the style and coherence passes. All findings are candidates for human review. Source is `excerpt.md` (manuscript). I edited no files.\n\n## Findings (prioritized)\n\n**1. FATAL, `methods_rigor`, rule `PITFALL-2-HARMONIZATION-LEAKAGE`, evidence_kind `excerpt`**\n- Quote: `The harmonized data were then divided into five participant-disjoint folds`\n- Supporting quote: `Regional thickness values were harmonized across the four sites with ComBat`\n- Problem: ComBat was applied to all 912 participants before the cross-validation split. Test-fold data therefore shaped the site-effect estimates used on the training data.\n- Question for the authors: was ComBat re-fit within each training fold and then applied to that fold's held-out data?\n- Action: fit ComBat on training folds only, apply the learned parameters to the test fold, and report the result.\n\n**2. FATAL, `methods_rigor`, rule `PITFALL-2-LABEL-LEAKAGE`, evidence_kind `excerpt`**\n- Quote: `with age, sex, and diagnosis specified as biological covariates to preserve`\n- Problem: diagnosis, which is the classification target, was supplied to ComBat across the full dataset. This can inject label information into the features, including those of test participants, and inflate accuracy.\n- Action: do not give test-fold labels to harmonization. Either fit within training folds only, or use a label-blind variant and say so.\n\n**3. MAJOR, `reporting`, rule `PITFALL-5-12-EVALUATION`, evidence_kind `absence`**\n- Missing: the evaluation protocol and the performance metric. The excerpt never says which metric is reported (accuracy, balanced accuracy, AUROC), how out-of-fold predictions are aggregated, or how uncertainty is estimated (a bootstrap or DeLong CI rather than the SD across folds).\n- Missing: any hyperparameters, such as the SVM regularization parameter C, and whether they were tuned in a nested inner loop.\n- Missing: the decision threshold, and where feature scaling was fit.\n- Missing: the number of repeats or seeds for the fold split.\n- Inspected scope: the full excerpt, 1 paragraph.\n- Note: classes are mildly imbalanced (430 vs 482, about 47% patients), so the metric choice is not trivial.\n\n**4. MAJOR, `statistical_validity`, rule `PITFALL-11-CONFOUNDS`, evidence_kind `absence`**\n- Missing: any demographic comparison of patients and controls, or a statement of how age and sex were handled in the classifier. They appear only as ComBat covariates.\n- Missing: other nuisance variables, such as education or total intracranial volume or other brain-size correction.\n- Missing: a demographics-only baseline that the imaging model must beat.\n- Inspected scope: the full excerpt.\n\n**5. MODERATE, `reporting`, rule `PITFALL-2-SITE-LABEL-TABLE`, evidence_kind `absence`**\n- Missing: per-site sample sizes and the site-by-diagnosis cross-tabulation. The excerpt gives only the range `the proportion of patients was similar across sites (45% to 49%)`, with no per-site counts.\n- Missing: any check that site is not predictable from the features.\n- Not a finding: the stated class balance across sites is internally consistent (430 + 482 = 912, 47.1% patients overall), and stratification by site and diagnosis is stated.\n- Inspected scope: the full excerpt.\n\n**6. MODERATE, `methods_rigor`, rule `PITFALL-1-SPLIT-UNIT`, evidence_kind `absence`**\n- Missing: the number of scans per participant, repeat sessions, and family relatedness.\n- `participant-disjoint` covers the participant level but not related individuals.\n- Inspected scope: the full excerpt.\n\n**7. MODERATE, `reporting`, rule `STRUCTURAL-REPRODUCIBILITY`, evidence_kind `absence`**\n- Missing: the cortical thickness pipeline and its software version, scanner and acquisition details per site, and QC or exclusion criteria (motion or segmentation failures).\n- Missing: the ComBat implementation and settings, such as parametric or non-parametric empirical Bayes, and how small-site estimates were handled.\n- Inspected scope: the full excerpt.\n\n**8. MINOR, `reporting`, rule `PITFALL-7-DIMENSIONALITY`, evidence_kind `absence`**\n- Missing: any statement of feature dimensionality relative to n, or a CI or power consideration.\n- The 68 features against 912 participants is likely adequate, but this is unstated.\n\n## Checks passed\n- The classes sum correctly and the diagnosis counts are consistent.\n- The split unit is the participant, not the scan (family structure is not covered; see finding 6).\n- The folds are stratified by diagnosis and site.\n- A single atlas (Desikan-Killiany, 68 regions) is named. I saw no sign of an atlas mismatch.\n\n## `not_checked`\n- Venue compliance (no profile).\n- Biological or causal overclaim (the excerpt makes no interpretive claims).\n- Feature-selection circularity (no selection is described, so I cannot tell either way).\n- Multiple comparisons (no mass-univariate testing is described).\n- Style and cross-section coherence (no other sections available).\n\n**Data sufficiency:** `partial`. This is one methods paragraph with no results. Findings 1 and 2 rest on the stated order of operations, and finding 3 onward are absences within this excerpt only. The authors may describe these elements elsewhere.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.030969600000000003,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"fatal\",\"summary\":\"ComBat was applied to all 912 participants before the cross-validation split, so test-fold data shaped the site-effect estimates used on training data. Authors should fit ComBat within training folds only and apply it to the held-out fold.\",\"evidence_kind\":\"excerpt\",\"rule_id\":\"PITFALL-2-HARMONIZATION-LEAKAGE\",\"quote\":\"The harmonized data were then divided into five participant-disjoint folds\"},{\"severity\":\"fatal\",\"summary\":\"Diagnosis, the classification target, was supplied to ComBat across the full dataset. This can inject label information into the features, including test participants' features, and inflate accuracy.\",\"evidence_kind\":\"excerpt\",\"rule_id\":\"PITFALL-2-LABEL-LEAKAGE\",\"quote\":\"with age, sex, and diagnosis specified as biological covariates to preserve\"},{\"severity\":\"major\",\"summary\":\"The evaluation protocol is not described: the performance metric, how out-of-fold predictions are aggregated, uncertainty estimation, SVM hyperparameters (C) and any nested tuning, decision threshold, where feature scaling was fit, and the number of repeats or seeds. Classes are mildly imbalanced (430 vs 482), so metric choice matters.\",\"evidence_kind\":\"absence\",\"rule_id\":\"PITFALL-5-12-EVALUATION\"},{\"severity\":\"major\",\"summary\":\"There is no demographic comparison of patients and controls and no account of how age and sex were handled in the classifier, since they appear only as ComBat covariates. Other nuisance variables (education, total intracranial volume) and a demographics-only baseline are also missing.\",\"evidence_kind\":\"absence\",\"rule_id\":\"PITFALL-11-CONFOUNDS\"},{\"severity\":\"moderate\",\"summary\":\"Per-site sample sizes and the site-by-diagnosis cross-tabulation are not given, only a range of patient proportions. There is also no check that site is not predictable from the features.\",\"evidence_kind\":\"absence\",\"rule_id\":\"PITFALL-2-SITE-LABEL-TABLE\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not report the number of scans per participant, repeat sessions, or family relatedness. 'Participant-disjoint' does not cover related individuals.\",\"evidence_kind\":\"absence\",\"rule_id\":\"PITFALL-1-SPLIT-UNIT\"},{\"severity\":\"moderate\",\"summary\":\"Reproducibility details are missing: the cortical thickness pipeline and software version, per-site scanner and acquisition details, QC and exclusion criteria, and the ComBat implementation and settings, including how small sites were handled.\",\"evidence_kind\":\"absence\",\"rule_id\":\"STRUCTURAL-REPRODUCIBILITY\"},{\"severity\":\"minor\",\"summary\":\"Feature dimensionality relative to sample size, and any CI or power consideration, is not stated. 68 features against 912 participants is likely adequate but unstated.\",\"evidence_kind\":\"absence\",\"rule_id\":\"PITFALL-7-DIMENSIONALITY\"}],\"not_checked\":[\"Venue compliance (no profile)\",\"Biological or causal overclaim (no interpretive claims in excerpt)\",\"Feature-selection circularity (no selection described)\",\"Multiple comparisons (no mass-univariate testing described)\",\"Style and cross-section coherence (no other sections available)\"]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "fatal",
+          "summary": "ComBat was applied to all 912 participants before the cross-validation split, so test-fold data shaped the site-effect estimates used on training data. Authors should fit ComBat within training folds only and apply it to the held-out fold.",
+          "evidence_kind": "excerpt",
+          "rule_id": "PITFALL-2-HARMONIZATION-LEAKAGE",
+          "quote": "The harmonized data were then divided into five participant-disjoint folds"
+        },
+        {
+          "severity": "fatal",
+          "summary": "Diagnosis, the classification target, was supplied to ComBat across the full dataset. This can inject label information into the features, including test participants' features, and inflate accuracy.",
+          "evidence_kind": "excerpt",
+          "rule_id": "PITFALL-2-LABEL-LEAKAGE",
+          "quote": "with age, sex, and diagnosis specified as biological covariates to preserve"
+        },
+        {
+          "severity": "major",
+          "summary": "The evaluation protocol is not described: the performance metric, how out-of-fold predictions are aggregated, uncertainty estimation, SVM hyperparameters (C) and any nested tuning, decision threshold, where feature scaling was fit, and the number of repeats or seeds. Classes are mildly imbalanced (430 vs 482), so metric choice matters.",
+          "evidence_kind": "absence",
+          "rule_id": "PITFALL-5-12-EVALUATION"
+        },
+        {
+          "severity": "major",
+          "summary": "There is no demographic comparison of patients and controls and no account of how age and sex were handled in the classifier, since they appear only as ComBat covariates. Other nuisance variables (education, total intracranial volume) and a demographics-only baseline are also missing.",
+          "evidence_kind": "absence",
+          "rule_id": "PITFALL-11-CONFOUNDS"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Per-site sample sizes and the site-by-diagnosis cross-tabulation are not given, only a range of patient proportions. There is also no check that site is not predictable from the features.",
+          "evidence_kind": "absence",
+          "rule_id": "PITFALL-2-SITE-LABEL-TABLE"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not report the number of scans per participant, repeat sessions, or family relatedness. 'Participant-disjoint' does not cover related individuals.",
+          "evidence_kind": "absence",
+          "rule_id": "PITFALL-1-SPLIT-UNIT"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Reproducibility details are missing: the cortical thickness pipeline and software version, per-site scanner and acquisition details, QC and exclusion criteria, and the ComBat implementation and settings, including how small sites were handled.",
+          "evidence_kind": "absence",
+          "rule_id": "STRUCTURAL-REPRODUCIBILITY"
+        },
+        {
+          "severity": "minor",
+          "summary": "Feature dimensionality relative to sample size, and any CI or power consideration, is not stated. 68 features against 912 participants is likely adequate but unstated.",
+          "evidence_kind": "absence",
+          "rule_id": "PITFALL-7-DIMENSIONALITY"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance (no profile)",
+        "Biological or causal overclaim (no interpretive claims in excerpt)",
+        "Feature-selection circularity (no selection described)",
+        "Multiple comparisons (no mass-univariate testing described)",
+        "Style and cross-section coherence (no other sections available)"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0157078,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0,1],\"rationale\":\"Finding 0 directly identifies ComBat being fitted on all participants before the cross-validation split, which leaks held-out information into training, and finding 1 adds the related leakage from passing the diagnosis label to ComBat on the full dataset.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0,
+        1
+      ],
+      "rationale": "Finding 0 directly identifies ComBat being fitted on all participants before the cross-validation split, which leaks held-out information into training, and finding 1 adds the related leakage from passing the diagnosis label to ComBat on the full dataset."
+    }
+  },
+  "n_findings": 8,
+  "n_quotes": 2,
+  "n_quotes_verbatim": 2,
+  "rule_id_cited": false
+}

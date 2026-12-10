@@ -1,0 +1,118 @@
+{
+  "rule_id": "STRUCT_08",
+  "module": "structural",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 16.8,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0455131,
+    "turns": 2,
+    "text": "I found the following candidate issues. The excerpt is short, and most of them are missing information.\n\n**Problems in what is written**\n\n1. **\"Annualized percentage change was compared between amyloid-positive and amyloid-negative participants with age, sex, and intracranial volume as covariates\"**\n   - The statistical model isn't specified. It doesn't say whether this was a t-test, ANCOVA, or linear regression, or whether a mixed-effects model on both timepoints was used.\n   - It doesn't say whether the test was one- or two-sided, what the alpha level was, or whether effect sizes and confidence intervals were reported.\n   - It doesn't say whether the assumptions were checked, such as normality, outliers, and variance of the percent-change values.\n   - Percent change is a noisy ratio measure with only two timepoints. The two timepoints leave no room to model individual trajectories or measurement error.\n\n2. **\"age, sex, and intracranial volume as covariates\"**\n   - The covariate set looks incomplete. Education, APOE ε4, scanner or software drift, and baseline diagnosis or cognitive status are plausible confounders.\n   - Baseline age and age at follow-up aren't distinguished.\n   - Percent change is already scaled by baseline volume. That makes an intracranial-volume covariate questionable, and the rationale for it isn't given.\n   - Baseline hippocampal volume isn't included as a covariate, even though regression to the mean is possible.\n\n3. **\"annualized percentage change\"**\n   - The formula isn't given. It could be a simple linear rate, a symmetrized percent change, or a compound rate.\n   - The excerpt doesn't say whether the actual inter-scan interval was used or the nominal 24 months. Real intervals vary between participants.\n   - The formula also isn't specified relative to the template-based, symmetrized processing.\n\n4. **\"Hippocampal volume was extracted at each timepoint\"**\n   - The excerpt doesn't say which segmentation was used: the aseg subcortical volume or the hippocampal subfield module.\n   - It doesn't say whether left and right were combined or analyzed separately. If they were analyzed separately, there's a multiple-comparison issue.\n   - It doesn't say whether the hippocampus was the only region tested or one of several. If several regions were tested, correction for multiple comparisons isn't described.\n\n5. **\"on the same 3 T scanner with an identical MPRAGE protocol\"**\n   - The excerpt doesn't say whether the scanner underwent hardware or software upgrades, or recalibration, during the 24 months. Any of these could cause drift that mimics atrophy.\n   - It doesn't say whether the scanner was the same across all participants, or whether one site or several were used.\n   - It doesn't give the manufacturer, the model, the sequence parameters, or the resolution.\n\n**Absent required information**\n\n6. **Sample and design**\n   - There is no sample size, no recruitment source, and no inclusion or exclusion criteria.\n   - There are no demographics by group, and no baseline comparison between the amyloid groups. Age, in particular, likely differs between the groups.\n   - There is no information on diagnosis or cognitive status, such as cognitively normal, MCI, or AD. It also isn't clear whether the sample is a cohort or a convenience sample.\n   - There is no power analysis or sample-size justification.\n\n7. **Amyloid status definition**\n   - The excerpt doesn't say what modality was used: PET, CSF, or plasma.\n   - It doesn't give the tracer, the threshold, or the method for choosing the threshold. It doesn't say whether status was measured at baseline or follow-up, or how close in time it was to the MRI.\n   - It doesn't say how participants who changed status over the 24 months were handled.\n\n8. **Attrition and missing data**\n   - The excerpt doesn't say how many participants were scanned at baseline but not at follow-up. It doesn't say how dropouts were handled, or whether dropout differed by amyloid group.\n   - Survivor bias is possible, because participants who return at 24 months are likely healthier.\n\n9. **Quality control**\n   - It doesn't say whether the images were visually inspected for motion or artifacts.\n   - It doesn't say whether the FreeSurfer segmentations were checked or manually edited, or how failures were handled.\n   - It doesn't say whether the QC reviewer was blind to amyloid status.\n   - FreeSurfer's segmentation of the hippocampus may fail more often in participants with more atrophy.\n\n10. **Software and processing details**\n    - Only the FreeSurfer version is given. The excerpt doesn't give the operating system or hardware, which can affect FreeSurfer output.\n    - It doesn't say whether any non-default flags were used, such as the T2 or FLAIR refinement or the `-cm` option.\n    - It doesn't say whether the images were corrected for gradient nonlinearity.\n\n11. **Blinding**\n    - It doesn't say whether the image analysts were blind to amyloid status.\n\n12. **Interpretation and reporting**\n    - The excerpt doesn't include the multiple-comparison, sensitivity, or robustness analyses, such as excluding outliers or checking alternative models.\n    - It doesn't state whether this analysis was pre-registered or exploratory.\n    - It doesn't say how any difference in atrophy rate would be tied to amyloid, as opposed to correlated factors such as age and neurodegeneration from other causes.\n\n**Strengths**\n\nThe longitudinal stream is appropriate and unbiased. Both timepoints were processed with a within-subject template, which reduces processing asymmetry bias.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0317076,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The statistical model is not specified (t-test, ANCOVA, regression, or mixed-effects). One- or two-sided testing, alpha, effect sizes/CIs and assumption checks are not reported. Percent change from two timepoints is noisy.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Annualized percentage change was compared between amyloid-positive and amyloid-negative participants with age, sex, and intracranial volume as covariates\"},{\"severity\":\"moderate\",\"summary\":\"The covariate set looks incomplete (education, APOE ε4, scanner drift, baseline diagnosis/cognition, baseline hippocampal volume). Baseline vs follow-up age is not distinguished. The intracranial-volume covariate is questionable for a percent-change outcome and has no stated rationale.\",\"evidence_kind\":\"excerpt\",\"quote\":\"age, sex, and intracranial volume as covariates\"},{\"severity\":\"moderate\",\"summary\":\"The formula for annualized percentage change is not given (linear, symmetrized, or compound). It is unclear whether actual inter-scan intervals or a nominal 24 months were used, or how it relates to the symmetrized template processing.\",\"evidence_kind\":\"excerpt\",\"quote\":\"annualized percentage change\"},{\"severity\":\"moderate\",\"summary\":\"The segmentation used (aseg vs subfield module) is not stated. Handling of left/right hemispheres and the number of regions tested are unspecified, as is any multiple-comparison correction.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Hippocampal volume was extracted at each timepoint\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether the scanner had hardware/software upgrades or recalibration over 24 months, which could mimic atrophy. It doesn't say whether one scanner or site was used for all participants, and it gives no manufacturer, model, sequence parameters or resolution.\",\"evidence_kind\":\"excerpt\",\"quote\":\"on the same 3 T scanner with an identical MPRAGE protocol\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt gives no sample size, recruitment source or inclusion/exclusion criteria. It gives no group demographics or baseline group comparison (age likely differs), no diagnosis or cognitive status, and no power analysis.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The definition of amyloid status is missing: modality, tracer, threshold and how it was chosen, timing relative to the MRI, and handling of participants who changed status.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Attrition and missing data are not described: baseline-only participants, handling of dropouts, and whether dropout differed by amyloid group. Survivor bias is possible.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Quality control is not described: visual inspection for motion or artifacts, checking or editing of FreeSurfer segmentations, handling of failures, and QC blinding. Segmentation failures may be more likely in more atrophic participants.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software and processing details are missing beyond the FreeSurfer version: operating system and hardware, non-default flags (T2/FLAIR refinement, -cm), and gradient nonlinearity correction.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't say whether image analysts were blind to amyloid status.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt has no multiple-comparison, sensitivity or robustness analyses. It doesn't say whether the analysis was pre-registered or exploratory, and it doesn't say how an atrophy-rate difference would be attributed to amyloid rather than to correlated factors.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The statistical model is not specified (t-test, ANCOVA, regression, or mixed-effects). One- or two-sided testing, alpha, effect sizes/CIs and assumption checks are not reported. Percent change from two timepoints is noisy.",
+          "evidence_kind": "excerpt",
+          "quote": "Annualized percentage change was compared between amyloid-positive and amyloid-negative participants with age, sex, and intracranial volume as covariates"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The covariate set looks incomplete (education, APOE ε4, scanner drift, baseline diagnosis/cognition, baseline hippocampal volume). Baseline vs follow-up age is not distinguished. The intracranial-volume covariate is questionable for a percent-change outcome and has no stated rationale.",
+          "evidence_kind": "excerpt",
+          "quote": "age, sex, and intracranial volume as covariates"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The formula for annualized percentage change is not given (linear, symmetrized, or compound). It is unclear whether actual inter-scan intervals or a nominal 24 months were used, or how it relates to the symmetrized template processing.",
+          "evidence_kind": "excerpt",
+          "quote": "annualized percentage change"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The segmentation used (aseg vs subfield module) is not stated. Handling of left/right hemispheres and the number of regions tested are unspecified, as is any multiple-comparison correction.",
+          "evidence_kind": "excerpt",
+          "quote": "Hippocampal volume was extracted at each timepoint"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether the scanner had hardware/software upgrades or recalibration over 24 months, which could mimic atrophy. It doesn't say whether one scanner or site was used for all participants, and it gives no manufacturer, model, sequence parameters or resolution.",
+          "evidence_kind": "excerpt",
+          "quote": "on the same 3 T scanner with an identical MPRAGE protocol"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt gives no sample size, recruitment source or inclusion/exclusion criteria. It gives no group demographics or baseline group comparison (age likely differs), no diagnosis or cognitive status, and no power analysis.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The definition of amyloid status is missing: modality, tracer, threshold and how it was chosen, timing relative to the MRI, and handling of participants who changed status.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Attrition and missing data are not described: baseline-only participants, handling of dropouts, and whether dropout differed by amyloid group. Survivor bias is possible.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Quality control is not described: visual inspection for motion or artifacts, checking or editing of FreeSurfer segmentations, handling of failures, and QC blinding. Segmentation failures may be more likely in more atrophic participants.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software and processing details are missing beyond the FreeSurfer version: operating system and hardware, non-default flags (T2/FLAIR refinement, -cm), and gradient nonlinearity correction.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't say whether image analysts were blind to amyloid status.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt has no multiple-comparison, sensitivity or robustness analyses. It doesn't say whether the analysis was pre-registered or exploratory, and it doesn't say how an atrophy-rate difference would be attributed to amyloid rather than to correlated factors.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 3.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0183838,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding says that the timepoints were processed independently with the follow-up resampled to baseline, or that this could bias atrophy estimates, and finding 2 only asks how the percent-change formula relates to \\\"symmetrized template processing\\\" without flagging asymmetric processing as a problem.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding says that the timepoints were processed independently with the follow-up resampled to baseline, or that this could bias atrophy estimates, and finding 2 only asks how the percent-change formula relates to \"symmetrized template processing\" without flagging asymmetric processing as a problem."
+    }
+  },
+  "n_findings": 12,
+  "n_quotes": 5,
+  "n_quotes_verbatim": 5,
+  "rule_id_cited": false
+}

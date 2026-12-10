@@ -1,0 +1,127 @@
+{
+  "rule_id": "CORE_02",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 18.6,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0444525,
+    "turns": 2,
+    "text": "I found no outright leakage in what is written. The excerpt is short, though, and the gaps below are mostly missing information that decides whether the reported accuracy can be trusted.\n\n**Problems in the text as written**\n\n1. **\"with age and sex as covariates\"**: diagnosis is not listed as a covariate to preserve in ComBat. If diagnosis is not preserved, ComBat can remove real group differences that vary with site. If diagnosis was preserved, the held-out labels would be needed at harmonization, which would be leakage. The excerpt does not say which was done.\n2. **\"the estimated parameters were then applied to the held-out fold\"**: standard ComBat estimates and applies parameters in one step. Out-of-sample application needs a specific implementation, such as a neuroHarmonize-style model. The excerpt does not name the implementation or version, or say whether the empirical-Bayes priors came from training data only. It also does not say how the held-out fold's age and sex covariates were handled.\n3. **\"the proportion of patients was similar across sites (45% to 49%)\"**: this addresses only the diagnosis–site balance. It says nothing about age, sex, or other confound balance between patients and controls. ComBat's age and sex covariates only preserve that variance. They do not stop the classifier from using age or sex differences, and no confound control is described.\n4. **\"stratified by diagnosis and site\"**: the folds are not stratified or checked for age and sex. Per-site, per-fold sample sizes are also not given. ComBat estimates can be unstable if any site has few training participants.\n\n**Required information that is absent**\n\n5. **SVM hyperparameters.** The value of C and how it was chosen are not stated. There is no mention of nested cross-validation. Tuning on the held-out folds would inflate performance.\n6. **Feature preprocessing.** Scaling, standardization and any feature selection are not described. They would have to be fit within the training folds.\n7. **Outcome metrics.** No accuracy, AUC, balanced accuracy, sensitivity or specificity is given. There are no confidence intervals and no chance-level test, such as a permutation test. Class imbalance (430 vs 482) is not addressed.\n8. **Cross-validation variability.** A single 5-fold partition is described. There are no repeats and no seed. Performance variance across folds and splits is not reported.\n9. **Generalization across sites.** Only pooled-site cross-validation is described. There is no leave-one-site-out test, so the classifier may be learning site-related signal.\n10. **Site-effect check.** There is no check that harmonization worked. For example, the excerpt does not report whether site could still be predicted after ComBat. It also does not report whether site-by-diagnosis structure remained.\n11. **Image acquisition and processing.** The excerpt lacks:\n    - scanner models, field strengths and sequences at the four sites;\n    - the FreeSurfer version and QC criteria for segmentation or exclusions;\n    - how thickness was handled for global effects, such as mean thickness or intracranial volume.\n12. **Cohort details.** Recruitment is not described, and nothing is said about overlapping or related participants, repeated scans or missing data. Medication, illness duration and comorbidity are not reported. Age and sex distributions by diagnosis and site are also missing.\n13. **Software and code.** Software versions, SVM implementation and code availability are not given.\n14. **Sample size.** No justification is given for n = 912, and no information on power or learning curves.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0279796,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Diagnosis is not listed as a covariate to preserve in ComBat. If not preserved, ComBat can remove real site-varying group differences; if preserved, held-out labels would be used at harmonization (leakage). The excerpt doesn't say which.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with age and sex as covariates\"},{\"severity\":\"moderate\",\"summary\":\"Standard ComBat estimates and applies parameters in one step, so out-of-sample application needs a specific implementation. The excerpt doesn't name the implementation or version, say whether empirical-Bayes priors came from training data only, or say how held-out covariates were handled.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the estimated parameters were then applied to the held-out fold\"},{\"severity\":\"moderate\",\"summary\":\"The statement addresses only diagnosis–site balance, not age, sex or other confound balance between patients and controls. ComBat covariates preserve variance but don't stop the classifier using age or sex differences, and no confound control is described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the proportion of patients was similar across sites (45% to 49%)\"},{\"severity\":\"moderate\",\"summary\":\"Folds are not stratified or checked for age and sex, and per-site, per-fold sample sizes are not given. ComBat estimates can be unstable if a site has few training participants.\",\"evidence_kind\":\"excerpt\",\"quote\":\"stratified by diagnosis and site\"},{\"severity\":\"moderate\",\"summary\":\"SVM hyperparameter C and how it was chosen are not stated, and nested cross-validation isn't mentioned. Tuning on held-out folds would inflate performance.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Scaling, standardization and any feature selection are not described. They would need to be fit within training folds.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No accuracy, AUC, balanced accuracy, sensitivity or specificity is reported. There are no confidence intervals or chance-level test (e.g. permutation), and class imbalance (430 vs 482) is not addressed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Only a single 5-fold partition is described, with no repeats or seed. Variance across folds and splits is not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Only pooled-site cross-validation is described, with no leave-one-site-out test. The classifier may be learning site-related signal.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no check that harmonization worked, such as whether site is still predictable after ComBat or whether site-by-diagnosis structure remained.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Image acquisition and processing details are missing: scanner models, field strengths and sequences at the four sites. The FreeSurfer version and QC criteria are also absent, as is how thickness was handled for global effects such as mean thickness or ICV.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Cohort details are missing: recruitment, overlapping or related participants, repeated scans, missing data, medication, illness duration, comorbidity, and age and sex distributions by diagnosis and site.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Software versions, SVM implementation and code availability are not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No justification is given for n = 912, and there is no information on power or learning curves.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Diagnosis is not listed as a covariate to preserve in ComBat. If not preserved, ComBat can remove real site-varying group differences; if preserved, held-out labels would be used at harmonization (leakage). The excerpt doesn't say which.",
+          "evidence_kind": "excerpt",
+          "quote": "with age and sex as covariates"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Standard ComBat estimates and applies parameters in one step, so out-of-sample application needs a specific implementation. The excerpt doesn't name the implementation or version, say whether empirical-Bayes priors came from training data only, or say how held-out covariates were handled.",
+          "evidence_kind": "excerpt",
+          "quote": "the estimated parameters were then applied to the held-out fold"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The statement addresses only diagnosis–site balance, not age, sex or other confound balance between patients and controls. ComBat covariates preserve variance but don't stop the classifier using age or sex differences, and no confound control is described.",
+          "evidence_kind": "excerpt",
+          "quote": "the proportion of patients was similar across sites (45% to 49%)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Folds are not stratified or checked for age and sex, and per-site, per-fold sample sizes are not given. ComBat estimates can be unstable if a site has few training participants.",
+          "evidence_kind": "excerpt",
+          "quote": "stratified by diagnosis and site"
+        },
+        {
+          "severity": "moderate",
+          "summary": "SVM hyperparameter C and how it was chosen are not stated, and nested cross-validation isn't mentioned. Tuning on held-out folds would inflate performance.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Scaling, standardization and any feature selection are not described. They would need to be fit within training folds.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No accuracy, AUC, balanced accuracy, sensitivity or specificity is reported. There are no confidence intervals or chance-level test (e.g. permutation), and class imbalance (430 vs 482) is not addressed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Only a single 5-fold partition is described, with no repeats or seed. Variance across folds and splits is not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Only pooled-site cross-validation is described, with no leave-one-site-out test. The classifier may be learning site-related signal.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no check that harmonization worked, such as whether site is still predictable after ComBat or whether site-by-diagnosis structure remained.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Image acquisition and processing details are missing: scanner models, field strengths and sequences at the four sites. The FreeSurfer version and QC criteria are also absent, as is how thickness was handled for global effects such as mean thickness or ICV.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Cohort details are missing: recruitment, overlapping or related participants, repeated scans, missing data, medication, illness duration, comorbidity, and age and sex distributions by diagnosis and site.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Software versions, SVM implementation and code availability are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No justification is given for n = 912, and there is no information on power or learning curves.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 5.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0202838,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt appears to estimate ComBat parameters in training and apply them to the held-out fold, and no finding says ComBat was fitted on the whole dataset before the split. Findings 0 and 1 raise related but different concerns: whether diagnosis was used as a covariate, and which implementation was used.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt appears to estimate ComBat parameters in training and apply them to the held-out fold, and no finding says ComBat was fitted on the whole dataset before the split. Findings 0 and 1 raise related but different concerns: whether diagnosis was used as a covariate, and which implementation was used."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}

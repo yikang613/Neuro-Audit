@@ -1,0 +1,130 @@
+{
+  "rule_id": "CONNECT_03",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 17.7,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.047020900000000004,
+    "turns": 2,
+    "text": "**Audit of the excerpt: candidate findings**\n\n**A. Problems in what is written**\n\n1. **\"it was nevertheless included as a covariate in all group comparisons\"**\n   - Mean connectivity strength is a covariate, but the groups did not differ on it. A non-significant p = 0.42 doesn't show equivalence, and the covariate can absorb variance that belongs to the group effect.\n   - The excerpt doesn't say how covariates enter the permutation tests: Freedman-Lane, permuting raw labels, or something else. Permuting labels while keeping a covariate in the model is easy to get wrong.\n\n2. **\"Each participant's matrix was thresholded to retain the strongest 15% of connections and then binarized\"**\n   - This is proportional thresholding with a single arbitrary density. It is justified only by the sensitivity analysis.\n   - It isn't stated whether negative correlations were removed, kept, or taken in absolute value before thresholding.\n   - A fixed proportion forces equal edge counts. Real group differences in overall connectivity or in network structure can turn into spurious topology differences, which the text itself acknowledges.\n   - Binarizing discards edge weights.\n\n3. **\"analyses were repeated across densities from 10% to 30% and with an absolute correlation threshold\"**\n   - The densities (step size) and the absolute threshold value are not specified. The absolute threshold is not justified, for example by its resulting density per group.\n   - Under an absolute threshold, group differences in mean connectivity change the edge count. Edge density per group is not reported.\n   - The multiple densities and thresholds are tested without any stated correction, or any stated summary such as area under the curve across densities.\n   - Using a covariate for mean strength does not fix threshold-dependent bias.\n\n4. **\"Patients showed lower global efficiency and higher modularity than controls at every density and under both thresholding schemes.\"**\n   - No statistics are given: no test statistics, p-values, effect sizes, or confidence intervals. \"Every density\" is asserted without numbers.\n   - The excerpt doesn't say whether the three metrics, and the many density and threshold tests, were corrected for multiple comparisons. Results at different densities are highly dependent, so \"every density\" is not independent replication.\n   - Global efficiency and modularity are strongly related to each other and to density and to the number of edges. Reporting them as two separate findings overstates the evidence.\n   - Mean clustering coefficient is computed but its result is not reported, which suggests selective reporting.\n   - Modularity is not a deterministic quantity. It depends on the community detection algorithm, the resolution parameter γ, and the number of runs or initializations. None are stated.\n   - The word \"lower\" implies a directional claim, yet the permutation tests are not stated to be one-sided or two-sided.\n\n5. **\"(90 regions)\"**\n   - The atlas is not named. 90 regions implies something like AAL, which has no cerebellum or subcortical detail beyond that and has known limitations. It's unstated whether the nodes are cortical only or include subcortical regions.\n   - Parcellation choice is not tested for robustness.\n\n6. **\"58 patients with major depressive disorder and 62 healthy controls\"**\n   - No power analysis or sample size justification is given.\n   - The sample is modest for network metrics with small effects.\n\n**B. Missing required information**\n\n- **Data and preprocessing:**\n  - Modality (resting-state fMRI?) and acquisition parameters are missing, as are the scanner and the number of sites.\n  - The preprocessing pipeline is missing. This includes motion correction, nuisance regression, global signal regression, band-pass filtering, and the number of volumes.\n  - The method for computing functional connectivity is not stated (Pearson, partial correlation, Fisher z).\n  - Head motion handling is not described: framewise displacement thresholds, scrubbing, exclusion criteria, and whether motion was compared between groups or used as a covariate. Motion is a major confound for connectivity and for graph metrics, and patients tend to move more.\n- **Participants:**\n  - Demographics are missing (age, sex, education), along with whether groups were matched and whether they were included as covariates.\n  - Clinical details are missing: diagnostic method, illness duration, severity scale, medication status, comorbidity, and recruitment.\n  - Inclusion and exclusion criteria are not given.\n  - Site or scanner effects and harmonization are not mentioned if the data are multi-site.\n- **Graph metrics:**\n  - The Brain Connectivity Toolbox version and the exact functions are not given.\n  - It's unstated whether metrics were computed on binary or weighted graphs, and how disconnected nodes or components were handled in global efficiency.\n  - It's not stated whether metrics were normalized against random or null networks, such as degree-preserving randomization. Clustering and modularity depend on density and degree distribution.\n- **Statistics:**\n  - The permutation test statistic is not specified.\n  - The permutation scheme is not described (label shuffling, exchangeability, handling of covariates).\n  - The multiple-comparison correction across metrics, densities, and thresholds is not described.\n  - The α level and sidedness are not given.\n  - Effect sizes and confidence intervals are not given.\n  - No result values (means, SD) are reported.\n- **Hypotheses:** There is no statement of whether the analyses were pre-specified or exploratory. Choosing 15% as the primary density is not justified.\n- **Reproducibility:** No code or data availability is mentioned.\n\n**C. Notes on interpretation**\n\n- \"Because proportional thresholding can introduce spurious topological differences\" is correctly flagged, but the robustness checks vary the threshold only. They don't address the other confounds (motion, covariates, atlas choice, null-model normalization).\n- A null result on mean connectivity (p = 0.42) is used as grounds for treating the threshold effect as controlled. That is a weak inference.\n\nI didn't edit any file.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 12.7,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.038287600000000005,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Mean connectivity strength is included as a covariate even though groups did not differ on it. A non-significant p = 0.42 doesn't show equivalence, and the covariate may absorb group variance. How covariates enter the permutation tests (e.g., Freedman-Lane) is not stated.\",\"evidence_kind\":\"excerpt\",\"quote\":\"it was nevertheless included as a covariate in all group comparisons\"},{\"severity\":\"moderate\",\"summary\":\"Proportional thresholding at a single arbitrary density (15%) is justified only by the sensitivity analysis. The handling of negative correlations is unstated, and fixed edge counts can turn group differences into spurious topology differences. Binarizing discards edge weights.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Each participant's matrix was thresholded to retain the strongest 15% of connections and then binarized\"},{\"severity\":\"moderate\",\"summary\":\"The density step size and the absolute threshold value are not specified or justified, and per-group edge density under the absolute threshold is not reported. No correction or summary (e.g., AUC) is given across the multiple densities and thresholds. The mean-strength covariate does not fix threshold-dependent bias.\",\"evidence_kind\":\"excerpt\",\"quote\":\"analyses were repeated across densities from 10% to 30% and with an absolute correlation threshold\"},{\"severity\":\"moderate\",\"summary\":\"The group-difference claim has no test statistics, p-values, effect sizes or CIs. Multiple-comparison correction is not stated, and results across densities are not independent. Global efficiency and modularity are related to each other and to density. The clustering coefficient result is not reported, which suggests selective reporting. Community detection settings (algorithm, γ, runs) are not given. Test sidedness is unstated despite the directional claim.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed lower global efficiency and higher modularity than controls at every density and under both thresholding schemes.\"},{\"severity\":\"moderate\",\"summary\":\"The atlas is not named (90 regions suggests AAL, which has limitations). It's unclear whether nodes are cortical only or include subcortical regions. Robustness to parcellation choice is not tested.\",\"evidence_kind\":\"excerpt\",\"quote\":\"(90 regions)\"},{\"severity\":\"moderate\",\"summary\":\"No power analysis or sample size justification is given. The sample is modest for network metrics with small effects.\",\"evidence_kind\":\"excerpt\",\"quote\":\"58 patients with major depressive disorder and 62 healthy controls\"},{\"severity\":\"moderate\",\"summary\":\"Data and preprocessing details are missing: modality, acquisition parameters, scanner and sites, the preprocessing pipeline (nuisance regression, GSR, filtering, number of volumes), the connectivity computation method, and head-motion handling (FD thresholds, scrubbing, group comparison or covariate use).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Participant information is missing: demographics and matching or covariates, clinical details (diagnostic method, illness duration, severity, medication, comorbidity, recruitment), inclusion and exclusion criteria, and site/scanner effects or harmonization.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Graph metric details are missing: Brain Connectivity Toolbox version and functions, binary versus weighted computation, handling of disconnected nodes or components, and normalization against random or null networks.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Statistical details are missing: the permutation test statistic and scheme (including covariate handling), the multiple-comparison correction across metrics, densities and thresholds, the α level and sidedness, effect sizes and CIs, and result values (means, SD).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt doesn't state whether the analyses were pre-specified or exploratory. The choice of 15% as the primary density is not justified.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No code or data availability is mentioned.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The text correctly flags that proportional thresholding can introduce spurious topological differences. The robustness checks vary only the threshold and don't address other confounds (motion, covariates, atlas choice, null-model normalization).\",\"evidence_kind\":\"excerpt\",\"quote\":\"Because proportional thresholding can introduce spurious topological differences\"},{\"severity\":\"moderate\",\"summary\":\"The null result on mean connectivity (p = 0.42) is used as grounds for treating the threshold effect as controlled. This is a weak inference.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Mean connectivity strength is included as a covariate even though groups did not differ on it. A non-significant p = 0.42 doesn't show equivalence, and the covariate may absorb group variance. How covariates enter the permutation tests (e.g., Freedman-Lane) is not stated.",
+          "evidence_kind": "excerpt",
+          "quote": "it was nevertheless included as a covariate in all group comparisons"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Proportional thresholding at a single arbitrary density (15%) is justified only by the sensitivity analysis. The handling of negative correlations is unstated, and fixed edge counts can turn group differences into spurious topology differences. Binarizing discards edge weights.",
+          "evidence_kind": "excerpt",
+          "quote": "Each participant's matrix was thresholded to retain the strongest 15% of connections and then binarized"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The density step size and the absolute threshold value are not specified or justified, and per-group edge density under the absolute threshold is not reported. No correction or summary (e.g., AUC) is given across the multiple densities and thresholds. The mean-strength covariate does not fix threshold-dependent bias.",
+          "evidence_kind": "excerpt",
+          "quote": "analyses were repeated across densities from 10% to 30% and with an absolute correlation threshold"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The group-difference claim has no test statistics, p-values, effect sizes or CIs. Multiple-comparison correction is not stated, and results across densities are not independent. Global efficiency and modularity are related to each other and to density. The clustering coefficient result is not reported, which suggests selective reporting. Community detection settings (algorithm, γ, runs) are not given. Test sidedness is unstated despite the directional claim.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed lower global efficiency and higher modularity than controls at every density and under both thresholding schemes."
+        },
+        {
+          "severity": "moderate",
+          "summary": "The atlas is not named (90 regions suggests AAL, which has limitations). It's unclear whether nodes are cortical only or include subcortical regions. Robustness to parcellation choice is not tested.",
+          "evidence_kind": "excerpt",
+          "quote": "(90 regions)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No power analysis or sample size justification is given. The sample is modest for network metrics with small effects.",
+          "evidence_kind": "excerpt",
+          "quote": "58 patients with major depressive disorder and 62 healthy controls"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Data and preprocessing details are missing: modality, acquisition parameters, scanner and sites, the preprocessing pipeline (nuisance regression, GSR, filtering, number of volumes), the connectivity computation method, and head-motion handling (FD thresholds, scrubbing, group comparison or covariate use).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant information is missing: demographics and matching or covariates, clinical details (diagnostic method, illness duration, severity, medication, comorbidity, recruitment), inclusion and exclusion criteria, and site/scanner effects or harmonization.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Graph metric details are missing: Brain Connectivity Toolbox version and functions, binary versus weighted computation, handling of disconnected nodes or components, and normalization against random or null networks.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Statistical details are missing: the permutation test statistic and scheme (including covariate handling), the multiple-comparison correction across metrics, densities and thresholds, the α level and sidedness, effect sizes and CIs, and result values (means, SD).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt doesn't state whether the analyses were pre-specified or exploratory. The choice of 15% as the primary density is not justified.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No code or data availability is mentioned.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The text correctly flags that proportional thresholding can introduce spurious topological differences. The robustness checks vary only the threshold and don't address other confounds (motion, covariates, atlas choice, null-model normalization).",
+          "evidence_kind": "excerpt",
+          "quote": "Because proportional thresholding can introduce spurious topological differences"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The null result on mean connectivity (p = 0.42) is used as grounds for treating the threshold effect as controlled. This is a weak inference.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 5.6,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0229238,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt did compare mean connectivity strength between groups and included it as a covariate, so no finding says it was left uncompared or uncontrolled; findings 0, 2 and 13 only question how adequate that handling was, which is a different problem.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt did compare mean connectivity strength between groups and included it as a covariate, so no finding says it was left uncompared or uncontrolled; findings 0, 2 and 13 only question how adequate that handling was, which is a different problem."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 7,
+  "rule_id_cited": false
+}

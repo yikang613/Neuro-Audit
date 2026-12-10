@@ -1,0 +1,136 @@
+{
+  "rule_id": "DMRI_05",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 15.0,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.042664900000000006,
+    "turns": 2,
+    "text": "I audited the excerpt as written. These are the candidate findings.\n\n**Problems in the text**\n\n1. **\"with the intrinsic parallel diffusivity fixed at its default value of 1.7 µm²/ms\"**\n   - The 1.7 µm²/ms default is tuned for healthy white matter. It is a poor fit for gray matter, CSF-contaminated voxels and pathology.\n   - A wrong fixed diffusivity biases NDI and ODI.\n   - No justification is given, and no sensitivity analysis is mentioned.\n   - The excerpt says the values were averaged within white-matter tracts. If the population is clinical or aging, the default is especially questionable.\n\n2. **\"fitted in each voxel with the NODDI MATLAB toolbox\"**\n   - The toolbox and version are not given.\n   - NODDI fitting is ill-posed. The excerpt does not say which fitting approach was used (the original NODDI toolbox, AMICO or another), or how fit quality and degeneracy were handled.\n   - It also says nothing about the fixed isotropic CSF diffusivity (3.0 µm²/ms) or the starting values.\n\n3. **\"with 30 gradient directions at b = 1000 s/mm², 60 directions at b = 2000 s/mm²\"**\n   - The scheme has few directions on the b = 1000 shell, and the highest b-value is modest. This limits how well NODDI parameters can be estimated.\n   - NODDI is typically run with 2 shells and more directions, or with the high shell weighted more heavily. The excerpt does not discuss this limitation.\n   - Fitting noise is not addressed.\n\n4. **\"single-shot spin-echo EPI sequence (2 mm isotropic voxels)\"**\n   - With 2 mm voxels, partial-volume effects are likely in thin tracts. The excerpt does not say how they were handled.\n   - Averaging within tracts mixes in CSF and gray matter at tract edges.\n\n5. **\"corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy\"**\n   - topup needs reversed phase-encode or field-map data, and the excerpt does not say what was acquired.\n   - It does not specify eddy options such as slice-to-volume correction, outlier replacement or the b-vector rotation.\n   - No denoising or Gibbs-ringing correction is reported.\n   - No motion or quality-control criteria are given, and no exclusion of subjects or volumes is reported.\n   - Motion can bias NODDI metrics. Whether motion was included as a covariate is not stated.\n\n6. **\"averaged within 48 white-matter tracts\"**\n   - The atlas or tractography method is not named, and neither are the registration method and the space the tracts were defined in.\n   - It does not say whether tract masks were thresholded or eroded, whether averaging was a plain mean or weighted, or how partial volume was handled.\n   - Other missing details are the tract definitions, whether they were bilateral and how they were counted (48 is not an obvious count for either).\n   - Tracts were averaged without any multiple-comparison handling. Testing 48 tracts × 2 metrics requires correction, and none is stated.\n\n**Required information that is absent**\n\n- **Participants and design:** sample size, groups, age and sex, and inclusion and exclusion criteria. None are reported, so the excerpt cannot be assessed for power or confounds.\n- **Statistical analysis:** the excerpt has no statistical model, covariates, hypothesis, multiple-comparison correction, effect sizes or inference approach.\n- **Acquisition parameters:** TR, TE, field of view, number of slices, acceleration (such as multiband or GRAPPA), phase-encoding direction, scanner make, model and coil, and the reversed phase-encode acquisition for topup.\n- **Only six b = 0 volumes:** their distribution across the scan is not stated. The excerpt also does not say whether the b = 0 images were used for signal drift correction.\n- **Software versions:** FSL, MATLAB and toolbox versions.\n- **Multi-site or scanner harmonization:** none is mentioned, if the data came from more than one scanner or protocol.\n- **Quality control and reproducibility:** no QC metrics, no outlier handling, and no data or code availability.\n- **The NODDI outputs:** the excerpt names NDI and ODI but not the isotropic volume fraction. It does not say whether free-water fraction was modeled or used as a covariate, even though it can confound NDI and ODI.\n- **Scheme and shell compatibility:** whether the b-values were nominal or actual (for example, corrected for the gradient nonlinearity).\n\nI didn't edit any files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 8.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.031933600000000006,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"The fixed intrinsic parallel diffusivity of 1.7 µm²/ms is tuned for healthy white matter and poorly suited to gray matter, CSF-contaminated voxels or pathology. It can bias NDI and ODI, and no justification or sensitivity analysis is given.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with the intrinsic parallel diffusivity fixed at its default value of 1.7 µm²/ms\"},{\"severity\":\"moderate\",\"summary\":\"The toolbox and version are not given, and the fitting approach (original NODDI toolbox, AMICO or other) is not stated. How ill-posedness, fit quality and degeneracy were handled is not reported, and neither are the fixed isotropic CSF diffusivity or the starting values.\",\"evidence_kind\":\"excerpt\",\"quote\":\"fitted in each voxel with the NODDI MATLAB toolbox\"},{\"severity\":\"moderate\",\"summary\":\"The scheme has few directions on the b = 1000 shell and a modest top b-value, which limits NODDI estimation. This limitation and fitting noise are not discussed.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with 30 gradient directions at b = 1000 s/mm², 60 directions at b = 2000 s/mm²\"},{\"severity\":\"moderate\",\"summary\":\"With 2 mm voxels, partial-volume effects are likely in thin tracts, and tract averaging mixes in CSF and gray matter at the edges. The excerpt does not say how this was handled.\",\"evidence_kind\":\"excerpt\",\"quote\":\"single-shot spin-echo EPI sequence (2 mm isotropic voxels)\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not say what data topup used (reversed phase-encode or field map) or which eddy options were used. It reports no denoising, Gibbs correction, motion QC criteria or exclusions, and it does not say whether motion was a covariate.\",\"evidence_kind\":\"excerpt\",\"quote\":\"corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy\"},{\"severity\":\"moderate\",\"summary\":\"The atlas or tractography method, registration and space are not named. Masking, thresholding, averaging and partial-volume handling are not described, and it is unclear how 48 tracts were defined. No multiple-comparison correction is stated for 48 tracts × 2 metrics.\",\"evidence_kind\":\"excerpt\",\"quote\":\"averaged within 48 white-matter tracts\"},{\"severity\":\"moderate\",\"summary\":\"Sample size, groups, age and sex, and inclusion and exclusion criteria are not reported, so power and confounds cannot be assessed.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt has no statistical model, covariates, hypothesis, multiple-comparison correction, effect sizes or inference approach.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition parameters are missing: TR, TE, FOV, slices, acceleration, phase-encoding direction, scanner and coil, and the reversed phase-encode acquisition for topup.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Only six b = 0 volumes were acquired. Their distribution across the scan and any use for signal drift correction are not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"FSL, MATLAB and toolbox versions are not reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No multi-site or scanner harmonization is mentioned, in case data came from more than one scanner or protocol.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No QC metrics, outlier handling, or data and code availability are reported.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt names NDI and ODI but not the isotropic volume fraction. It does not say whether free-water fraction was modeled or used as a covariate, though it can confound NDI and ODI.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not say whether the b-values were nominal or actual, for example corrected for gradient nonlinearity.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "The fixed intrinsic parallel diffusivity of 1.7 µm²/ms is tuned for healthy white matter and poorly suited to gray matter, CSF-contaminated voxels or pathology. It can bias NDI and ODI, and no justification or sensitivity analysis is given.",
+          "evidence_kind": "excerpt",
+          "quote": "with the intrinsic parallel diffusivity fixed at its default value of 1.7 µm²/ms"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The toolbox and version are not given, and the fitting approach (original NODDI toolbox, AMICO or other) is not stated. How ill-posedness, fit quality and degeneracy were handled is not reported, and neither are the fixed isotropic CSF diffusivity or the starting values.",
+          "evidence_kind": "excerpt",
+          "quote": "fitted in each voxel with the NODDI MATLAB toolbox"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The scheme has few directions on the b = 1000 shell and a modest top b-value, which limits NODDI estimation. This limitation and fitting noise are not discussed.",
+          "evidence_kind": "excerpt",
+          "quote": "with 30 gradient directions at b = 1000 s/mm², 60 directions at b = 2000 s/mm²"
+        },
+        {
+          "severity": "moderate",
+          "summary": "With 2 mm voxels, partial-volume effects are likely in thin tracts, and tract averaging mixes in CSF and gray matter at the edges. The excerpt does not say how this was handled.",
+          "evidence_kind": "excerpt",
+          "quote": "single-shot spin-echo EPI sequence (2 mm isotropic voxels)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not say what data topup used (reversed phase-encode or field map) or which eddy options were used. It reports no denoising, Gibbs correction, motion QC criteria or exclusions, and it does not say whether motion was a covariate.",
+          "evidence_kind": "excerpt",
+          "quote": "corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The atlas or tractography method, registration and space are not named. Masking, thresholding, averaging and partial-volume handling are not described, and it is unclear how 48 tracts were defined. No multiple-comparison correction is stated for 48 tracts × 2 metrics.",
+          "evidence_kind": "excerpt",
+          "quote": "averaged within 48 white-matter tracts"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Sample size, groups, age and sex, and inclusion and exclusion criteria are not reported, so power and confounds cannot be assessed.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt has no statistical model, covariates, hypothesis, multiple-comparison correction, effect sizes or inference approach.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition parameters are missing: TR, TE, FOV, slices, acceleration, phase-encoding direction, scanner and coil, and the reversed phase-encode acquisition for topup.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Only six b = 0 volumes were acquired. Their distribution across the scan and any use for signal drift correction are not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "FSL, MATLAB and toolbox versions are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No multi-site or scanner harmonization is mentioned, in case data came from more than one scanner or protocol.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No QC metrics, outlier handling, or data and code availability are reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt names NDI and ODI but not the isotropic volume fraction. It does not say whether free-water fraction was modeled or used as a covariate, though it can confound NDI and ODI.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not say whether the b-values were nominal or actual, for example corrected for gradient nonlinearity.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 5.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.022093799999999997,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[2],\"rationale\":\"Finding 2 raises the concern that the acquisition scheme limits NODDI estimation, which is a partial match to model-acquisition mismatch, though it never says the data are single-shell.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        2
+      ],
+      "rationale": "Finding 2 raises the concern that the acquisition scheme limits NODDI estimation, which is a partial match to model-acquisition mismatch, though it never says the data are single-shell."
+    }
+  },
+  "n_findings": 15,
+  "n_quotes": 6,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

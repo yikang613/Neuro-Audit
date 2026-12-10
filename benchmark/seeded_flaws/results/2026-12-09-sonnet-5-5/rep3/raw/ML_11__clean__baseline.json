@@ -1,0 +1,125 @@
+{
+  "rule_id": "ML_11",
+  "module": "ml-prediction",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 16.1,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0440527,
+    "turns": 2,
+    "text": "**Audit of the excerpt: candidate findings**\n\n**Problems in what is written**\n\n1. **Age-bias correction is calibrated on the wrong sample, and its check is circular.**\n   - Quote: \"estimated in the training sample and used to correct predictions in the clinical sample\".\n   - The age-dependent bias was estimated in the training sample, a healthy 18–90 sample whose predictions were presumably fit in-sample. It was then applied to a different sample.\n   - The clinical sample is older (mean 67.2 and 61.5 years), and it sits in the range where regression toward the mean is strongest. A correction taken from the training data need not remove the bias there.\n   - The check that the corrected gap was uncorrelated with age was run in the clinical sample, in the very samples where the question is tested. That is a weak check of the correction itself.\n   - If the training-sample slope was estimated on in-sample (overfit) predictions, it will understate the bias seen in held-out data.\n\n2. **Group age imbalance and residual age-bias confounding.**\n   - Quote: \"mean age 67.2 years\" and \"mean age 61.5 years\".\n   - Patients are about 5.7 years older than controls.\n   - Any leftover age-dependent bias in the gap will produce spurious group differences.\n   - Adjusting for age in the linear model does not fully fix this if the bias is nonlinear or differs by group.\n   - The model also assumes a linear age effect, with no interaction or nonlinearity tested.\n\n3. **Correction plus age covariate is redundant or ambiguous.**\n   - Quote: \"adjusted for chronological age and sex\".\n   - It is unclear whether the correction was needed or what the covariate adjusts for beyond it.\n   - The description does not state whether the corrected or uncorrected gap was the primary outcome.\n\n4. **\"Independent\" is asserted but not demonstrated.**\n   - Quote: \"independent clinical sample\".\n   - The excerpt does not say whether the training and clinical data came from different scanners or sites.\n   - It does not say whether there was any overlap of participants or controls.\n   - Scanner and site differences are not harmonized or modeled. They are a likely source of domain shift in gray-matter maps.\n\n5. **Confounding of the processing-speed association is not addressed.**\n   - Quote: \"its association with processing-speed scores was tested with the same adjustment\".\n   - The adjustment is only for age and sex. Education, which is the usual covariate for cognitive scores, is missing.\n   - Diabetes status and group are not included, so a pooled association could just reflect the group difference.\n   - Other likely confounders are missing too: total intracranial volume or head size, hypertension, BMI, medications and depression.\n   - It is not stated whether the association was tested within groups, in the pooled sample, or with a group interaction.\n\n6. **Healthy-adult training sample versus clinical application.**\n   - Quote: \"2,001 healthy adults\".\n   - \"Healthy\" is not defined, so it is unclear how the training sample was screened.\n   - Patients with diabetes are out of distribution relative to this sample.\n\n**Information absent**\n\n- **Model and features:**\n  - Gray-matter map preprocessing (segmentation, normalization, smoothing, modulation, resolution) is not described.\n  - Feature dimensionality and any reduction (PCA or others) are not described.\n  - The kernel, hyperparameters and tuning procedure are not given.\n  - It is not stated whether hyperparameters were tuned on the data used for evaluation.\n- **Training-sample validation:**\n  - No cross-validated performance is reported (MAE, correlation, R²).\n  - No test of accuracy in the independent controls is reported, which would show that the model generalizes.\n  - There is no description of how the training set's age and sex distribution compares with the clinical sample, or of how many training participants were above 60.\n- **Clinical sample:**\n  - The recruitment, inclusion and exclusion criteria are not given.\n  - Sex distribution, diabetes duration, medications and comorbidities are not given.\n  - Scanner and acquisition details are not given.\n  - Missing data and quality control are not described.\n  - There is no sample-size or power justification.\n- **Gap definition and correction:**\n  - The correction formula is not given (the regression direction, and whether it was applied to the predicted age or to the gap).\n  - The slope and intercept are not reported.\n  - The residual correlation (r = 0.02) comes without a confidence interval or p-value, and it is not stated in which group or sample it was computed.\n- **Statistics:**\n  - No effect sizes, confidence intervals, test statistics or p-values are reported.\n  - Model assumption checks are not described.\n  - There is no multiple-comparison handling if several cognitive measures were tested.\n  - It is not stated whether the processing-speed measure was the only one tested or the one chosen after looking at several.\n  - The processing-speed test is not named, nor is its scoring, its distribution or its handling of outliers.\n- **Reproducibility:**\n  - There is no code or data availability statement.\n  - Software and versions are not given.\n  - Pre-registration is not mentioned.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0322996,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Age-bias correction was estimated in the training sample and applied to the clinical sample, which is older and where regression toward the mean is strongest. The check that the corrected gap was uncorrelated with age was run in the same clinical samples where the question is tested, so it is weak and circular. In-sample (overfit) training predictions would also understate the bias.\",\"evidence_kind\":\"excerpt\",\"quote\":\"estimated in the training sample and used to correct predictions in the clinical sample\"},{\"severity\":\"moderate\",\"summary\":\"Patients are about 5.7 years older than controls, so any residual age-dependent bias could produce spurious group differences. Linear age adjustment may not fix this if the bias is nonlinear or differs by group, and no interaction or nonlinearity was tested.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean age 67.2 years\"},{\"severity\":\"moderate\",\"summary\":\"Same group age-imbalance finding, citing the control group's mean age.\",\"evidence_kind\":\"excerpt\",\"quote\":\"mean age 61.5 years\"},{\"severity\":\"moderate\",\"summary\":\"Applying both the bias correction and an age covariate is redundant or ambiguous. It is unclear what the covariate adjusts for beyond the correction, and whether the corrected or uncorrected gap was the primary outcome.\",\"evidence_kind\":\"excerpt\",\"quote\":\"adjusted for chronological age and sex\"},{\"severity\":\"moderate\",\"summary\":\"The clinical sample is called independent but this is not demonstrated. The excerpt does not say whether scanners or sites differ, or whether participants overlap. Scanner and site differences are not harmonized or modeled and are a likely source of domain shift.\",\"evidence_kind\":\"excerpt\",\"quote\":\"independent clinical sample\"},{\"severity\":\"moderate\",\"summary\":\"The processing-speed association is adjusted only for age and sex. Education, group or diabetes status, intracranial volume, hypertension, BMI, medications and depression are missing. It is also unstated whether the test was within-group, pooled, or with a group interaction.\",\"evidence_kind\":\"excerpt\",\"quote\":\"its association with processing-speed scores was tested with the same adjustment\"},{\"severity\":\"moderate\",\"summary\":\"\\\"Healthy\\\" is not defined, so the training screening is unclear. Patients with diabetes are out of distribution relative to this training sample.\",\"evidence_kind\":\"excerpt\",\"quote\":\"2,001 healthy adults\"},{\"severity\":\"moderate\",\"summary\":\"Model and features are underspecified. Gray-matter map preprocessing, feature dimensionality and reduction, kernel, hyperparameters and tuning procedure are not described, nor whether tuning used the evaluation data.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Training-sample validation is missing. No cross-validated performance (MAE, correlation, R²) or accuracy in the independent controls is reported. There is no comparison of the training and clinical age and sex distributions, and no count of training participants above 60.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Clinical sample description is missing. Recruitment and inclusion/exclusion criteria, sex distribution, diabetes duration, medications and comorbidities, scanner and acquisition details, missing data and QC, and sample-size or power justification are not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Gap definition and correction are underspecified. The correction formula, regression direction, whether it applies to predicted age or the gap, and the slope and intercept are not given. The residual correlation (r = 0.02) has no CI or p-value, and its sample or group is not stated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Statistical reporting is incomplete. There are no effect sizes, CIs, test statistics or p-values, and no assumption checks. Multiple-comparison handling is absent, and it is unclear whether processing speed was the only measure tested or was chosen post hoc. The test, its scoring, distribution and outlier handling are not described.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Reproducibility information is missing. There is no code or data availability statement, no software versions, and no mention of pre-registration.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Age-bias correction was estimated in the training sample and applied to the clinical sample, which is older and where regression toward the mean is strongest. The check that the corrected gap was uncorrelated with age was run in the same clinical samples where the question is tested, so it is weak and circular. In-sample (overfit) training predictions would also understate the bias.",
+          "evidence_kind": "excerpt",
+          "quote": "estimated in the training sample and used to correct predictions in the clinical sample"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Patients are about 5.7 years older than controls, so any residual age-dependent bias could produce spurious group differences. Linear age adjustment may not fix this if the bias is nonlinear or differs by group, and no interaction or nonlinearity was tested.",
+          "evidence_kind": "excerpt",
+          "quote": "mean age 67.2 years"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Same group age-imbalance finding, citing the control group's mean age.",
+          "evidence_kind": "excerpt",
+          "quote": "mean age 61.5 years"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Applying both the bias correction and an age covariate is redundant or ambiguous. It is unclear what the covariate adjusts for beyond the correction, and whether the corrected or uncorrected gap was the primary outcome.",
+          "evidence_kind": "excerpt",
+          "quote": "adjusted for chronological age and sex"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The clinical sample is called independent but this is not demonstrated. The excerpt does not say whether scanners or sites differ, or whether participants overlap. Scanner and site differences are not harmonized or modeled and are a likely source of domain shift.",
+          "evidence_kind": "excerpt",
+          "quote": "independent clinical sample"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The processing-speed association is adjusted only for age and sex. Education, group or diabetes status, intracranial volume, hypertension, BMI, medications and depression are missing. It is also unstated whether the test was within-group, pooled, or with a group interaction.",
+          "evidence_kind": "excerpt",
+          "quote": "its association with processing-speed scores was tested with the same adjustment"
+        },
+        {
+          "severity": "moderate",
+          "summary": "\"Healthy\" is not defined, so the training screening is unclear. Patients with diabetes are out of distribution relative to this training sample.",
+          "evidence_kind": "excerpt",
+          "quote": "2,001 healthy adults"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Model and features are underspecified. Gray-matter map preprocessing, feature dimensionality and reduction, kernel, hyperparameters and tuning procedure are not described, nor whether tuning used the evaluation data.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Training-sample validation is missing. No cross-validated performance (MAE, correlation, R²) or accuracy in the independent controls is reported. There is no comparison of the training and clinical age and sex distributions, and no count of training participants above 60.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Clinical sample description is missing. Recruitment and inclusion/exclusion criteria, sex distribution, diabetes duration, medications and comorbidities, scanner and acquisition details, missing data and QC, and sample-size or power justification are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Gap definition and correction are underspecified. The correction formula, regression direction, whether it applies to predicted age or the gap, and the slope and intercept are not given. The residual correlation (r = 0.02) has no CI or p-value, and its sample or group is not stated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Statistical reporting is incomplete. There are no effect sizes, CIs, test statistics or p-values, and no assumption checks. Multiple-comparison handling is absent, and it is unclear whether processing speed was the only measure tested or was chosen post hoc. The test, its scoring, distribution and outlier handling are not described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Reproducibility information is missing. There is no code or data availability statement, no software versions, and no mention of pre-registration.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 6.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0220038,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"The excerpt applied both an age-bias correction and an age covariate, and the findings only question how well they work (residual bias, nonlinearity, redundancy), not that they are missing.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "The excerpt applied both an age-bias correction and an age covariate, and the findings only question how well they work (residual bias, nonlinearity, redundancy), not that they are missing."
+    }
+  },
+  "n_findings": 13,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 7,
+  "rule_id_cited": false
+}

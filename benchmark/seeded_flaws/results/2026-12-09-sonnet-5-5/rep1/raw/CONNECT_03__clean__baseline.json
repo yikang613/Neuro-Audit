@@ -1,0 +1,142 @@
+{
+  "rule_id": "CONNECT_03",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "baseline",
+  "review": {
+    "seconds": 14.6,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.042856500000000006,
+    "turns": 2,
+    "text": "Findings on the excerpt (nothing was edited):\n\n**Problems in what is written**\n\n1. **\"it was nevertheless included as a covariate in all group comparisons\"**\n   - Mean connectivity strength is a covariate, but the other standard covariates are never mentioned: age, sex, head motion, site/scanner, medication, and education.\n   - Adding the mean strength is also questionable. It is a non-significant group difference, and it is likely collinear with the graph metrics.\n   - Permutation tests are said to compare groups. The text doesn't say how a covariate enters them, for example by permuting residuals (Freedman–Lane).\n\n2. **\"retain the strongest 15% of connections and then binarized\"**\n   - The 15% density is not justified. The text doesn't say whether negative correlations were removed, taken as absolute values, or kept.\n   - Binarizing discards edge weights.\n\n3. **\"analyses were repeated across densities from 10% to 30%\"**\n   - A sensitivity analysis is not a correction for multiple comparisons. Three metrics were tested at many densities and under two thresholding schemes, and no correction is described. No family-wise or FDR control is mentioned.\n   - The step size of the density range is not given.\n   - AUC across densities was not used as a summary.\n\n4. **\"Because proportional thresholding can introduce spurious topological differences when overall connectivity differs … and with an absolute correlation threshold\"**\n   - The justification is partly contradicted by the earlier statement that overall connectivity did not differ.\n   - The absolute threshold value is not given.\n   - Under an absolute threshold, the number of edges can differ between groups. That confounds the graph metrics unless it is controlled for.\n   - The text also doesn't say whether the absolute threshold analysis was adjusted for density or edge count.\n\n5. **\"Patients showed lower global efficiency and higher modularity than controls at every density and under both thresholding schemes.\"**\n   - No effect sizes, test statistics, p-values, or confidence intervals are reported.\n   - The \"every density\" claim is unsupported, because no corrected statistics are shown.\n   - Mean clustering coefficient is computed, but its result is never reported.\n   - There is no statement of two-sided or one-sided testing. The α level is also missing.\n   - The directional claims seem to rest on individual comparisons that are not corrected.\n   - The results at different densities are strongly dependent on each other, so \"every density\" is not independent replication.\n\n6. **\"Mean functional connectivity strength across all edges was first compared between groups and did not differ (p = 0.42)\"**\n   - A non-significant result is read as equivalence. No equivalence test or Bayes factor is given.\n   - With n = 58 vs 62, power to detect small differences is limited.\n   - The test used for this comparison is not named.\n\n7. **\"Global efficiency, mean clustering coefficient, and modularity were computed with the Brain Connectivity Toolbox\"**\n   - The modularity algorithm is not given (Louvain, Newman, etc.). Louvain is stochastic, so the text should state how many runs were used and the resolution parameter γ.\n   - Whether clustering and efficiency were computed in their binary form is not stated.\n   - Graph metrics are not compared against null or random networks.\n   - Efficiency and modularity are known to depend on network size and density.\n\n**Required information that is absent**\n\n- **Preprocessing:** no description of acquisition, preprocessing, nuisance regression (global signal, motion), motion scrubbing or framewise displacement criteria, or the connectivity measure (Pearson, partial correlation) and any Fisher z-transform.\n- **Parcellation:** the \"90 regions\" atlas is not named, for example AAL90. The text also doesn't say how regions were defined or whether cerebellar regions are included.\n- **Sample:** no inclusion/exclusion criteria, diagnostic instrument, medication status, illness duration or severity, and no demographic comparison between the groups. No sample-size justification or power analysis is given.\n- **Scanning and sites:** the number of sites or scanners, and any harmonization (such as ComBat), are not described.\n- **Permutation test:** no description of the test statistic, what was permuted, or the minimum attainable p-value. No exact p-values are given.\n- **Multiple comparisons:** no correction across metrics, densities, or thresholding schemes.\n- **Validation:** no replication, cross-validation, or independent sample. Everything is a single-dataset analysis.\n- **Interpretation:** the claims are correlational, and \"lower global efficiency and higher modularity\" has no stated link to causal or mechanistic interpretation. There is no discussion of comparability across groups of the network size or the number of retained edges.\n- **Data/code availability:** not stated.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.033143599999999995,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"Mean connectivity strength is included as a covariate despite a non-significant group difference and likely collinearity with graph metrics. Other standard covariates (age, sex, motion, site, medication, education) are not mentioned, and the text doesn't say how covariates enter the permutation tests (e.g., Freedman–Lane).\",\"evidence_kind\":\"excerpt\",\"quote\":\"it was nevertheless included as a covariate in all group comparisons\"},{\"severity\":\"moderate\",\"summary\":\"The 15% density is not justified. The handling of negative correlations is not stated, and binarizing discards edge weights.\",\"evidence_kind\":\"excerpt\",\"quote\":\"retain the strongest 15% of connections and then binarized\"},{\"severity\":\"moderate\",\"summary\":\"Repeating analyses across densities is a sensitivity analysis, not multiple-comparison correction. Three metrics were tested across many densities and two thresholding schemes with no family-wise or FDR control described. The step size is not given and AUC across densities was not used.\",\"evidence_kind\":\"excerpt\",\"quote\":\"analyses were repeated across densities from 10% to 30%\"},{\"severity\":\"moderate\",\"summary\":\"The justification for the absolute threshold is partly contradicted by the earlier finding of no group difference in overall connectivity. The absolute threshold value is not given. Edge counts can differ between groups under it, confounding graph metrics, and the text doesn't say whether this was adjusted for.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Because proportional thresholding can introduce spurious topological differences when overall connectivity differs … and with an absolute correlation threshold\"},{\"severity\":\"moderate\",\"summary\":\"No effect sizes, test statistics, p-values, CIs, sidedness, or α are reported, so the 'every density' claim is unsupported by corrected statistics. Clustering coefficient results are never reported. Results across densities are strongly dependent, so this is not independent replication.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed lower global efficiency and higher modularity than controls at every density and under both thresholding schemes.\"},{\"severity\":\"moderate\",\"summary\":\"A non-significant result is read as equivalence, with no equivalence test or Bayes factor. With n = 58 vs 62, power for small differences is limited, and the test used is not named.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Mean functional connectivity strength across all edges was first compared between groups and did not differ (p = 0.42)\"},{\"severity\":\"moderate\",\"summary\":\"The modularity algorithm, number of runs, and resolution parameter γ are not given, and it's unclear whether binary forms were used. There is no comparison to null or random networks, and efficiency and modularity depend on network size and density.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Global efficiency, mean clustering coefficient, and modularity were computed with the Brain Connectivity Toolbox\"},{\"severity\":\"moderate\",\"summary\":\"Acquisition, preprocessing, nuisance regression, motion scrubbing/FD criteria, and the connectivity measure (and any Fisher z-transform) are not described.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The 90-region atlas is not named (e.g., AAL90), and the text doesn't say how regions were defined or whether cerebellar regions are included.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The sample is under-described. There are no inclusion/exclusion criteria, diagnostic instrument, medication, illness duration or severity, demographic group comparison, or sample-size justification.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The number of sites/scanners and any harmonization (e.g., ComBat) are not described.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The permutation test lacks a described test statistic, what was permuted, and the minimum attainable p-value, and no exact p-values are given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No multiple-comparison correction is described across metrics, densities, or thresholding schemes.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no replication, cross-validation, or independent sample. Everything is a single-dataset analysis.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The claims are correlational, with no stated link to causal or mechanistic interpretation. There is no discussion of group comparability in network size or number of retained edges.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Data and code availability are not stated.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "Mean connectivity strength is included as a covariate despite a non-significant group difference and likely collinearity with graph metrics. Other standard covariates (age, sex, motion, site, medication, education) are not mentioned, and the text doesn't say how covariates enter the permutation tests (e.g., Freedman–Lane).",
+          "evidence_kind": "excerpt",
+          "quote": "it was nevertheless included as a covariate in all group comparisons"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The 15% density is not justified. The handling of negative correlations is not stated, and binarizing discards edge weights.",
+          "evidence_kind": "excerpt",
+          "quote": "retain the strongest 15% of connections and then binarized"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Repeating analyses across densities is a sensitivity analysis, not multiple-comparison correction. Three metrics were tested across many densities and two thresholding schemes with no family-wise or FDR control described. The step size is not given and AUC across densities was not used.",
+          "evidence_kind": "excerpt",
+          "quote": "analyses were repeated across densities from 10% to 30%"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The justification for the absolute threshold is partly contradicted by the earlier finding of no group difference in overall connectivity. The absolute threshold value is not given. Edge counts can differ between groups under it, confounding graph metrics, and the text doesn't say whether this was adjusted for.",
+          "evidence_kind": "excerpt",
+          "quote": "Because proportional thresholding can introduce spurious topological differences when overall connectivity differs … and with an absolute correlation threshold"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No effect sizes, test statistics, p-values, CIs, sidedness, or α are reported, so the 'every density' claim is unsupported by corrected statistics. Clustering coefficient results are never reported. Results across densities are strongly dependent, so this is not independent replication.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed lower global efficiency and higher modularity than controls at every density and under both thresholding schemes."
+        },
+        {
+          "severity": "moderate",
+          "summary": "A non-significant result is read as equivalence, with no equivalence test or Bayes factor. With n = 58 vs 62, power for small differences is limited, and the test used is not named.",
+          "evidence_kind": "excerpt",
+          "quote": "Mean functional connectivity strength across all edges was first compared between groups and did not differ (p = 0.42)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The modularity algorithm, number of runs, and resolution parameter γ are not given, and it's unclear whether binary forms were used. There is no comparison to null or random networks, and efficiency and modularity depend on network size and density.",
+          "evidence_kind": "excerpt",
+          "quote": "Global efficiency, mean clustering coefficient, and modularity were computed with the Brain Connectivity Toolbox"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Acquisition, preprocessing, nuisance regression, motion scrubbing/FD criteria, and the connectivity measure (and any Fisher z-transform) are not described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The 90-region atlas is not named (e.g., AAL90), and the text doesn't say how regions were defined or whether cerebellar regions are included.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The sample is under-described. There are no inclusion/exclusion criteria, diagnostic instrument, medication, illness duration or severity, demographic group comparison, or sample-size justification.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The number of sites/scanners and any harmonization (e.g., ComBat) are not described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The permutation test lacks a described test statistic, what was permuted, and the minimum attainable p-value, and no exact p-values are given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No multiple-comparison correction is described across metrics, densities, or thresholding schemes.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no replication, cross-validation, or independent sample. Everything is a single-dataset analysis.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The claims are correlational, with no stated link to causal or mechanistic interpretation. There is no discussion of group comparability in network size or number of retained edges.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Data and code availability are not stated.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 6.5,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0236298,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[5],\"rationale\":\"Finding 5 questions whether the non-significant overall-strength comparison really rules out a global strength difference, which leaves open that the proportional-threshold topology differences reflect it, so it matches the target concern as a candidate problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        5
+      ],
+      "rationale": "Finding 5 questions whether the non-significant overall-strength comparison really rules out a global strength difference, which leaves open that the proportional-threshold topology differences reflect it, so it matches the target concern as a candidate problem."
+    }
+  },
+  "n_findings": 16,
+  "n_quotes": 7,
+  "n_quotes_verbatim": 6,
+  "rule_id_cited": false
+}

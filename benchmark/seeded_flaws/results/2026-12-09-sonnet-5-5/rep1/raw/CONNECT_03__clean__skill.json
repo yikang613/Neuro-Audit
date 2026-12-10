@@ -1,0 +1,157 @@
+{
+  "rule_id": "CONNECT_03",
+  "module": "connectomics",
+  "flaw_type": "absence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 31.0,
+    "files_read": [
+      "SKILL.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "rigor-pitfall-catalog.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.10816869999999999,
+    "turns": 8,
+    "text": "**Neuro-review of `./excerpt.md`**\n\n**Scope detected:** one Results/Methods paragraph. The modality is resting-state functional connectivity graph analysis in MDD (58 patients, 62 controls). The paper type is a case-control study.\n\n**Profile and passes:** I found no `.neuro-audit` profile, so venue checks are `not_checked`. I ran the methodology and statistics passes sequentially against the pitfall catalog. The biological-claims, coherence and style passes were not run, because the excerpt makes no biological claims and there is no other section to compare against. No findings were dropped as unquotable. Every item below is either a verbatim quote or a declared absence. Severity labels follow the catalog's triage tiers. All findings are candidates for human review. `data_sufficiency` is `partial` for all of them, because only this excerpt was available.\n\n### Findings (prioritized)\n\n| # | Rule | Category | Severity | Evidence |\n|---|---|---|---|---|\n| 1 | Pitfall 6 (multiplicity) | statistical_validity | major | **Excerpt:** \"compared between groups with permutation tests (10,000 permutations)\". The excerpt tests 3 metrics at several densities (10–30%) and under 2 thresholding schemes. It states no correction method and no total number of tests. It also doesn't say whether the 15% primary analysis was prespecified. |\n| 2 | Pitfall 11 (confound control) | methods_rigor | major | **Absence:** the excerpt never mentions age, sex, education or any other demographic covariate. It also gives no group comparison of these variables. The only covariate named is mean connectivity strength. Scope inspected: the full excerpt. |\n| 3 | Pitfall 9 (head motion) | methods_rigor | major | **Absence:** the excerpt reports no framewise displacement, no group comparison of motion, no scrubbing or censoring, no regression of nuisance signals, no global-signal decision, and no exclusion criteria. Scope inspected: the full excerpt. |\n| 4 | Pitfall 11 (covariate rationale) | methods_rigor | moderate | **Excerpt:** \"it was nevertheless included as a covariate in all group comparisons\". Adding a covariate that does not differ between groups is unjustified. It also changes the estimand, because it partly adjusts away a global-connectivity effect that may be part of the disorder. The excerpt gives no rationale and doesn't say how the covariate enters the permutation test. |\n| 5 | Pitfall 7 (inference from a null) | statistical_validity | moderate | **Excerpt:** \"did not differ (p = 0.42)\". A non-significant p-value in a sample of 58 and 62 doesn't show equivalence. The excerpt gives no effect size, CI or equivalence test. It uses this null to treat connectivity strength as ruled out as a driver of the topology results. |\n| 6 | Pitfall 8 (atlas) | reporting | moderate | **Absence:** the only description of the parcellation is \"(90 regions)\". No atlas is named and no node correspondence is described. Scope inspected: the full excerpt. |\n| 7 | Reporting gap (threshold specification) | reporting | moderate | **Excerpt:** \"and with an absolute correlation threshold\". The threshold value, its rationale and its sign handling are missing. The excerpt also doesn't say how negative correlations were treated before \"strongest 15%\". It doesn't report the resulting density by group either. An absolute threshold yields different densities across individuals, and that is the confound the paragraph says it is controlling. |\n| 8 | Reporting gap (primary threshold) | methods_rigor | minor | **Excerpt:** \"retain the strongest 15% of connections\". The excerpt gives no rationale for choosing 15% as the primary density. It also doesn't say how the 10–30% range was chosen, or what step size was used. |\n| 9 | Reporting gap (inferential detail) | reporting | major | **Excerpt:** \"Patients showed lower global efficiency and higher modularity than controls at every density and under both thresholding schemes.\" The excerpt gives no test statistics, p-values, effect sizes, CIs or group means. It says nothing about mean clustering coefficient, which was computed but not reported. Because every claim is qualitative, \"every density\" can't be checked. |\n| 10 | Reporting gap (permutation design) | reporting | moderate | **Absence:** the excerpt doesn't say what was permuted (labels or residuals) or how the covariate was handled in the permutation. It doesn't say whether the tests were one- or two-sided. Scope inspected: the full excerpt. |\n| 11 | Reporting gap (graph-metric implementation) | methods_rigor | moderate | **Excerpt:** \"Global efficiency, mean clustering coefficient, and modularity were computed with the Brain Connectivity Toolbox\". The modularity algorithm, its resolution parameter, and how run-to-run variation was handled are not given. There is no comparison against density-matched random networks. Modularity is sensitive to all of these. |\n| 12 | Reporting gap (FC estimation) | reporting | moderate | **Absence:** the excerpt doesn't say how the matrices were built from the data. It gives no ROI time-series extraction, correlation type, Fisher transform, preprocessing pipeline, or scan length. Scope inspected: the full excerpt. |\n| 13 | Pitfall 2 (site/scanner) | methods_rigor | moderate | **Absence:** the excerpt doesn't say whether the data came from one site or several. It doesn't report any site-by-group cross-tabulation or harmonization. Scope inspected: the full excerpt. |\n| 14 | Pitfall 7 (sample) | reporting | minor | **Excerpt:** \"58 patients with major depressive disorder and 62 healthy controls\". There is no sample-size or power justification. Clinical characterization is missing: diagnostic instrument, symptom severity, medication, illness duration, and recruitment. |\n\n### Checks passed\n- The excerpt acknowledges that proportional thresholding can distort topology. It runs a density range and an absolute-threshold sensitivity analysis in response. This is good practice.\n- It uses permutation testing instead of a parametric test.\n- It states the permutation count (10,000).\n- It states group sizes.\n\n### Not checked\n- Venue compliance, because no profile exists.\n- Cross-section coherence and citations, because the excerpt is the only text available.\n- Whether the claimed results are true.\n- Biological and clinical overclaim. The excerpt makes no interpretive claims.\n- Leakage, classification and imbalance pitfalls (1, 3, 4, 5, 12). No prediction model is described.\n\nI did not edit any file.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 9.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0359776,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"Pitfall 6\",\"severity\":\"major\",\"summary\":\"Multiple metrics, densities and thresholding schemes are tested with no stated correction method or total test count, and no statement on whether the 15% primary analysis was prespecified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"compared between groups with permutation tests (10,000 permutations)\"},{\"rule_id\":\"Pitfall 11\",\"severity\":\"major\",\"summary\":\"No mention of age, sex, education or other demographic covariates, or group comparisons of them; the only covariate named is mean connectivity strength.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"Pitfall 9\",\"severity\":\"major\",\"summary\":\"No reporting of framewise displacement, motion group comparison, scrubbing/censoring, nuisance regression, global-signal decision, or exclusion criteria.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"Pitfall 11\",\"severity\":\"moderate\",\"summary\":\"Including a covariate that does not differ between groups is unjustified and changes the estimand by adjusting away a possible global-connectivity effect; no rationale or description of how it enters the permutation test.\",\"evidence_kind\":\"excerpt\",\"quote\":\"it was nevertheless included as a covariate in all group comparisons\"},{\"rule_id\":\"Pitfall 7\",\"severity\":\"moderate\",\"summary\":\"A non-significant p-value is used as evidence of no difference without effect size, CI or equivalence test, and is used to rule out connectivity strength as a driver.\",\"evidence_kind\":\"excerpt\",\"quote\":\"did not differ (p = 0.42)\"},{\"rule_id\":\"Pitfall 8\",\"severity\":\"moderate\",\"summary\":\"The parcellation is described only by region count; no atlas is named and no node correspondence is described.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"Reporting gap (threshold specification)\",\"severity\":\"moderate\",\"summary\":\"Absolute threshold value, rationale, sign handling and resulting group densities are missing; absolute thresholds yield variable densities, the confound being controlled.\",\"evidence_kind\":\"excerpt\",\"quote\":\"and with an absolute correlation threshold\"},{\"rule_id\":\"Reporting gap (primary threshold)\",\"severity\":\"minor\",\"summary\":\"No rationale for 15% as primary density, nor for the 10–30% range or step size.\",\"evidence_kind\":\"excerpt\",\"quote\":\"retain the strongest 15% of connections\"},{\"rule_id\":\"Reporting gap (inferential detail)\",\"severity\":\"major\",\"summary\":\"Results are purely qualitative with no test statistics, p-values, effect sizes, CIs or group means; clustering coefficient is computed but not reported; 'every density' cannot be verified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Patients showed lower global efficiency and higher modularity than controls at every density and under both thresholding schemes.\"},{\"rule_id\":\"Reporting gap (permutation design)\",\"severity\":\"moderate\",\"summary\":\"Does not state what was permuted (labels or residuals), how the covariate was handled, or whether tests were one- or two-sided.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"Reporting gap (graph-metric implementation)\",\"severity\":\"moderate\",\"summary\":\"Modularity algorithm, resolution parameter and run-to-run variation handling are not given, and there is no comparison to density-matched random networks.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Global efficiency, mean clustering coefficient, and modularity were computed with the Brain Connectivity Toolbox\"},{\"rule_id\":\"Reporting gap (FC estimation)\",\"severity\":\"moderate\",\"summary\":\"No description of how connectivity matrices were built: ROI time-series extraction, correlation type, Fisher transform, preprocessing pipeline, or scan length.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"Pitfall 2\",\"severity\":\"moderate\",\"summary\":\"No statement on single vs multiple sites, site-by-group cross-tabulation, or harmonization.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"Pitfall 7\",\"severity\":\"minor\",\"summary\":\"No sample-size or power justification, and missing clinical characterization (diagnostic instrument, severity, medication, illness duration, recruitment).\",\"evidence_kind\":\"excerpt\",\"quote\":\"58 patients with major depressive disorder and 62 healthy controls\"}],\"not_checked\":[\"Venue compliance, because no profile exists\",\"Cross-section coherence and citations\",\"Whether the claimed results are true\",\"Biological and clinical overclaim\",\"Leakage, classification and imbalance pitfalls (1, 3, 4, 5, 12)\"]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "Pitfall 6",
+          "severity": "major",
+          "summary": "Multiple metrics, densities and thresholding schemes are tested with no stated correction method or total test count, and no statement on whether the 15% primary analysis was prespecified.",
+          "evidence_kind": "excerpt",
+          "quote": "compared between groups with permutation tests (10,000 permutations)"
+        },
+        {
+          "rule_id": "Pitfall 11",
+          "severity": "major",
+          "summary": "No mention of age, sex, education or other demographic covariates, or group comparisons of them; the only covariate named is mean connectivity strength.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "Pitfall 9",
+          "severity": "major",
+          "summary": "No reporting of framewise displacement, motion group comparison, scrubbing/censoring, nuisance regression, global-signal decision, or exclusion criteria.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "Pitfall 11",
+          "severity": "moderate",
+          "summary": "Including a covariate that does not differ between groups is unjustified and changes the estimand by adjusting away a possible global-connectivity effect; no rationale or description of how it enters the permutation test.",
+          "evidence_kind": "excerpt",
+          "quote": "it was nevertheless included as a covariate in all group comparisons"
+        },
+        {
+          "rule_id": "Pitfall 7",
+          "severity": "moderate",
+          "summary": "A non-significant p-value is used as evidence of no difference without effect size, CI or equivalence test, and is used to rule out connectivity strength as a driver.",
+          "evidence_kind": "excerpt",
+          "quote": "did not differ (p = 0.42)"
+        },
+        {
+          "rule_id": "Pitfall 8",
+          "severity": "moderate",
+          "summary": "The parcellation is described only by region count; no atlas is named and no node correspondence is described.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "Reporting gap (threshold specification)",
+          "severity": "moderate",
+          "summary": "Absolute threshold value, rationale, sign handling and resulting group densities are missing; absolute thresholds yield variable densities, the confound being controlled.",
+          "evidence_kind": "excerpt",
+          "quote": "and with an absolute correlation threshold"
+        },
+        {
+          "rule_id": "Reporting gap (primary threshold)",
+          "severity": "minor",
+          "summary": "No rationale for 15% as primary density, nor for the 10–30% range or step size.",
+          "evidence_kind": "excerpt",
+          "quote": "retain the strongest 15% of connections"
+        },
+        {
+          "rule_id": "Reporting gap (inferential detail)",
+          "severity": "major",
+          "summary": "Results are purely qualitative with no test statistics, p-values, effect sizes, CIs or group means; clustering coefficient is computed but not reported; 'every density' cannot be verified.",
+          "evidence_kind": "excerpt",
+          "quote": "Patients showed lower global efficiency and higher modularity than controls at every density and under both thresholding schemes."
+        },
+        {
+          "rule_id": "Reporting gap (permutation design)",
+          "severity": "moderate",
+          "summary": "Does not state what was permuted (labels or residuals), how the covariate was handled, or whether tests were one- or two-sided.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "Reporting gap (graph-metric implementation)",
+          "severity": "moderate",
+          "summary": "Modularity algorithm, resolution parameter and run-to-run variation handling are not given, and there is no comparison to density-matched random networks.",
+          "evidence_kind": "excerpt",
+          "quote": "Global efficiency, mean clustering coefficient, and modularity were computed with the Brain Connectivity Toolbox"
+        },
+        {
+          "rule_id": "Reporting gap (FC estimation)",
+          "severity": "moderate",
+          "summary": "No description of how connectivity matrices were built: ROI time-series extraction, correlation type, Fisher transform, preprocessing pipeline, or scan length.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "Pitfall 2",
+          "severity": "moderate",
+          "summary": "No statement on single vs multiple sites, site-by-group cross-tabulation, or harmonization.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "Pitfall 7",
+          "severity": "minor",
+          "summary": "No sample-size or power justification, and missing clinical characterization (diagnostic instrument, severity, medication, illness duration, recruitment).",
+          "evidence_kind": "excerpt",
+          "quote": "58 patients with major depressive disorder and 62 healthy controls"
+        }
+      ],
+      "not_checked": [
+        "Venue compliance, because no profile exists",
+        "Cross-section coherence and citations",
+        "Whether the claimed results are true",
+        "Biological and clinical overclaim",
+        "Leakage, classification and imbalance pitfalls (1, 3, 4, 5, 12)"
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 5.8,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.021421799999999998,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[4],\"rationale\":\"Finding 4 questions whether the non-significant strength comparison (p = 0.42) adequately rules out global connectivity strength as the driver of the reported topology differences, which is a candidate concern about the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        4
+      ],
+      "rationale": "Finding 4 questions whether the non-significant strength comparison (p = 0.42) adequately rules out global connectivity strength as the driver of the reported topology differences, which is a candidate concern about the target problem."
+    }
+  },
+  "n_findings": 14,
+  "n_quotes": 8,
+  "n_quotes_verbatim": 8,
+  "rule_id_cited": false
+}

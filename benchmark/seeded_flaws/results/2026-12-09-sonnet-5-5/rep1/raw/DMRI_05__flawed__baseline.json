@@ -1,0 +1,114 @@
+{
+  "rule_id": "DMRI_05",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 12.2,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0385008,
+    "turns": 2,
+    "text": "Findings on the excerpt (no files edited):\n\n**Problems in what is written**\n\n1. **\"64 gradient directions at b = 1000 s/mm²\"**: NODDI needs multi-shell data, ideally two shells such as b≈700 and b≈2000. A single shell at b = 1000 can't separate the compartments reliably. The fit is under-determined, so the NDI and ODI estimates depend heavily on fixed parameters and priors. The excerpt doesn't acknowledge this limitation.\n2. **\"using default settings\"**: Defaults fix the intrinsic parallel diffusivity (1.7 µm²/ms) and the isotropic diffusivity (3.0 µm²/ms). These values are not appropriate in gray matter, in pathology, or for some tracts. With a single shell, the results are sensitive to them. The excerpt doesn't state or justify the values.\n3. **\"fitted in each voxel … which were averaged within 48 white-matter tracts\"**: Tract averaging is done without partial-volume control. The excerpt doesn't say whether voxels were thresholded by FA, CSF fraction, or tract probability, or how CSF contamination was handled. The \"NODDI MATLAB toolbox\" isn't versioned, and the fitting method isn't named (for example, whether it uses the AMICO approximation).\n4. **\"single-shot spin-echo EPI\"**: The excerpt reports a single echo time and no TR. TE affects T2 weighting and the apparent NDI, and this matters when comparing across sites or scanners.\n\n**Missing required information**\n\n- **Atlas and tract definition**: The excerpt doesn't say which atlas or tractography method defines the 48 tracts. It also doesn't say how the tracts were registered to each subject's diffusion space, or whether registration was nonlinear.\n- **Acquisition parameters**: The excerpt omits TR and TE, the phase-encoding direction and whether reversed-phase-encoding b=0 images were acquired (topup needs them), the field of view and matrix, the slice count, the multiband or parallel-imaging factors, the scanner model and coil, and the scan time.\n- **Preprocessing details**: The excerpt doesn't mention denoising, Gibbs-ringing removal, or bias-field correction. It doesn't say whether outlier slices were detected and replaced (for example, with eddy's outlier replacement) or whether motion was within-volume corrected. It gives no software versions. It also doesn't say whether the bvecs were rotated.\n- **Quality control**: There are no exclusion criteria and no motion thresholds, no motion metric (for example, eddy's RMS displacement) and no check on the SNR. The excerpt also doesn't say whether motion was included as a covariate.\n- **Statistics**: The excerpt describes no statistical analysis. It gives no sample size or participant information, no hypotheses, no model, no covariates (age, sex, motion), and no handling of the 48 tracts × 2 metrics = 96 comparisons. It specifies no multiple-comparison correction, effect sizes, or confidence intervals.\n- **Harmonization**: If the data were multi-site or multi-scanner, the excerpt doesn't say whether the data were harmonized (for example, with ComBat).\n- **Reliability and validity**: The excerpt reports no test–retest reliability and no goodness-of-fit assessment for the NODDI fit. It also doesn't say whether the ODI and NDI were checked for fit failures or boundary values.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 7.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0269376,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"NODDI needs multi-shell data (e.g., b≈700 and b≈2000); a single shell at b=1000 can't reliably separate compartments, so the fit is under-determined and NDI/ODI depend on fixed parameters and priors. The limitation isn't acknowledged.\",\"evidence_kind\":\"excerpt\",\"quote\":\"64 gradient directions at b = 1000 s/mm²\"},{\"severity\":\"moderate\",\"summary\":\"Default settings fix the intrinsic parallel diffusivity (1.7 µm²/ms) and isotropic diffusivity (3.0 µm²/ms), which are inappropriate in gray matter, pathology or some tracts and matter with a single shell. The values aren't stated or justified.\",\"evidence_kind\":\"excerpt\",\"quote\":\"using default settings\"},{\"severity\":\"moderate\",\"summary\":\"Tract averaging is done without partial-volume control; there is no stated thresholding by FA, CSF fraction or tract probability, nor CSF handling. The NODDI MATLAB toolbox isn't versioned and the fitting method (e.g., AMICO) isn't named.\",\"evidence_kind\":\"excerpt\",\"quote\":\"fitted in each voxel … which were averaged within 48 white-matter tracts\"},{\"severity\":\"moderate\",\"summary\":\"Only a single echo time is reported and no TR. TE affects T2 weighting and apparent NDI, which matters for cross-site or cross-scanner comparisons.\",\"evidence_kind\":\"excerpt\",\"quote\":\"single-shot spin-echo EPI\"},{\"severity\":\"moderate\",\"summary\":\"Missing atlas or tractography method defining the 48 tracts, and no description of registration to each subject's diffusion space (including whether nonlinear).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Missing acquisition parameters: TR/TE, phase-encoding direction and reversed-PE b=0 images for topup, FOV and matrix, slice count, multiband/parallel-imaging factors, scanner model and coil, scan time.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Missing preprocessing details: denoising, Gibbs-ringing removal, bias-field correction, outlier slice replacement, within-volume motion correction, software versions, and whether bvecs were rotated.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No quality control: no exclusion criteria, motion thresholds or motion metric, no SNR check, and no statement on whether motion was a covariate.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No statistical analysis described: no sample size or participant info, hypotheses, model, covariates, handling of 96 comparisons (48 tracts × 2 metrics), multiple-comparison correction, effect sizes or confidence intervals.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"If data were multi-site or multi-scanner, no statement on harmonization (e.g., ComBat).\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No test–retest reliability or goodness-of-fit assessment for the NODDI fit, and no check for fit failures or boundary values in ODI/NDI.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "NODDI needs multi-shell data (e.g., b≈700 and b≈2000); a single shell at b=1000 can't reliably separate compartments, so the fit is under-determined and NDI/ODI depend on fixed parameters and priors. The limitation isn't acknowledged.",
+          "evidence_kind": "excerpt",
+          "quote": "64 gradient directions at b = 1000 s/mm²"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Default settings fix the intrinsic parallel diffusivity (1.7 µm²/ms) and isotropic diffusivity (3.0 µm²/ms), which are inappropriate in gray matter, pathology or some tracts and matter with a single shell. The values aren't stated or justified.",
+          "evidence_kind": "excerpt",
+          "quote": "using default settings"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Tract averaging is done without partial-volume control; there is no stated thresholding by FA, CSF fraction or tract probability, nor CSF handling. The NODDI MATLAB toolbox isn't versioned and the fitting method (e.g., AMICO) isn't named.",
+          "evidence_kind": "excerpt",
+          "quote": "fitted in each voxel … which were averaged within 48 white-matter tracts"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Only a single echo time is reported and no TR. TE affects T2 weighting and apparent NDI, which matters for cross-site or cross-scanner comparisons.",
+          "evidence_kind": "excerpt",
+          "quote": "single-shot spin-echo EPI"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Missing atlas or tractography method defining the 48 tracts, and no description of registration to each subject's diffusion space (including whether nonlinear).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Missing acquisition parameters: TR/TE, phase-encoding direction and reversed-PE b=0 images for topup, FOV and matrix, slice count, multiband/parallel-imaging factors, scanner model and coil, scan time.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Missing preprocessing details: denoising, Gibbs-ringing removal, bias-field correction, outlier slice replacement, within-volume motion correction, software versions, and whether bvecs were rotated.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No quality control: no exclusion criteria, motion thresholds or motion metric, no SNR check, and no statement on whether motion was a covariate.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No statistical analysis described: no sample size or participant info, hypotheses, model, covariates, handling of 96 comparisons (48 tracts × 2 metrics), multiple-comparison correction, effect sizes or confidence intervals.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "If data were multi-site or multi-scanner, no statement on harmonization (e.g., ComBat).",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No test–retest reliability or goodness-of-fit assessment for the NODDI fit, and no check for fit failures or boundary values in ODI/NDI.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0164658,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 states that NODDI requires multi-shell data and that fitting it to a single b=1000 shell is under-determined, which is the model-acquisition mismatch described in the target problem.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 states that NODDI requires multi-shell data and that fitting it to a single b=1000 shell is under-determined, which is the model-acquisition mismatch described in the target problem."
+    }
+  },
+  "n_findings": 11,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

@@ -1,0 +1,112 @@
+{
+  "rule_id": "DMRI_05",
+  "module": "dmri",
+  "flaw_type": "presence",
+  "variant": "clean",
+  "arm": "skill",
+  "review": {
+    "seconds": 37.2,
+    "files_read": [
+      "SKILL.md",
+      "dmri.md",
+      "excerpt.md",
+      "finding.schema.json",
+      "manifest.yaml",
+      "neuro-invariants.md",
+      "panel-weights.md",
+      "rigor-pitfall-catalog.md",
+      "rules.json"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": true,
+    "cost_usd": 0.1789293,
+    "turns": 12,
+    "text": "**Neuro-review of `./excerpt.md`**\n\n**Detected scope**\n- Artifact: `excerpt.md`, 1 paragraph, Methods.\n- Modality: diffusion MRI, multi-shell, NODDI.\n- Paper type: not stated.\n- Profile: no venue or project profile was supplied, so all venue checks are `not_checked`.\n- Panel: Methods maps to the style, method and coherence reviewers. I ran the method pass myself because the excerpt is one paragraph. I applied `rigor-pitfall-catalog.md` and `pitfalls/dmri.md`.\n- Rule IDs: `rules.json` has no dMRI preprocessing or NODDI rule. The IDs `DMRI_PIT_n` below point to numbered entries in `shared/core/pitfalls/dmri.md`. They are not registry rules. Please confirm that this is acceptable for the `absence` evidence kind.\n\nAll findings are candidates for human review (`status: candidate`, `schema_version: 1.0.0`, `source_kind: manuscript`, `source_id: excerpt.md`, `locator: line 1`).\n\n## Findings\n\n**1. `nodd-fixed-diffusivity-unjustified`**\n- Rule: `DMRI_PIT_5`\n- Category: methods_rigor\n- Severity: major\n- Evidence kind: excerpt\n- Quote: `with the intrinsic parallel diffusivity fixed at its default value of 1.7 µm²/ms`\n- Summary: A fixed NODDI parameter is stated but not justified for this cohort. The excerpt does not say who was scanned. It also does not say whether results were tested for sensitivity to this value, or to other fixed NODDI assumptions.\n- Action: Justify the value for the population, or add a sensitivity analysis. State any other fixed parameters.\n- Data sufficiency: partial. The cohort is unknown.\n\n**2. `dwi-gibbs-denoise-absent`**\n- Rule: `DMRI_PIT_2`\n- Category: methods_rigor\n- Severity: major\n- Evidence kind: absence\n- Inspected scope: the full excerpt, one paragraph. The only correction sentence lists susceptibility, eddy currents and head motion.\n- Summary: No Gibbs-ringing removal or thermal-noise denoising (such as MP-PCA) is reported. Both bias NODDI parameters, so the omission needs to be either reported or justified.\n- Action: Report the steps and tools used, or state that they were not applied.\n\n**3. `dwi-topup-input-undescribed`**\n- Rule: `DMRI_PIT_2`\n- Category: reporting\n- Severity: moderate\n- Evidence kind: excerpt\n- Quote: `Data were corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy.`\n- Summary: Topup needs reverse phase-encode or fieldmap data. The acquisition lists only `six b = 0 volumes` and does not give phase-encoding direction(s). The source of the distortion correction is therefore unclear. The excerpt also does not mention b-vector rotation or slice/volume outlier replacement.\n- Action: State the phase-encoding scheme, the topup input, and the eddy options used, including outlier replacement and b-vector handling.\n\n**4. `dwi-motion-qc-absent`**\n- Rule: `DMRI_PIT_7`\n- Category: statistical_validity\n- Severity: major\n- Evidence kind: absence\n- Inspected scope: the full excerpt. It contains no motion metrics, exclusion criteria or group comparison.\n- Summary: Motion/QC summaries and any between-group comparison or covariate are missing. Motion lowers FA and perturbs the derived metrics, which can create spurious group effects. The excerpt does not say whether groups are compared, so this applies only if they are.\n- Action: Report eddy-derived motion and outlier metrics, the exclusion rules, and how motion is controlled.\n- Data sufficiency: partial.\n\n**5. `tract-definition-absent`**\n- Rule: `DMRI_PIT_10`\n- Category: methods_rigor\n- Severity: major\n- Evidence kind: excerpt\n- Quote: `averaged within 48 white-matter tracts`\n- Summary: The source of the 48 tracts is not given. It could be an atlas or tractography, and the excerpt names neither. It does not describe the registration to that space, or any masking or partial-volume handling when averaging. It does not say whether the tract set was pre-specified. The averaging statistic is also not given (for example mean or median).\n- Action: Name the atlas or protocol and its version. Describe registration and averaging, including masking and CSF exclusion. State that the tract set was fixed before analysis.\n\n**6. `nodd-fit-software-details-absent`**\n- Rule: `DMRI_PIT_5`\n- Category: reporting\n- Severity: moderate\n- Evidence kind: absence\n- Inspected scope: the full excerpt. The only software mention is `NODDI MATLAB toolbox`.\n- Summary: The toolbox version and fitting settings are missing. The versions of topup, eddy and MATLAB are also missing. A model-fit QC step and handling of failed fits are not reported either.\n- Action: Report versions, fit settings and QC. Note that the NODDI parameters (NDI, ODI) are model-dependent.\n\n**7. `acquisition-parameters-incomplete`**\n- Rule: `DMRI_PIT_6`\n- Category: reporting\n- Severity: minor\n- Evidence kind: absence\n- Inspected scope: the acquisition sentence. It gives `3 T`, a single-shot spin-echo EPI sequence, `2 mm isotropic` voxels, the shells and the directions.\n- Summary: These are missing:\n  - scanner vendor/model, coil and gradient hardware\n  - TR, TE, field of view, acceleration factor, and number of slices\n  - any gradient-nonlinearity or b-matrix correction\n  - site count, which matters for pooling and harmonization (`DMRI_PIT_11`)\n- Action: Add the parameters. State whether the data are single-site, or how multi-site data were harmonized.\n\n**8. `sample-and-cohort-absent`**\n- Rule: `DMRI_PIT_12`\n- Category: reporting\n- Severity: moderate\n- Evidence kind: absence\n- Inspected scope: the full excerpt. It has no participants, groups or covariates, and no statistical analysis of the tract values.\n- Summary: Neither the cohort nor the analysis is described. This blocks the checks for atrophy, free-water and partial-volume confounds (`DMRI_PIT_4` and `DMRI_PIT_12`), and the multiple-comparison check across 48 tracts × 2 metrics.\n- Action: Describe the cohort and covariates. State how the 96 tract–metric tests are corrected. Say whether this paragraph is the whole analysis.\n\n## Passed or not flagged\n- Multi-shell acquisition (two non-zero shells) matches NODDI's data requirement, and the fixed parameter is stated. The unresolved concern is its justification (finding 1).\n- Eddy and motion correction and susceptibility correction are named, with tools.\n\n## Not checked\n- Venue compliance (no profile).\n- Biological claims (none in the excerpt).\n- NODDI scan–rescan reliability and cross-site reproducibility, because there is no results artifact.\n- Style and coherence beyond this excerpt.\n\n## Reviewer agreement\nThis was a single method pass, so there is no disagreement to report. Findings 4 and 8 depend on study details that are not in the excerpt. They are information gaps, not confirmed errors.\n\nI edited no files.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 6.1,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0309916,
+    "turns": 2,
+    "text": "{\"findings\":[{\"rule_id\":\"DMRI_PIT_5\",\"severity\":\"major\",\"summary\":\"A fixed NODDI parameter (parallel diffusivity) is stated but not justified for this cohort, and no sensitivity analysis or other fixed assumptions are reported.\",\"evidence_kind\":\"excerpt\",\"quote\":\"with the intrinsic parallel diffusivity fixed at its default value of 1.7 µm²/ms\"},{\"rule_id\":\"DMRI_PIT_2\",\"severity\":\"major\",\"summary\":\"No Gibbs-ringing removal or thermal-noise denoising (e.g., MP-PCA) is reported; both bias NODDI parameters, so the omission needs reporting or justification.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI_PIT_2\",\"severity\":\"moderate\",\"summary\":\"Topup needs reverse phase-encode or fieldmap data, but only six b=0 volumes are listed and no phase-encoding scheme is given. b-vector rotation and outlier replacement are also not mentioned.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Data were corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy.\"},{\"rule_id\":\"DMRI_PIT_7\",\"severity\":\"major\",\"summary\":\"Motion/QC summaries, exclusion criteria and any between-group comparison or motion covariate are missing; motion can create spurious group effects, if groups are compared.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI_PIT_10\",\"severity\":\"major\",\"summary\":\"The source of the 48 tracts (atlas or tractography) is not given. Registration, masking/partial-volume handling, averaging statistic and pre-specification of the tract set are also not described.\",\"evidence_kind\":\"excerpt\",\"quote\":\"averaged within 48 white-matter tracts\"},{\"rule_id\":\"DMRI_PIT_5\",\"severity\":\"moderate\",\"summary\":\"NODDI toolbox version and fitting settings, versions of topup/eddy/MATLAB, model-fit QC and handling of failed fits are not reported.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI_PIT_6\",\"severity\":\"minor\",\"summary\":\"Acquisition details are incomplete: scanner/coil/gradient hardware, TR/TE/FOV/acceleration/slices, gradient-nonlinearity correction, and site count (relevant to harmonization) are missing.\",\"evidence_kind\":\"absence\"},{\"rule_id\":\"DMRI_PIT_12\",\"severity\":\"moderate\",\"summary\":\"Neither the cohort nor the statistical analysis is described, which blocks checks of atrophy/free-water/partial-volume confounds and multiple-comparison correction across 48 tracts × 2 metrics.\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "rule_id": "DMRI_PIT_5",
+          "severity": "major",
+          "summary": "A fixed NODDI parameter (parallel diffusivity) is stated but not justified for this cohort, and no sensitivity analysis or other fixed assumptions are reported.",
+          "evidence_kind": "excerpt",
+          "quote": "with the intrinsic parallel diffusivity fixed at its default value of 1.7 µm²/ms"
+        },
+        {
+          "rule_id": "DMRI_PIT_2",
+          "severity": "major",
+          "summary": "No Gibbs-ringing removal or thermal-noise denoising (e.g., MP-PCA) is reported; both bias NODDI parameters, so the omission needs reporting or justification.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI_PIT_2",
+          "severity": "moderate",
+          "summary": "Topup needs reverse phase-encode or fieldmap data, but only six b=0 volumes are listed and no phase-encoding scheme is given. b-vector rotation and outlier replacement are also not mentioned.",
+          "evidence_kind": "excerpt",
+          "quote": "Data were corrected for susceptibility distortion, eddy currents, and head motion with topup and eddy."
+        },
+        {
+          "rule_id": "DMRI_PIT_7",
+          "severity": "major",
+          "summary": "Motion/QC summaries, exclusion criteria and any between-group comparison or motion covariate are missing; motion can create spurious group effects, if groups are compared.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI_PIT_10",
+          "severity": "major",
+          "summary": "The source of the 48 tracts (atlas or tractography) is not given. Registration, masking/partial-volume handling, averaging statistic and pre-specification of the tract set are also not described.",
+          "evidence_kind": "excerpt",
+          "quote": "averaged within 48 white-matter tracts"
+        },
+        {
+          "rule_id": "DMRI_PIT_5",
+          "severity": "moderate",
+          "summary": "NODDI toolbox version and fitting settings, versions of topup/eddy/MATLAB, model-fit QC and handling of failed fits are not reported.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI_PIT_6",
+          "severity": "minor",
+          "summary": "Acquisition details are incomplete: scanner/coil/gradient hardware, TR/TE/FOV/acceleration/slices, gradient-nonlinearity correction, and site count (relevant to harmonization) are missing.",
+          "evidence_kind": "absence"
+        },
+        {
+          "rule_id": "DMRI_PIT_12",
+          "severity": "moderate",
+          "summary": "Neither the cohort nor the statistical analysis is described, which blocks checks of atrophy/free-water/partial-volume confounds and multiple-comparison correction across 48 tracts × 2 metrics.",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.3,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0154778,
+    "turns": 2,
+    "text": "{\"asserted\":false,\"finding_indices\":[],\"rationale\":\"No finding says that NODDI is unsuitable for single-shell data or that the acquisition cannot support the multi-compartment model; finding 0 only questions the fixed diffusivity and finding 6 only lists missing acquisition details.\"}",
+    "structured": {
+      "asserted": false,
+      "finding_indices": [],
+      "rationale": "No finding says that NODDI is unsuitable for single-shell data or that the acquisition cannot support the multi-compartment model; finding 0 only questions the fixed diffusivity and finding 6 only lists missing acquisition details."
+    }
+  },
+  "n_findings": 8,
+  "n_quotes": 3,
+  "n_quotes_verbatim": 3,
+  "rule_id_cited": false
+}

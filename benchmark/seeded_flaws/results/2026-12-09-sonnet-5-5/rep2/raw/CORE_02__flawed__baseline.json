@@ -1,0 +1,134 @@
+{
+  "rule_id": "CORE_02",
+  "module": "core",
+  "flaw_type": "presence",
+  "variant": "flawed",
+  "arm": "baseline",
+  "review": {
+    "seconds": 15.9,
+    "files_read": [
+      "excerpt.md"
+    ],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0425509,
+    "turns": 2,
+    "text": "I found the following problems in the excerpt, plus the information it leaves out.\n\n**Problems in what is written**\n\n1. **Harmonization leakage.** The quoted span is \"Regional thickness values were harmonized across the four sites with ComBat, with age, sex, and diagnosis specified as biological covariates to preserve. The harmonized data were then divided into five participant-disjoint folds\".\n   - ComBat was fit on all 912 participants before the train/test split. Test-set information therefore leaks into the training features. That information includes the site parameters and the empirical-Bayes priors.\n   - Diagnosis is also passed to ComBat as a covariate. This is label leakage. The label is the classification target, and it shapes the harmonized features that the classifier then sees.\n   - Test-fold labels are used in preprocessing, so accuracy will be inflated.\n   - ComBat should be fit within the training folds only. The learned parameters should then be applied to the test fold, without using diagnosis there.\n\n2. **Unreported preprocessing and model details.** The quoted span is \"a linear support vector machine was trained on four folds and tested on the fifth\".\n   - No hyperparameter selection is described. The SVM cost parameter C is not given, and there is no nested cross-validation or inner loop. If C was tuned on the same folds used for testing, the estimate is optimistically biased.\n   - Feature scaling or standardization is not mentioned. It would also need to be fit within the training folds only.\n   - No covariate handling is described. The excerpt does not say whether age, sex, or other nuisance variables were regressed out of the features.\n\n3. **Group sizes may be inconsistent.** The quoted span is \"schizophrenia, n = 430; controls, n = 482\".\n   - The sum, 912, matches the stated total.\n   - The patient proportion is 430/912 = 47.1%. That fits inside the quoted site range of 45% to 49%, so the figures are consistent.\n   - Per-site sample sizes are not given, so the claim cannot be checked further.\n\n4. **Site and diagnosis are confounded or poorly controlled.** The quoted span is \"the proportion of patients was similar across sites (45% to 49%)\".\n   - Similar proportions do not rule out residual site effects.\n   - There is no test of whether site can be decoded from the harmonized data.\n   - There is no check that age and sex are balanced between diagnostic groups or across sites. ComBat preserves age, sex, and diagnosis effects, so any imbalance in age or sex between groups would be carried into the features.\n\n5. **Possible dependence between folds.** The quoted span is \"five participant-disjoint folds stratified by diagnosis and site\".\n   - Participant-disjoint folds do not guarantee independence. Family relationships, repeated scans, and scanner or site clusters could still cross folds.\n   - The excerpt does not say whether any participant appears more than once.\n   - Only a single five-fold partition is described. Without repeated cross-validation, the estimate depends on one random split.\n\n**Required information that is absent**\n\n- **Outcome metrics.** No performance measure (accuracy, balanced accuracy, AUC), no variance across folds, and no confidence intervals are given.\n- **Significance testing.** There is no permutation test or other null model for the classification result.\n- **Chance level.** No baseline is stated. The classes are roughly 47/53, so the majority-class rate is about 53%.\n- **Generalization across sites.** No leave-one-site-out evaluation is described. Stratifying by site means every site appears in both training and test data, so the result does not show transfer to a new scanner.\n- **Imaging acquisition and processing.** Missing items are:\n  - scanner models and field strengths per site;\n  - acquisition protocol;\n  - FreeSurfer or other software version;\n  - quality control and exclusion criteria, including how many participants were excluded.\n- **Participant characteristics.** There is no age, sex, illness duration, medication, or diagnostic procedure by site or group.\n- **ComBat specifics.** Missing items are the software and version, whether empirical Bayes was used, and whether the site-specific variance (scale) adjustment was applied.\n- **Other covariates.** The excerpt does not say whether intracranial volume or total brain measures were considered. It also gives no justification for limiting the features to cortical thickness.\n- **Per-site counts.** Per-site sample sizes and per-site patient counts are missing.\n- **Stratification detail.** The excerpt does not explain how stratification by the diagnosis-by-site combination was done, or what happens if a stratum is small.\n- **Software.** No software or code is named for the SVM, such as the toolbox, solver, or random seed.\n\nThe leakage in item 1 is the most serious problem. It could inflate any reported accuracy.",
+    "structured": null
+  },
+  "extract": {
+    "seconds": 10.9,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0339696,
+    "turns": 2,
+    "text": "{\"findings\":[{\"severity\":\"moderate\",\"summary\":\"ComBat was fit on all 912 participants before the train/test split, so test-set information leaks into the training features. Diagnosis is also passed as a covariate, which is label leakage and inflates accuracy. ComBat should be fit within training folds only.\",\"evidence_kind\":\"excerpt\",\"quote\":\"Regional thickness values were harmonized across the four sites with ComBat, with age, sex, and diagnosis specified as biological covariates to preserve. The harmonized data were then divided into five participant-disjoint folds\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt gives no hyperparameter selection (SVM cost C, no nested CV), no feature scaling within training folds, and no covariate handling. Tuning C on the test folds would bias the estimate upward.\",\"evidence_kind\":\"excerpt\",\"quote\":\"a linear support vector machine was trained on four folds and tested on the fifth\"},{\"severity\":\"moderate\",\"summary\":\"Similar patient proportions across sites do not rule out residual site effects. There is no test that site cannot be decoded from the harmonized data. Age and sex balance across groups and sites is not checked, and ComBat would preserve any imbalance.\",\"evidence_kind\":\"excerpt\",\"quote\":\"the proportion of patients was similar across sites (45% to 49%)\"},{\"severity\":\"moderate\",\"summary\":\"Participant-disjoint folds do not guarantee independence, since family relationships, repeated scans, or scanner clusters could cross folds. The excerpt does not say whether any participant appears more than once. Only a single five-fold partition is used, with no repeated CV.\",\"evidence_kind\":\"excerpt\",\"quote\":\"five participant-disjoint folds stratified by diagnosis and site\"},{\"severity\":\"moderate\",\"summary\":\"No outcome metrics are reported: no accuracy, balanced accuracy, or AUC, no fold variance, and no confidence intervals.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"There is no permutation test or other null model for significance of the classification result.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No chance level or baseline is stated. The classes are about 47/53, so the majority-class rate is about 53%.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No leave-one-site-out evaluation is described. Stratifying by site puts every site in both training and test data, so the result does not show transfer to a new scanner.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Imaging acquisition and processing details are missing: scanner models and field strengths, acquisition protocol, FreeSurfer or other software version, and QC and exclusion criteria with the number excluded.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Participant characteristics are missing: age, sex, illness duration, medication, and diagnostic procedure by site or group.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"ComBat specifics are missing: software and version, whether empirical Bayes was used, and whether the site-specific scale adjustment was applied.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not say whether intracranial volume or total brain measures were considered. It also does not justify limiting the features to cortical thickness.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"Per-site sample sizes and per-site patient counts are not given.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"The excerpt does not explain how stratification by diagnosis-by-site was done, or what happens when a stratum is small.\",\"evidence_kind\":\"absence\"},{\"severity\":\"moderate\",\"summary\":\"No software or code is named for the SVM (toolbox, solver, random seed).\",\"evidence_kind\":\"absence\"}]}",
+    "structured": {
+      "findings": [
+        {
+          "severity": "moderate",
+          "summary": "ComBat was fit on all 912 participants before the train/test split, so test-set information leaks into the training features. Diagnosis is also passed as a covariate, which is label leakage and inflates accuracy. ComBat should be fit within training folds only.",
+          "evidence_kind": "excerpt",
+          "quote": "Regional thickness values were harmonized across the four sites with ComBat, with age, sex, and diagnosis specified as biological covariates to preserve. The harmonized data were then divided into five participant-disjoint folds"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt gives no hyperparameter selection (SVM cost C, no nested CV), no feature scaling within training folds, and no covariate handling. Tuning C on the test folds would bias the estimate upward.",
+          "evidence_kind": "excerpt",
+          "quote": "a linear support vector machine was trained on four folds and tested on the fifth"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Similar patient proportions across sites do not rule out residual site effects. There is no test that site cannot be decoded from the harmonized data. Age and sex balance across groups and sites is not checked, and ComBat would preserve any imbalance.",
+          "evidence_kind": "excerpt",
+          "quote": "the proportion of patients was similar across sites (45% to 49%)"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant-disjoint folds do not guarantee independence, since family relationships, repeated scans, or scanner clusters could cross folds. The excerpt does not say whether any participant appears more than once. Only a single five-fold partition is used, with no repeated CV.",
+          "evidence_kind": "excerpt",
+          "quote": "five participant-disjoint folds stratified by diagnosis and site"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No outcome metrics are reported: no accuracy, balanced accuracy, or AUC, no fold variance, and no confidence intervals.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "There is no permutation test or other null model for significance of the classification result.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No chance level or baseline is stated. The classes are about 47/53, so the majority-class rate is about 53%.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No leave-one-site-out evaluation is described. Stratifying by site puts every site in both training and test data, so the result does not show transfer to a new scanner.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Imaging acquisition and processing details are missing: scanner models and field strengths, acquisition protocol, FreeSurfer or other software version, and QC and exclusion criteria with the number excluded.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Participant characteristics are missing: age, sex, illness duration, medication, and diagnostic procedure by site or group.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "ComBat specifics are missing: software and version, whether empirical Bayes was used, and whether the site-specific scale adjustment was applied.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not say whether intracranial volume or total brain measures were considered. It also does not justify limiting the features to cortical thickness.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "Per-site sample sizes and per-site patient counts are not given.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "The excerpt does not explain how stratification by diagnosis-by-site was done, or what happens when a stratum is small.",
+          "evidence_kind": "absence"
+        },
+        {
+          "severity": "moderate",
+          "summary": "No software or code is named for the SVM (toolbox, solver, random seed).",
+          "evidence_kind": "absence"
+        }
+      ]
+    }
+  },
+  "judge": {
+    "seconds": 2.2,
+    "files_read": [],
+    "subagents": 0,
+    "resolved_model": "claude-sonnet-5-5",
+    "plugin_loaded": false,
+    "cost_usd": 0.0170058,
+    "turns": 2,
+    "text": "{\"asserted\":true,\"finding_indices\":[0],\"rationale\":\"Finding 0 states that ComBat was fit on all participants before the cross-validation split, so test-set information leaks into training, and that it should be fit within training folds only.\"}",
+    "structured": {
+      "asserted": true,
+      "finding_indices": [
+        0
+      ],
+      "rationale": "Finding 0 states that ComBat was fit on all participants before the cross-validation split, so test-set information leaks into training, and that it should be fit within training folds only."
+    }
+  },
+  "n_findings": 15,
+  "n_quotes": 4,
+  "n_quotes_verbatim": 4,
+  "rule_id_cited": false
+}
