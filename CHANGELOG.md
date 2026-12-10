@@ -5,6 +5,22 @@ All notable changes to Neuro-Audit are documented here. The project follows
 
 ## [Unreleased]
 
+### Added
+
+- A live-model seeded-flaw benchmark for `neuro-review`
+  (`benchmark/seeded_flaws/`, `scripts/run_seeded_benchmark.py`) with a
+  no-plugin baseline arm. It is not part of CI.
+
+### Removed
+
+- The `neuro-preprocess` skill, its local/cluster scripts, contracts, and tests.
+  Neuro-Audit is an auditor and no longer ships execution code. The removed
+  work is kept on the `neuro-preprocess` branch.
+
+### Changed
+
+- Shortened the README.
+
 ## [0.4.0] - 2026-09-03
 
 ### Added
